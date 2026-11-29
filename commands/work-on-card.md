@@ -125,6 +125,12 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - `investigation`: preencher "### Descobertas e Conclusões", "### Referências" e "### Conhecimento Adquirido pela IA"
    - `experiment`: preencher "### Ferramenta e Resultado" (como usar, caminhos relativos e resultado observado)
    - Registrar decisões em "### Discussões"
+   - **Antes de acrescentar à "### Discussões", conferir o teto de ~15 KB (~150 linhas).**
+     Se estourou, compactar na mesma edição (`guidelines/IA best practices.md` §7):
+     decisão que vale → mover para "Descrição Técnica" ou "Conhecimento Adquirido";
+     entrada da IA superada → fundir numa entrada datada dizendo o que absorveu.
+     Entrada escrita pelo usuário não é apagada sem perguntar. Registrar a
+     compactação na própria entrada
 
 8. **Seguir as guidelines:**
    - Aplicar princípios SOLID, DRY, KISS

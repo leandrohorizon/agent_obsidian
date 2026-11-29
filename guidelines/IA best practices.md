@@ -171,6 +171,30 @@ devolve 36,4 KB (42%). **Faixas contíguas não são leitura enxuta** — `[1,18
 - Tarefa cujo efeito é verificar o que o fluxo já verifica é removida, não mantida.
 - Vale ao criar card, ao refinar card e ao ajustar as tarefas de um card em andamento.
 
+### `### Discussões` é log, e log tem teto
+
+`### Discussões` acumula uma entrada por sessão e cresce sem limite. Medição no
+board: **47% de todo o conteúdo dos cards ativos está em `### Discussões`** — 52% no
+card maior, 73% em outro. Como o card é o maior item de contexto do fluxo, o log é
+metade do problema.
+
+**Teto: ~15 KB (~150 linhas) por card.** Ao acrescentar entrada e o teto já estar
+estourado, **compacte antes de escrever**:
+
+- Decisão que continua valendo → **mover** para "Descrição Técnica do que Foi Feito"
+  ou "Conhecimento Adquirido pela IA". Movimentar não perde rastreabilidade: o fato
+  continua no card, no lugar onde é lido.
+- Entradas da IA que foram substituídas por decisão posterior → fundir numa única
+  entrada datada de consolidação, dizendo o que absorveu.
+- **Nunca apagar entrada escrita pelo usuário.** Se a compactação precisar mexer nela,
+  parar e perguntar.
+- Registrar na própria entrada o que foi consolidado, para a decisão continuar
+  auditável.
+
+**Rationale:** o log serve para o humano reconstruir o caminho, e isso não exige
+cada entrada de sessão em ordem cronológica. O custo é pago pela IA em toda leitura,
+inclusive nas seções que ela não precisa.
+
 ## 8. Dependências do card — onde ler
 
 Dependências e dependentes vivem no **frontmatter**, não em seção:
