@@ -9,6 +9,11 @@ created:
 started:
 reviewed:
 completed:
+metricas_sessoes:
+metricas_tokens_in:
+metricas_tokens_out:
+metricas_modelo_min:
+metricas_em:
 depends_on:
 dependents:
 ---
@@ -49,6 +54,8 @@ dependents:
 | {log, query, painel ou endpoint, com a fonte} | {valor, faixa, contagem ou ausência de erro} | {imediato após o deploy ou até as próximas Xh} | {o que significa "não funcionou" e a ação: rollback, card de correção} |
 
 > **Desfecho por item**, registrado na própria linha: `verificado`, `falhou` ou `pendente (arquivo em tasks/)`. Item com prazo vira arquivo em `tasks/` (formato em `templates/tasks/verificacao-pos-deploy.md`) e é executado depois pelo `/check-tasks`.
+
+> **Campos `metricas_*` do frontmatter** são preenchidos por `scripts/card-usage.py`, que lê as sessões locais do Copilot (`~/.copilot/session-state/*/events.jsonl`) e atribui o uso ao card pelo `branch:`. Não editar à mão e não estimar: número sem fonte é pior que número ausente (`guidelines/IA best practices.md` §9).
 
 
 ---
