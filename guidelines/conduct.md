@@ -159,9 +159,11 @@ quando parece incompleta, temporária ou fora do padrão.
   legítimo — mas dizer o motivo.
 - Antes de reler, considerar `grep_search` para confirmar um trecho específico em
   vez de carregar o arquivo inteiro de novo.
-- **Arquivo acima de ~50 KB não é lido de uma vez.** Mapear os headings e ler
-  faixas (`IA best practices.md` §6). A leitura inteira falha e a etapa fica sem
-  a informação.
+- **Arquivo acima de ~20 KB não é lido de uma vez.** O `view` trunca acima de 20 KB e,
+  em arquivo maior, falha inteiro (`File too large to read at once`), devolvendo zero
+  conteúdo. Mapear os headings e ler faixas (`IA best practices.md` §6). Medido: 32,7 KB
+  e 88,2 KB falharam nesta máquina; a regra antiga dizia "~50 KB" e estava errada por
+  quase 3×.
 - **Imagem, screenshot, PDF e binário:** ler **uma vez** e registrar a conclusão
   em texto (card, discussão ou resumo). Cada leitura volta como centenas de KB
   de base64; reler o mesmo artefato visual é o maior desperdício do fluxo.
