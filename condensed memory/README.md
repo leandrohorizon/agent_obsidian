@@ -116,7 +116,9 @@ Sequência completa atravessando serviços/repositórios
 
 ## Memória operacional
 
-Arquivo por área, carregados inteiros pelo `/work-on-card`. Cabeçalho:
+Arquivo por área, carregados pelo `/work-on-card` conforme a área que a tarefa
+toca (`guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo").
+Cabeçalho:
 
 ```markdown
 # Operacional — {area}
