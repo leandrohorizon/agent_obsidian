@@ -55,7 +55,8 @@ técnica, discussões, conhecimento adquirido —, não o histórico do chat.
 
 ### 1.4 Arquivo grande, imagem e conferência de edição
 
-- Arquivo acima de ~50 KB não é lido de uma vez: mapear os headings e ler faixas.
+- **Arquivo acima de ~20 KB não é lido de uma vez:** mapear os headings e ler faixas.
+  Um `view` inteiro em arquivo desse tamanho é truncado ou falha sem devolver nada.
 - Imagem ou screenshot: ler uma vez e registrar a conclusão em texto. Cada
   leitura volta como centenas de KB de base64; reler é o maior desperdício do
   fluxo.
@@ -129,6 +130,17 @@ O `pr_url` do frontmatter é a fonte única do PR — cards antigos podem ter um
 2. Ler frontmatter, `### Descrição` e, para dependências, seguir o §8.
 3. Ler `### Tarefas` e filtrar os pendentes **dentro da faixa**, não no arquivo todo.
 4. Ler `### Descrição Técnica do que Foi Feito` e `### Conhecimento Adquirido pela IA`.
+
+**Comando determinístico.** O recorte acima é executável, e a forma manual erra:
+`scripts/measure-context.py view --path {card}` imprime frontmatter, as seções que
+entram e só as tarefas pendentes, com uma linha no fim dizendo o que omitiu. Preferir
+o comando; a leitura manual é o fallback quando não há Python. Para reler antes de
+editar, `--section {nome}` devolve a seção crua, com as tarefas concluídas.
+
+Medido no card `Sistema de regras mais robusto`: leitura manual em faixas contíguas
+consumiu 56,9 KB (64% do arquivo, incluindo 10,2 KB de `### Discussões`); o comando
+devolve 36,4 KB (42%). **Faixas contíguas não são leitura enxuta** — `[1,180]`,
+`[180,370]`, `[365,460]` recompõem o arquivo inteiro, com sobreposição.
 
 **Discussões é leitura opcional.** O humano lê `### Discussões`; a IA trabalha a partir de `### Descrição Técnica do que Foi Feito`. Se o trabalho travar, ler `### Discussões` é permitido — não é o padrão.
 
@@ -206,6 +218,9 @@ python scripts/measure-context.py session --chat chat.json
 - `budget` soma os bytes de cada perfil da tabela do `conduct.md` e compara com a
   regra antiga (pasta inteira de `guidelines/`); com `--card` e `--operational`
   mostra a carga da sessão antes e depois.
+- `view` imprime a leitura enxuta do card (§6) — frontmatter, seções canônicas e só
+  as tarefas pendentes, com a linha do que foi omitido. `--section {nome}` devolve
+  a seção crua, para reler antes de editar.
 - `card` mede seção por seção o que a leitura enxuta (§6) carrega e o que omite.
 - `session` conta requisições, chamadas por ferramenta, tokens de prompt por
   requisição e leituras repetidas por arquivo.

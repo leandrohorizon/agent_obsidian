@@ -214,9 +214,8 @@ def build_session_load(vault_path, rows, card_path, lean, areas, profile_name):
     }
 
 
-def analyze_card(card_path):
-    """Divide o card em secoes e mede o que a leitura enxuta (§6) carrega."""
-    lines = read_text(card_path).splitlines(keepends=True)
+def split_sections(lines):
+    """Divide o texto em secoes por heading, ignorando headings dentro de fence."""
     sections = []
     current = {"nome": "frontmatter", "linhas": []}
     in_fence = False
@@ -233,6 +232,16 @@ def analyze_card(card_path):
             continue
         current["linhas"].append(line)
     sections.append(current)
+    return sections
+
+
+def pending_only(lines):
+    return [line for line in lines if not (CHECKBOX_PATTERN.match(line) and CHECKBOX_PATTERN.match(line).group(1).strip())]
+
+
+def analyze_card(card_path):
+    """Divide o card em secoes e mede o que a leitura enxuta (§6) carrega."""
+    sections = split_sections(read_text(card_path).splitlines(keepends=True))
 
     rows = []
     total = 0
@@ -249,13 +258,7 @@ def analyze_card(card_path):
             continue
 
         if nome in TASK_SECTIONS:
-            pending = []
-            for line in section["linhas"]:
-                match = CHECKBOX_PATTERN.match(line)
-                if match and match.group(1).strip():
-                    continue
-                pending.append(line)
-            kept = byte_size("".join(pending))
+            kept = byte_size("".join(pending_only(section["linhas"])))
             kept_total += kept
             rows.append(
                 {
@@ -305,6 +308,49 @@ def print_card(analysis):
         f"{'total':46} {kb(analysis['total_bytes']):>8} {kb(analysis['kept_bytes']):>9}"
         f"  reducao {analysis['reducao_percentual']}%"
     )
+
+
+def build_lean_view(card_path, section=None):
+    """Emite a leitura enxuta do card: secoes canonicas e so as tarefas pendentes."""
+    text = read_text(card_path)
+    sections = split_sections(text.splitlines(keepends=True))
+
+    if section:
+        wanted = normalize(section)
+        selected = [s for s in sections if normalize(s["nome"].lstrip("#").strip()).startswith(wanted)]
+        if not selected:
+            return None, 0, 0
+        body = "".join(f'{s["nome"]}\n' + "".join(s["linhas"]) for s in selected)
+        return body, byte_size(body), byte_size(body)
+
+    parts = []
+    omitted = []
+
+    def emit(item):
+        if item["nome"] != "frontmatter":
+            parts.append(item["nome"] + "\n")
+        parts.append("".join(item["linhas"]))
+
+    for item in sections:
+        nome = normalize(item["nome"].lstrip("#").strip())
+        size = byte_size("".join(item["linhas"]))
+        if nome in DISCUSSION_SECTIONS:
+            omitted.append(f"{item['nome']} ({kb(size)} KB)")
+            continue
+        if nome in TASK_SECTIONS:
+            lines = pending_only(item["linhas"])
+            done = len(item["linhas"]) - len(lines)
+            emit({"nome": item["nome"], "linhas": lines})
+            if done:
+                omitted.append(f"{done} tarefas concluidas")
+            continue
+        emit(item)
+
+    body = "".join(parts)
+    if omitted:
+        body = body.rstrip("\n") + "\n\n<!-- leitura enxuta: omitido — " + "; ".join(omitted) + " -->\n"
+
+    return body, byte_size(body), byte_size(text)
 
 
 def print_budget(result):
@@ -495,6 +541,10 @@ def main():
     card.add_argument("--path", required=True, help="caminho do card")
     card.add_argument("--json", action="store_true", help="saida em JSON")
 
+    view = subparsers.add_parser("view", help="emite a leitura enxuta do card")
+    view.add_argument("--path", required=True, help="caminho do card")
+    view.add_argument("--section", help="emite apenas a secao indicada (releitura antes de editar)")
+
     session = subparsers.add_parser("session", help="metricas de um chat.json exportado")
     session.add_argument("--chat", required=True, help="caminho do chat.json")
     session.add_argument("--top", type=int, default=10, help="itens por lista (padrao: 10)")
@@ -525,6 +575,17 @@ def main():
             print(json.dumps(analysis, ensure_ascii=False, indent=2))
         else:
             print_card(analysis)
+        return 0
+
+    if args.command == "view":
+        body, kept, total = build_lean_view(Path(args.path), args.section)
+        if body is None:
+            print(f"secao '{args.section}' nao encontrada", file=sys.stderr)
+            return 1
+        sys.stdout.write(body)
+        if not args.section:
+            percent = round(kept / total * 100) if total else 0
+            sys.stdout.write(f"\n<!-- leitura enxuta: {kb(kept)} KB de {kb(total)} KB ({percent}%) -->\n")
         return 0
 
     result = build_session(Path(args.chat))

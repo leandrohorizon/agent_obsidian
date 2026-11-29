@@ -158,6 +158,67 @@ isto e exemplo, nao secao
         self.assertEqual(names, ["frontmatter", "### Descrição"])
 
 
+class LeanViewTest(unittest.TestCase):
+    CARD = """---
+work_type: implementation
+depends_on:
+  - "[[outro]]"
+---
+
+### Descrição
+objetivo curto
+
+### Tarefas
+- [x] tarefa concluida longa o suficiente para provar que sai
+- [ ] tarefa pendente
+
+### Discussões
+#### 2026-11-20 10:00
+historico que nao deve aparecer
+
+### Descrição Técnica do que Foi Feito
+decisao tecnica
+
+### Conhecimento Adquirido pela IA
+aprendizado
+"""
+
+    def build(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        path = Path(self.tmp.name) / "card.md"
+        path.write_text(self.CARD, encoding="utf-8")
+        self.addCleanup(self.tmp.cleanup)
+        return path
+
+    def test_omits_discussions_and_done_tasks(self):
+        body, kept, total = measure.build_lean_view(self.build())
+        self.assertNotIn("historico que nao deve aparecer", body)
+        self.assertNotIn("tarefa concluida", body)
+        self.assertIn("tarefa pendente", body)
+        self.assertIn("decisao tecnica", body)
+        self.assertIn("aprendizado", body)
+        self.assertIn("[[outro]]", body)
+        self.assertIn("omitido", body)
+        self.assertLess(kept, total)
+
+    def test_keeps_section_headings(self):
+        body, _, _ = measure.build_lean_view(self.build())
+        self.assertIn("### Descrição\n", body)
+        self.assertIn("### Tarefas\n", body)
+        self.assertIn("### Descrição Técnica do que Foi Feito\n", body)
+        self.assertNotIn("#### 2026-11-20", body)
+
+    def test_section_returns_raw_text_for_editing(self):
+        body, kept, _ = measure.build_lean_view(self.build(), "tarefas")
+        self.assertIn("tarefa concluida", body)
+        self.assertIn("tarefa pendente", body)
+        self.assertEqual(kept, len(body.encode("utf-8")))
+
+    def test_unknown_section_returns_none(self):
+        body, _, _ = measure.build_lean_view(self.build(), "inexistente")
+        self.assertIsNone(body)
+
+
 class SessionMetricsTest(unittest.TestCase):
     def test_counts_repeated_reads_and_media(self):
         def view(path, chars, message):

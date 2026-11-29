@@ -33,6 +33,9 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
      - `$OBSIDIAN_VAULT_PATH/board/4.done/`
    - Se não encontrar, listar cards disponíveis
    - Identificar estado atual (qual pasta está)
+   - Ler o card **uma vez**, pela leitura enxuta (`guidelines/IA best practices.md` §6)
+     — comando preferido: `python scripts/measure-context.py view --path "{card}"`;
+     a leitura manual só por seção nomeada, nunca em faixas contíguas
    - Ler `guidelines/card work types.md`
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe o carregamento com erro explícito
 

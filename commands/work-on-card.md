@@ -20,11 +20,12 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
      - Se não existe ou `current_card` é null, pedir ao usuário o nome do card
 
 3. **Ler o card:**
-   - Se veio do `.agent_obsidian`, usar o path direto: Read `current_card.path`
+   - Se veio do `.agent_obsidian`, usar o path direto
    - Se foi passado nome, procurar em `$OBSIDIAN_VAULT_PATH/board/2.in_progress/` (e outros diretórios se necessário)
    - Ler o card **uma vez**, pela **leitura enxuta** (`guidelines/IA best practices.md` §6), e guardar o resumo da leitura: tarefas pendentes, seção do entregável, decisões que valem
+   - Comando preferido: `python scripts/measure-context.py view --path "{card}"` — devolve frontmatter, seções canônicas e só as tarefas pendentes, com uma linha dizendo o que omitiu. A leitura manual por `view_range` só quando Python não estiver disponível, e então **por seção nomeada**, nunca em faixas contíguas (`[1,180]`, `[180,370]`…), que recompõem o arquivo inteiro
    - **Sempre ler o card aqui**, mesmo que `/start-card` tenha acabado de rodar — este é o comando que trabalha no card, e o card pode ter mudado desde o início
-   - Não reler o card inteiro para marcar tarefa ou registrar discussão: reler **só a seção que vai ser editada** (`guidelines/conduct.md` §"Carregamento de contexto do card")
+   - Não reler o card inteiro para marcar tarefa ou registrar discussão: reler **só a seção que vai ser editada** (`--section {nome}` ou `view_range` da faixa) — `guidelines/conduct.md` §"Carregamento de contexto do card"
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe o trabalho explicitamente
    - Para `implementation`, verificar que está em repositório Git e confirmar a branch do card
    - Para `report` e `investigation`, não exigir Git, trocar branch ou fazer pull
