@@ -272,10 +272,12 @@ sido chamado com o nome.
 
 **Campos gravados no frontmatter:** `metricas_sessoes`, `metricas_tokens_in`,
 `metricas_tokens_out`, `metricas_modelo_min` e `metricas_em` (último evento
-contabilizado). A gravação é **incremental**: cada execução soma só os eventos
+contabilizado). Consumo é **incremental**: cada execução soma só os eventos
 posteriores a `metricas_em`, então rodar duas vezes não conta de novo. A
 atribuição é por evento, não por sessão — sessão em andamento continua gravando,
-e filtrar pela última marca dela recontaria tudo.
+e filtrar pela última marca dela recontaria tudo. `metricas_sessoes` é o número de
+sessões **distintas** já atribuídas ao card (uma sessão que atravessa dois
+`write` continua valendo 1), não a soma dos incrementos.
 
 **O que os números significam:**
 

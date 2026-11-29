@@ -22,7 +22,8 @@ Subcomandos:
 Campos gravados no frontmatter (escalares, compativeis com o parser awk de
 `commands/lib/common.sh`):
 
-  metricas_sessoes      sessoes distintas atribuidas
+  metricas_sessoes      sessoes distintas ja atribuidas ao card (uma sessao que
+                        atravessa dois `write` continua valendo 1)
   metricas_tokens_in    tokens de entrada somados (inclui o que o provedor
                         reportar como cache)
   metricas_tokens_out   tokens de saida
@@ -255,11 +256,17 @@ def read_card(path):
 def build_card_report(path, root, since_override=None):
     text, fields = read_card(path)
     since = since_override or (fields.get("metricas_em") or "").strip() or None
-    sessions = load_sessions(root, since)
-    chosen, basis, reason = attribute(fields, sessions)
-    delta = summarize(chosen)
+
+    # O total de sessoes conta sessoes **distintas** ja atribuidas ao card, de
+    # todo o historico — nao a soma dos deltas. Uma sessao que atravessa dois
+    # `write` continua valendo 1; somar deltas inflaria a contagem.
+    all_sessions = load_sessions(root)
+    atribuidas, basis, reason = attribute(fields, all_sessions)
+
+    novas, _, _ = attribute(fields, load_sessions(root, since))
+    delta = summarize(novas)
     cumulative = {
-        "sessoes": int(fields.get("metricas_sessoes") or 0) + delta["sessoes"],
+        "sessoes": len(atribuidas),
         "tokens_in": int(fields.get("metricas_tokens_in") or 0) + delta["tokens_in"],
         "tokens_out": int(fields.get("metricas_tokens_out") or 0) + delta["tokens_out"],
         "modelo_min": round(float(fields.get("metricas_modelo_min") or 0) + delta["duration_ms"] / 60000, 1),
@@ -270,7 +277,7 @@ def build_card_report(path, root, since_override=None):
         "motivo": reason,
         "since": since,
         "delta": {
-            "sessoes": delta["sessoes"],
+            "sessoes": len(novas),
             "chamadas": delta["calls"],
             "tokens_in": delta["tokens_in"],
             "tokens_out": delta["tokens_out"],
@@ -281,15 +288,34 @@ def build_card_report(path, root, since_override=None):
         "ate": delta["last"] or (fields.get("metricas_em") or ""),
         "sessoes_atribuidas": [
             {"id": s["id"], "nome": s["name"][:70], "chamadas": s["calls"], "tokens_in": s["tokens_in"]}
-            for s in chosen
+            for s in atribuidas
         ],
         "texto": text,
         "campos": fields,
     }
 
 
+def metrics_changed(report):
+    """Ha algo novo a gravar? Consumo novo **ou** contagem de sessoes diferente."""
+    campos = report["campos"]
+    atual = (
+        int(campos.get("metricas_sessoes") or 0),
+        int(campos.get("metricas_tokens_in") or 0),
+        int(campos.get("metricas_tokens_out") or 0),
+        round(float(campos.get("metricas_modelo_min") or 0), 1),
+    )
+    cumulativo = report["cumulativo"]
+    novo = (
+        cumulativo["sessoes"],
+        cumulativo["tokens_in"],
+        cumulativo["tokens_out"],
+        round(cumulativo["modelo_min"], 1),
+    )
+    return report["delta"]["chamadas"] > 0 or atual != novo
+
+
 def write_metrics(report, path):
-    if not report["delta"]["sessoes"]:
+    if not metrics_changed(report):
         return False
     campos = {
         "metricas_sessoes": report["cumulativo"]["sessoes"],

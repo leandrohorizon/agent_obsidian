@@ -123,6 +123,26 @@ class CheckpointTest(unittest.TestCase):
         self.assertFalse(usage.write_metrics(second, self.card))
         self.assertEqual(usage.read_card(self.card)[1]["metricas_tokens_in"], "300")
 
+    def test_same_session_across_writes_counts_once(self):
+        usage.write_metrics(usage.build_card_report(self.card, self.root), self.card)
+        events = self.root / "s1" / "events.jsonl"
+        with events.open("a", encoding="utf-8") as handle:
+            handle.write(usage_event("2026-11-29T03:00:00.000Z", 40) + "\n")
+        usage.write_metrics(usage.build_card_report(self.card, self.root), self.card)
+
+        report = usage.build_card_report(self.card, self.root)
+        self.assertEqual(report["cumulativo"]["sessoes"], 1)
+        self.assertEqual(usage.read_card(self.card)[1]["metricas_sessoes"], "1")
+
+    def test_second_session_increments_the_count(self):
+        usage.write_metrics(usage.build_card_report(self.card, self.root), self.card)
+        make_session(self.root, "s2", "feature/card-a", "git@github.com:owner/repo.git", [usage_event("2026-11-30T01:00:00.000Z", 70)])
+        usage.write_metrics(usage.build_card_report(self.card, self.root), self.card)
+
+        fields = usage.read_card(self.card)[1]
+        self.assertEqual(fields["metricas_sessoes"], "2")
+        self.assertEqual(fields["metricas_tokens_in"], "370")
+
     def test_new_events_after_checkpoint_are_added_once(self):
         usage.write_metrics(usage.build_card_report(self.card, self.root), self.card)
         events = self.root / "s1" / "events.jsonl"
