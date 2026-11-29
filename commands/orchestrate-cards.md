@@ -70,8 +70,12 @@ Executar em lote somente cards de implementação em `1.not_started/`, usando um
         - Atualiza o .agent_obsidian
 
      2. /work-on-card "{nome-do-card}"
-        - Carrega guidelines e contexto do card conforme `guidelines/conduct.md`,
-          além dos cards dependentes
+        - Carrega o contexto da etapa conforme `guidelines/conduct.md`
+          §"Carregamento de `guidelines/` — seletivo": `code guidelines.md` antes
+          de escrever código, `commit guidelines.md` antes de commitar. **Não**
+          carregue a pasta `guidelines/` inteira nem a memória operacional fora
+          da área da tarefa
+        - Carrega os cards dependentes pela leitura enxuta
         - Executa TODAS as tarefas pendentes do card
         - Marca tarefas como concluídas, documenta decisões em "Discussões",
           preenche "Descrição Técnica" e "Conhecimento Adquirido"
@@ -95,7 +99,12 @@ Executar em lote somente cards de implementação em `1.not_started/`, usando um
      - Branch criada
      - URL do PR (draft)
      - Tarefas concluídas vs pendentes
+     - Carga de contexto: `📥 Contexto: {n} arquivos, {KB} KB`
      - Bloqueios ou dúvidas encontradas
+
+     O resumo é o contrato de retorno: conclusão, evidências e próximos passos.
+     Não devolva diff, log, conteúdo de arquivo nem saída de comando
+     (`guidelines/IA best practices.md` §1.2).
      ```
 
    - Disparar os subagentes **em paralelo** (um por card)

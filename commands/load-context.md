@@ -36,9 +36,13 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
    - Ler `guidelines/card work types.md`
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe o carregamento com erro explícito
 
-4. **Carregar guidelines e condensed memory:**
-   - Seguir `guidelines/conduct.md` ("Carregamento de `guidelines/` —
-     profundidade" e "Carregamento de contexto do card")
+4. **Carregar diretrizes e condensed memory (seletivo):**
+   - Seguir `guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo"
+     e §"Carregamento de contexto do card"
+   - Conjunto deste comando: `conduct.md`, `IA best practices.md` e
+     `card work types.md` (já lido no passo 3). `code guidelines.md` e
+     `commit guidelines.md` **não** entram: este comando não escreve código nem
+     histórico
    - Se não houver memória de projeto, informar que ainda não há conhecimento
      consolidado
 
@@ -172,7 +176,8 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
    ⚠️ Arquivos não relacionados excluídos: {lista resumida}
 
    ## Guidelines Carregadas
-   ✅ guidelines/ — {n} arquivos lidos: {lista}
+   ✅ {n} arquivos, {KB} KB: {lista}
+   ℹ️ `code guidelines.md` e `commit guidelines.md` não entram: nenhuma etapa deste comando escreve código ou histórico
 
    ## Conhecimento Consolidado
    ✅ Memória de projeto carregada: condensed memory/projects/{projeto}.md ({n} categorias)
@@ -208,7 +213,7 @@ o caso mais comum de início de sessão.
 
 | Item | Como carregar |
 |---|---|
-| `guidelines/` inteiro, recursivo | passo 4, mesma profundidade do `guidelines/conduct.md` |
+| `guidelines/` — conjunto da etapa | passo 4, conforme `guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo" |
 | `condensed memory/projects/{projeto}.md` | passo 4; ausente → informar que ainda não há conhecimento consolidado |
 | Estado do Git | passo 6, mais `git status -sb` para mostrar upstream e à frente/atrás |
 | Cards deste repositório em `2.in_progress/` e `3.in_review/` | passo S3 |
@@ -239,7 +244,7 @@ o caso mais comum de início de sessão.
 ### S2. Carregar guidelines e memória de projeto
 
 Seguir o passo 4 igual ao modo com card. Reportar quais arquivos de `guidelines/`
-foram lidos e se a memória de projeto existe.
+foram lidos, com o tamanho, e se a memória de projeto existe.
 
 ### S3. Listar os cards deste repositório
 
@@ -288,7 +293,7 @@ O `.agent_obsidian` sai **intocado** neste modo: não criar, não gravar
 ℹ️ Modo sem card — `.agent_obsidian` não foi alterado.
 
 ## Guidelines Carregadas
-✅ guidelines/ — {n} arquivos lidos: {lista}
+✅ {n} arquivos, {KB} KB: {lista}
 
 ## Conhecimento Consolidado
 ✅ Memória de projeto carregada: condensed memory/projects/{projeto}.md ({n} categorias)

@@ -146,8 +146,9 @@ quando parece incompleta, temporária ou fora do padrão.
   documentação.
 - **Exceção — cards em andamento:** cards em `1.not_started/`, `2.in_progress/`
   ou `3.in_review/` mudam durante a sessão (tarefas marcadas, discussões
-  adicionadas, frontmatter atualizado). Reler o card ativo antes de editá-lo é
-  correto e necessário.
+  adicionadas, frontmatter atualizado). Reler **a seção que vai ser editada**
+  antes de editá-la é correto e necessário; reler o arquivo inteiro não é — ver
+  "Carregamento de contexto do card" abaixo.
 - **Exceção — `condensed memory/operational/`:** entrada criada na própria
   sessão muda a próxima ação (é justamente o que ela existe para fazer). Reler a
   área no momento de aplicar ou substituir uma entrada é correto; a versão lida
@@ -158,18 +159,66 @@ quando parece incompleta, temporária ou fora do padrão.
   legítimo — mas dizer o motivo.
 - Antes de reler, considerar `grep_search` para confirmar um trecho específico em
   vez de carregar o arquivo inteiro de novo.
+- **Arquivo acima de ~50 KB não é lido de uma vez.** Mapear os headings e ler
+  faixas (`IA best practices.md` §6). A leitura inteira falha e a etapa fica sem
+  a informação.
+- **Imagem, screenshot, PDF e binário:** ler **uma vez** e registrar a conclusão
+  em texto (card, discussão ou resumo). Cada leitura volta como centenas de KB
+  de base64; reler o mesmo artefato visual é o maior desperdício do fluxo.
+- **Depois de editar, não reler o arquivo para conferir.** O resultado da edição
+  já descreve a mudança; para confirmar uma linha, usar busca em vez de nova
+  leitura do arquivo.
 
-### Carregamento de `guidelines/` — profundidade
+## Carregamento de `guidelines/` — seletivo
 
-- Ler **todos os arquivos dentro de `guidelines/`, recursivamente**, incluindo
-  subpastas. A pasta inteira é fonte de diretrizes.
-- Ao listar a pasta, **reportar** quais arquivos foram lidos (e de quais
-  subpastas), para que o conjunto carregado seja visível.
+Cada etapa precisa de um conjunto diferente de diretrizes; o que não vale na
+etapa só ocupa contexto. Carregar o conjunto da etapa, não a pasta.
 
-### Carregamento de contexto do card
+**Sempre carregado:**
+
+- `conduct.md` — precedência sobre qualquer outra instrução.
+- `IA best practices.md` — contexto, delegação e medição.
+
+**Sob demanda, no ponto nomeado:**
+
+| Diretriz | Quando |
+|---|---|
+| `card work types.md` | comandos que leem, movem ou concluem card |
+| `code guidelines.md` | etapa que escreve, altera ou revisa código |
+| `commit guidelines.md` | etapa que escreve ou verifica histórico de commits |
+
+Subpastas não são varridas. Arquivo fora desta tabela não é lido.
+
+**Por `work_type`:** `report`, `investigation`, `experiment` e `epic` não escrevem
+código nem histórico de commits — para eles o conjunto é `conduct.md`,
+`IA best practices.md` e `card work types.md`, e nada mais.
+
+**Arquivo novo em `guidelines/`:** registrar na tabela, com a condição de carga,
+no mesmo commit que o cria. Sem registro, a diretriz não entra no fluxo.
+
+<!-- context-matrix
+always=conduct.md, IA best practices.md
+card=card work types.md
+code=code guidelines.md
+commit=commit guidelines.md
+-->
+
+O bloco acima é a fonte que `scripts/measure-context.py budget` lê: ao mudar a
+tabela, mudar o bloco junto.
+
+**Reportar uma vez, no resumo:** `📥 Contexto: {n} arquivos, {KB} KB — {lista}`.
+É a linha que permite comparar sessões.
+
+## Carregamento de contexto do card
 
 Ao carregar contexto de um card:
 
+- Ler o card **uma vez por etapa**, pela leitura enxuta
+  (`guidelines/IA best practices.md` §6), e reter um resumo curto: tarefas
+  pendentes, decisões, seções do entregável. Enquanto o resumo estiver na sessão,
+  não reler o card.
+- Antes de editar o card, reler **só a seção que vai ser editada** (faixa entre
+  headings). Reler o arquivo inteiro não é leitura enxuta.
 - Carregar a memória de projeto pelo `condensed_memory_path` de `.agent_obsidian`;
   se não estiver disponível, derivar
   `$OBSIDIAN_VAULT_PATH/condensed memory/projects/{projeto}.md`, normalizando o
