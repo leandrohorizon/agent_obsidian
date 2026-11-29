@@ -994,6 +994,15 @@ python scripts/measure-context.py session --chat chat.json
 what the lean read keeps per section, and `session` counts requests, tool calls,
 prompt tokens per request and repeated reads.
 
+`scripts/card-usage.py` closes the loop on the card itself: it sums the Copilot
+session usage (`session.usage_record` in `~/.copilot/session-state/*/events.jsonl`)
+attributed to the card by `branch:`, and accumulates it into
+`metricas_sessoes`, `metricas_tokens_in`, `metricas_tokens_out` and
+`metricas_modelo_min` — incrementally, so running it twice does not double count.
+`/work-on-card`, `/review-card` and `/complete-card` report the `📊 Uso:` line;
+when the source is unavailable they say `métricas indisponíveis` instead of
+estimating.
+
 **Core Principles:**
 - SOLID principles
 - DRY (Don't Repeat Yourself)
@@ -1224,7 +1233,8 @@ If you're unsure which card you were working on:
 │   ├── IA best practices.md  # AI context and tooling practices
 │   └── card work types.md    # Work-type behavior and lifecycle
 ├── scripts/
-│   └── measure-context.py    # Context cost: loading profiles, card sections, session metrics
+│   ├── measure-context.py    # Context cost: loading profiles, card sections, session metrics
+│   └── card-usage.py         # Tokens and model time per card, from local Copilot sessions
 ├── docs/                     # Project documentation (PDFs, specs)
 ├── sync-commands.sh          # Sync commands to ~/.claude/commands/ (Linux/macOS)
 ├── sync-commands.ps1         # Sync commands to ~/.claude/commands/ (Windows)

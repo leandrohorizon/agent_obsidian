@@ -251,3 +251,43 @@ python scripts/measure-context.py session --chat chat.json
 
 Ao mudar carregamento de contexto, registrar antes e depois com essas duas
 saídas. Estimativa de cabeça não substitui a medição.
+
+### Tokens e tempo por card
+
+`scripts/card-usage.py` mede o que o card custou de verdade, a partir das sessões
+locais do Copilot (`~/.copilot/session-state/*/events.jsonl`, evento
+`session.usage_record`, que o harness grava a cada chamada ao modelo).
+
+```bash
+python scripts/card-usage.py scan                                      # sessões e uso de cada uma
+python scripts/card-usage.py card --path "{card}" --explain            # só mostra
+python scripts/card-usage.py write --path "{card}"                     # acumula no frontmatter
+```
+
+**Atribuição ao card:** pelo `branch:` do frontmatter (uma branch por card
+`implementation`, e o `workspace.yaml` de cada sessão registra a branch). Cards
+sem branch — `report`, `investigation`, `experiment`, `epic` — caem no nome do
+card contido no `name:` da sessão, que é menos preciso: depende de o comando ter
+sido chamado com o nome.
+
+**Campos gravados no frontmatter:** `metricas_sessoes`, `metricas_tokens_in`,
+`metricas_tokens_out`, `metricas_modelo_min` e `metricas_em` (último evento
+contabilizado). A gravação é **incremental**: cada execução soma só os eventos
+posteriores a `metricas_em`, então rodar duas vezes não conta de novo. A
+atribuição é por evento, não por sessão — sessão em andamento continua gravando,
+e filtrar pela última marca dela recontaria tudo.
+
+**O que os números significam:**
+
+- `tokens_in` é o que o provedor reporta como entrada, **incluindo** o que ele
+  reporta como cache. O campo de cache não é separado porque em provedor BYOK ele
+  vem zerado.
+- `metricas_modelo_min` é a soma das durações das chamadas, não o relógio de
+  parede: não inclui tempo parado nem espera do usuário.
+- **Custo não é medido.** Em BYOK o `cost` do evento vem `0.0`; reportar preço a
+  partir dele seria inventar.
+
+**Quando rodar:** `/work-on-card` (fim), `/review-card` (antes de atualizar o
+frontmatter) e `/complete-card` (antes de mover). Cada um reporta a linha
+`📊 Uso: …` no resumo. Script ausente ou falha → dizer `métricas indisponíveis`;
+**nunca estimar** — número sem fonte viola `conduct.md` §Honestidade técnica.
