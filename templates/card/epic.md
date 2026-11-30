@@ -36,7 +36,8 @@ dependents:
 > - Onda 0 é implícita: o próprio épico. Não a escreva.
 > - Visões parciais dos mesmos cards ("trilhos") ficam **fora** desta região, em heading próprio, para não serem lidas como onda.
 > - Só entra card que existe em `1.not_started`, `2.in_progress`, `3.in_review` ou `4.done`, com `work_type: implementation` e listado em `dependents` deste épico.
-> - **Nenhum card em dois grupos.** Dois cards que tocam o mesmo arquivo não podem ficar em grupos diferentes da mesma onda (`guidelines/IA best practices.md` §"Sobreposição de arquivo entre cards"): ou estão no mesmo `**PR …**`, ou em ondas diferentes.
+> - **Nenhum card em dois grupos.**
+> - **Colisão de arquivo é decisão do usuário** (`guidelines/IA best practices.md` §"Sobreposição de arquivo entre cards"). Dois cards que tocam o mesmo arquivo ficam no mesmo `**PR …**` ou em ondas diferentes — é o recomendado. Se o usuário preferir rodá-los em paralelo, a onda recebe uma linha `**Colisão aceita:**` com os arquivos entre backticks; o `/orchestrate-cards` deixa de perguntar sobre eles naquela onda e o conflito é resolvido no merge do segundo PR. Colisão sem nenhuma das três formas faz o comando perguntar antes de executar.
 > - O `dependents` do épico é a mão autoritativa: todo card listado nele precisa aparecer no plano, e todo card do plano precisa estar nele. Divergência aborta a execução.
 > - `depends_on` do filho apontando para o épico é opcional — quando existe, é parentesco, não dependência de execução.
 > - Seção ausente, vazia ou sem nenhum card → a ordem é derivada dos `depends_on` dos filhos, um PR por card.
@@ -53,10 +54,12 @@ dependents:
 > - [[{card-filho-3}]]
 >
 > ### Onda 2
+> **Colisão aceita:** `app/__init__.py`
 > - [[{card-filho-4}]]
+> - [[{card-filho-5}]]
 > ```
 >
-> No exemplo: 4 cards, 2 ondas, 3 PRs — `{card-filho-4}` não tem bloco `**PR …**` e por isso é um PR próprio.
+> No exemplo: 5 cards, 2 ondas, 4 PRs — `{card-filho-4}` e `{card-filho-5}` não têm bloco `**PR …**` e por isso são PRs próprios; os dois tocam `app/__init__.py`, e o usuário aceitou rodá-los em paralelo.
 
 ---
 

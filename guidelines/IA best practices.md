@@ -162,7 +162,7 @@ erro.
 
 ## 9. Sobreposição de arquivo entre cards
 
-Dois cards que editam o mesmo arquivo **não rodam em paralelo**. Worktree isola a
+Dois cards que editam o mesmo arquivo **não devem rodar em paralelo**. Worktree isola a
 working tree durante o trabalho e não faz nada contra o conflito no merge: o
 segundo PR nasce de uma base que não tem o primeiro, e o merge conflita.
 
@@ -172,12 +172,21 @@ segundo PR nasce de uma base que não tem o primeiro, e o merge conflita.
 - **Arquivo de estrutura compartilhada quase sempre colide:** `__init__.py` do
   app que registra blueprints, `schema.sql`, `Makefile`, `requirements.txt`,
   `conftest.py`. Tratar como colisão mesmo quando os cards não se citam.
-- **Colisão se resolve de duas formas, e só dessas duas:** os cards vão para o
-  **mesmo PR** (e rodam em sequência no mesmo worktree) ou ficam em **ondas
-  diferentes**. Em grupos/PRs distintos dentro da mesma onda, nunca.
-- **Quem decide o agrupamento é o usuário**, no refinamento do épico — review é o
-  passo caro do fluxo e um PR por card multiplica o custo. O comando propõe a
-  partir das colisões e o plano fica registrado no épico.
-- **Colisão descoberta na execução não vira escolha do agente:** o orquestrador
-  para o grupo e reporta. Reagrupar por conta própria muda o que o usuário
-  confirmou.
+- **Colisão se resolve de três formas:** os cards vão para o **mesmo PR** (e
+  rodam em sequência no mesmo worktree), ficam em **ondas diferentes**, ou o
+  usuário **aceita a colisão** e os grupos rodam em paralelo, com o conflito
+  resolvido no merge do segundo PR. As duas primeiras evitam o conflito e são a
+  recomendação; a terceira existe porque evitar o conflito pode custar mais que
+  resolvê-lo (uma onda a mais, um PR grande demais para revisar).
+- **Quem decide é o usuário**, nunca o agente — review é o passo caro do fluxo e
+  um PR por card multiplica o custo. O comando propõe a partir das colisões e
+  pergunta; colisão sem decisão não executa, mas também não encerra o comando
+  sem perguntar.
+- **A decisão fica registrada no épico**, em `## Ondas`, para a próxima execução
+  não perguntar de novo: o agrupamento em `**PR …**`, a onda em que o card ficou,
+  ou uma linha `**Colisão aceita:**` com os arquivos aceitos (formato em
+  `templates/card/epic.md`). Sem épico (modo lote), a decisão vale só para a
+  execução corrente.
+- **Colisão descoberta durante a execução não vira escolha do agente:** o
+  orquestrador para o grupo e reporta. Reagrupar por conta própria muda o que o
+  usuário confirmou.

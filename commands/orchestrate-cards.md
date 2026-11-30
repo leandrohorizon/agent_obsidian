@@ -49,6 +49,8 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      - cada `**PR {nome}**` abre um **grupo**: os cards abaixo dele viram um PR
        só, executados em sequência no mesmo worktree
      - card sem bloco `**PR …**` acima é um grupo de um card — um PR por card
+     - `**Colisão aceita:**` dentro da onda lista, entre backticks, os arquivos
+       que o usuário aceitou disputar em paralelo naquela onda
      - só `- [[card]]` conta como card; prosa, linha de blockquote (`>`) e bloco
        cercado por ``` são ignorados
      - a **ordem é a ordem de aparição**; número fora de sequência é divergência
@@ -73,17 +75,13 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      - nenhum card em duas ondas nem em dois grupos
      - nenhuma dependência interna na **mesma** onda (rodaria em paralelo) nem em
        onda **posterior** (inverteria a ordem)
-     - **colisão de arquivo entre grupos da mesma onda**
-       (`guidelines/IA best practices.md` §"Sobreposição de arquivo entre cards"): juntar os arquivos que cada card
-       toca — `## Arquivos` do card quando existir, senão inferido do texto —
-       mais os de estrutura compartilhada (`__init__.py` que registra blueprint,
-       `schema.sql`, `Makefile`, `requirements.txt`, `conftest.py`). Dois grupos
-       da mesma onda tocando o mesmo arquivo é divergência: ou os cards vão para
-       o mesmo PR, ou para ondas diferentes
    - **Divergência aborta:** imprimir card, onda/grupo e regra violada, e encerrar
      sem pedir confirmação, sem criar worktree e sem commitar. Não reagrupar, não
-     corrigir o épico e não seguir com o plano parcial — a colisão descoberta na
-     execução é decisão do usuário
+     corrigir o épico e não seguir com o plano parcial — plano quebrado não tem
+     como executar
+   - **Colisão de arquivo não é divergência:** é decisão do usuário, tomada no
+     passo 7 (`guidelines/IA best practices.md` §"Sobreposição de arquivo entre
+     cards")
 
 4. **Modo lote — montar a lista:**
    - Candidatos: todos os cards de `1.not_started/`, recursivo; aplicar o filtro
@@ -95,6 +93,8 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    - Se não houver cards de implementação elegíveis, informar os ignorados e
      encerrar sem exigir repositório Git
    - Uma onda só, com todos os elegíveis
+   - Todos rodariam em paralelo: a colisão de arquivo entre eles é verificada e
+     perguntada no passo 7, igual ao modo épico
 
 5. **Resolver o diretório de cada card:**
    - O card guarda a URL do remote em `repo:`; o clone local responde com outra
@@ -132,7 +132,43 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    - Qualquer card bloqueado (passo 5) → o **grupo** não roda: informar o motivo
      e encerrar. Resolver o bloqueio é decisão do usuário
 
-7. **Apresentar o plano e pedir confirmação:**
+7. **Resolver colisões de arquivo e apresentar o plano:**
+   - **Detectar** sobre os grupos que vão rodar nesta onda (passo 6), nos dois
+     modos (`guidelines/IA best practices.md` §"Sobreposição de arquivo entre
+     cards"): juntar os arquivos que cada card toca — `## Arquivos` do card
+     quando existir, senão inferido do texto — mais os de estrutura
+     compartilhada (`__init__.py` que registra blueprint, `schema.sql`,
+     `Makefile`, `requirements.txt`, `conftest.py`). Colisão = dois grupos da
+     mesma onda, no mesmo repositório, tocando o mesmo arquivo. Arquivo listado
+     em `**Colisão aceita:**` daquela onda não conta
+   - **Perguntar, uma vez por conjunto de grupos que se ligam por arquivo
+     disputado.** Nunca resolver sozinho:
+     ```
+     ⚠️ Colisão na onda {N}: {grupo-a} e {grupo-b} tocam {arquivos}
+     ({declarado em ## Arquivos | inferido do texto}).
+     Em paralelo, o segundo PR a entrar terá conflito no merge.
+
+        1. Juntar no mesmo PR — cards em sequência na mesma branch (recomendado)
+        2. Adiar {grupo-b} — {modo épico: vai para a onda {N+1} | modo lote: fica fora desta execução}
+        3. Rodar em paralelo e aceitar o conflito no merge
+        4. Cancelar a orquestração
+     ```
+   - **Aplicar a resposta:**
+     - Modo épico: reescrever `## Ondas` do épico — juntar os grupos num
+       `**PR {nome}**` (ordem de aparição), mover as linhas do grupo adiado para
+       a onda seguinte (criando `### Onda {N+1}` se não existir) ou acrescentar
+       os arquivos a `**Colisão aceita:**` da onda. Se o plano veio do fallback
+       por `depends_on`, a primeira resposta grava o plano derivado inteiro em
+       `## Ondas`, já com a decisão aplicada. Registrar em "Discussões" do
+       épico a colisão, a escolha e a data. Em seguida **refazer a validação do
+       passo 3**; se ela falhar (ex.: card da onda seguinte depende do card
+       adiado), desfazer a edição, mostrar a regra violada e perguntar de novo
+     - Modo lote: aplicar só ao plano em memória, sem escrever em card. Grupo
+       juntado usa o slug do primeiro card; grupo adiado sai da onda e continua
+       em `1.not_started`
+     - Cancelar → encerrar sem criar worktree, sem commitar e sem alterar o
+       épico
+   - Com as colisões resolvidas, apresentar o plano e pedir confirmação:
    ```
    🎯 Plano por ondas — épico "{nome}"
 
@@ -149,6 +185,9 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
 
    Bloqueios e divergências
    - {nenhum | card/grupo: motivo}
+
+   Colisões aceitas (conflito esperado no merge)
+   - {nenhuma | {grupo-a} × {grupo-b}: {arquivos}}
 
    Cada grupo: worktree própria, cards em sequência, um PR em draft.
    Grupos de repositórios diferentes rodam em paralelo.
@@ -248,8 +287,9 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      ```
 
    - Disparar os subagentes **em paralelo** — um por grupo. Grupos de
-     repositórios diferentes não se cruzam; é isso que torna o paralelismo
-     seguro, já que cards que disputam arquivo estão no mesmo grupo
+     repositórios diferentes não se cruzam, e no mesmo repositório cards que
+     disputam arquivo estão no mesmo grupo, em ondas diferentes ou numa colisão
+     que o usuário aceitou no passo 7
    - Cada subagente tem contexto isolado — não compartilham memória entre si
 
 10. **Falha e bloqueio na onda:**
@@ -317,8 +357,10 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
   mesmos arquivos rodam em sequência na mesma branch e viram um PR só. Quem
   decide o agrupamento é o usuário, no refinamento do épico — o orquestrador só
   obedece ao plano e valida colisões (`guidelines/IA best practices.md` §"Sobreposição de arquivo entre cards")
-- **Colisão entre grupos aborta.** Nunca reagrupar por conta própria: o
-  agrupamento confirmado é o que foi revisado com o usuário
+- **Colisão entre grupos pergunta, não aborta.** Juntar no mesmo PR ou adiar
+  é o recomendado; rodar em paralelo aceitando o conflito é escolha legítima do
+  usuário. Nunca reagrupar por conta própria: o agrupamento é o que o usuário
+  confirmou, e no modo épico a decisão fica gravada no `## Ondas`
 
 ## Casos de Uso
 

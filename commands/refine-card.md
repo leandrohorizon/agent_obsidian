@@ -189,7 +189,9 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
       - tratar arquivo de estrutura compartilhada como colisão mesmo sem menção
         explícita: `__init__.py` que registra blueprint, `schema.sql`, `Makefile`,
         `requirements.txt`, `conftest.py`
-      - **dois cards que disputam o mesmo arquivo não podem rodar em paralelo**
+      - dois cards que disputam o mesmo arquivo **não devem** rodar em paralelo:
+        o segundo PR terá conflito no merge. Rodar mesmo assim é decisão do
+        usuário, nunca do comando
 
    d) **Propor o agrupamento de PRs e perguntar.** O agrupamento é decisão do
       usuário — o comando propõe a partir das colisões, não decide sozinho:
@@ -203,14 +205,17 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
       2. Um PR por card
       3. Um PR por onda
       4. Outro agrupamento (informar)
+      5. Manter as colisões em paralelo e aceitar o conflito no merge
       ```
       - A proposta agrupa quem colide; cards sem sobreposição e de repositórios
         diferentes ficam em PRs separados e podem rodar em paralelo
+      - A opção 5 só aparece quando há colisão; ela mantém os grupos separados e
+        grava os arquivos disputados em `**Colisão aceita:**` da onda
       - **Aguardar a resposta.** Não criar os filhos antes dela
 
    e) **Registrar a decisão no card**, não só em Discussões:
-      - `## Ondas` com os grupos `**PR {nome}**` (formato em
-        `templates/card/epic.md`)
+      - `## Ondas` com os grupos `**PR {nome}**` e, quando escolhida a opção 5,
+        a linha `**Colisão aceita:**` (formato em `templates/card/epic.md`)
       - o resumo `{N} cards · {X} ondas · {Y} PRs` no topo da seção
       - em "Discussões": a proposta, a escolha do usuário e o motivo
 
