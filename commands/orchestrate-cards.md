@@ -5,7 +5,7 @@ Executar cards de implementação em lote. Com um **épico** indicado, executar 
 
 ## Argumentos
 - `[épico ou filtro]`:
-  - Nome (ou caminho parcial) de um card com `work_type: epic` → **modo épico**: executa as ondas daquele épico.
+  - Nome, caminho parcial ou caminho absoluto do arquivo de um card com `work_type: epic` → **modo épico**: executa as ondas daquele épico.
   - Qualquer outro valor → **modo lote**: processa os cards de implementação de `1.not_started/`, usando o valor como filtro de nome.
   - Omitido → **modo lote** sem filtro.
 
@@ -33,7 +33,9 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    - Listar os cards de cada pasta de estado com `list_board_cards`
      (`commands/lib/common.sh`). A listagem é **recursiva** de propósito: os cards
      vivem em subpastas de projeto e uma listagem só da raiz devolve zero cards
-   - Se `[épico ou filtro]` foi fornecido, casar contra o basename sem `.md`:
+   - Se `[épico ou filtro]` é caminho de card (`guidelines/conduct.md` §Movimentação de cards no board),
+     usar esse arquivo direto, sem casar nome
+   - Senão, se `[épico ou filtro]` foi fornecido, casar contra o basename sem `.md`:
      primeiro exato, depois parcial e case-insensitive. Vários cards casando →
      **perguntar qual**, nunca escolher sozinho. Nenhum casando → informar e
      encerrar
