@@ -51,7 +51,7 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
    2. o diretório atual, se `git remote get-url origin` aponta para `{owner}/{repo}`
    3. `~/workspace/{repo}`, se existir e o `origin` apontar para `{owner}/{repo}`
 
-   Memória de projeto (dois eixos, um arquivo por repositório): normalizar o nome a partir do basename do clone — lowercase, hífens e espaços por underscore, como em `commands/detect-project.md` — e montar `{vault}/condensed memory/projects/{nome}.md`. Sem clone, usar `{repo}` normalizado.
+   Memória de projeto (dois eixos, um arquivo por repositório): normalizar o nome a partir do basename do clone — lowercase, hífens e espaços por underscore, como faz `scripts/detect_project.py --dir {clone}` — e montar `{vault}/condensed memory/projects/{nome}.md`. Sem clone, usar `{repo}` normalizado.
 
    | Caso | Como reconhecer | O que a revisão usa | Efeito no achado |
    |---|---|---|---|

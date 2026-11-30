@@ -11,7 +11,7 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
 1. **Inicializar estado (se necessário):**
    - Tentar ler `.agent_obsidian` no diretório atual (raiz do projeto)
    - Se NÃO existe ou JSON inválido:
-     - Executar `/init-agent-state` para criar estrutura
+     - Executar `python "$OBSIDIAN_VAULT_PATH/scripts/init_agent_state.py"` para criar a estrutura
      - Se falhar, abortar comando
    - Se existe e válido, continuar
 

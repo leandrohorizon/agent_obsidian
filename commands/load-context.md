@@ -242,11 +242,12 @@ o caso mais comum de início de sessão.
 1. `$OBSIDIAN_VAULT_PATH` (passo 1); se o `.agent_obsidian` existir e tiver
    `vault_path`, ele prevalece — apenas leitura.
 2. Memória de projeto: usar `condensed_memory_path` do `.agent_obsidian` quando
-   existir. Sem estado, derivar de `/detect-project` (nome do diretório em
+   existir. Sem estado, derivar com
+   `python "$OBSIDIAN_VAULT_PATH/scripts/detect_project.py"` (nome do diretório em
    lowercase, hífen e espaço → underscore):
    `{vault_path}/condensed memory/projects/{projeto}.md`.
-3. Não executar `/init-agent-state` nem o auto-reparo de
-   `validate_agent_state()`: os dois escrevem no `.agent_obsidian`.
+3. Não executar `scripts/init_agent_state.py` nem `validate_agent_state()`, que
+   delega a ele: os dois escrevem no `.agent_obsidian`.
 
 ### S2. Carregar guidelines e memória de projeto
 
