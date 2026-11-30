@@ -153,7 +153,7 @@ Cabeçalho:
 **Falhou porque:** o mecanismo do erro, não o relato.
 **Alternativa:** o que funcionou.
 **Evidência:** o que prova que passou (exit code, saída, arquivo criado).
-**Confiança:** fato | verificado | preferência
+**Confiança:** fato | verificado
 **Escopo:** onde vale e onde não vale.
 **Validado em:** YYYY-MM-DD · versão da ferramenta/SO
 **Origem:** [[card]] ou `condensed memory (pré-migração)`
@@ -168,10 +168,13 @@ existe, então só encontra a entrada se o gatilho for algo que ela reconhece.
 |---|---|---|
 | `fato` | observação literal reproduzida (erro, saída) | sim, como observação |
 | `verificado` | padrão falhou **e** alternativa passou, mesma condição, com evidência | sim |
-| `preferência` | escolha sem baseline comparável | **não** — só consulta |
 
 `verificado` não exige reprodução N vezes nem aprovação humana: exige o par
 observado. O que não passa por esse par não é verificado.
+
+**Não existe nível `preferência`.** Escolha sem baseline comparável que o usuário
+pediu é acordo (`agreements/`, §Acordos de trabalho); que ninguém pediu não é
+gravada.
 
 ### Exemplo
 
@@ -198,10 +201,9 @@ Nos outros níveis, só estes campos mudam:
 | Nível | `Confiança` | `Alternativa` e `Evidência` |
 |---|---|---|
 | `fato` | `fato — observação direta; correção não verificada` | alternativa ainda não rodou; evidência do que se observou |
-| `preferência` | `preferência` | `Falhou porque: não falhou — só mais verboso`; `Evidência: nenhuma comparável` |
 
 `fato` é o nível honesto para "observei isto" e não sobe para `verificado` sem o
-par rodar. `preferência` a IA **consulta**, não aplica sozinha.
+par rodar.
 
 ### O que não vira entrada operacional
 
@@ -210,7 +212,7 @@ par rodar. `preferência` a IA **consulta**, não aplica sozinha.
 | "O teste passou depois de limpar o cache." | resultado que o fluxo já verifica | nada — é saída, não aprendizado |
 | "Timeout ao chamar a API externa." | falha transitória isolada | Discussões do card |
 | "Use `--legacy-peer-deps`." | sem mecanismo nem escopo | inválida até ter `Falhou porque` |
-| "Funciona melhor com `pnpm`." | sem baseline comparável | no máximo `preferência` |
+| "Funciona melhor com `pnpm`." | sem baseline comparável | `agreements/`, se o usuário pediu; senão, nada |
 | Header `Authorization` real colado | **segredo** | nunca — registrar só a forma do erro |
 | "Na minha máquina o projeto fica em `C:\Users\...`." | detalhe local, sem valor reutilizável | nada |
 
@@ -218,7 +220,7 @@ par rodar. `preferência` a IA **consulta**, não aplica sozinha.
 
 - **Teto: ~40 linhas por arquivo.** Gatilho de ação, não aviso: ao atingir,
   remova ou funda a entrada mais fraca (mais antiga, mais específica ou em
-  `preferência`) **antes** de acrescentar.
+  `fato`) **antes** de acrescentar.
 - **Entrada obsoleta é removida na hora**: a alternativa falhou de novo, a
   ferramenta mudou ou o usuário informou. Sem histórico, sem marca `obsoleto` —
   entrada morta é custo de contexto.

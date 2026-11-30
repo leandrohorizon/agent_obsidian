@@ -73,8 +73,10 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
       - Se a pasta não existir, seguir sem aviso: ela não é versionada e nasce na
         primeira entrada gravada. Criar o arquivo de área com o cabeçalho
         `# Operacional — {area}` quando houver entrada para gravar.
-      - Aplicar apenas entradas com `Confiança: verificado` ou `fato`.
-        `preferência` é consulta, não instrução.
+      - A escala é `fato | verificado`: aplicar as duas (`fato` como
+        observação). Escolha sem baseline que o usuário pediu é acordo
+        (`condensed memory/agreements/`, `conduct.md` §Acordos de trabalho), não
+        entrada operacional.
       - Reler a área antes de aplicar ou substituir uma entrada, mesmo que já
         tenha sido lida nesta sessão (`conduct.md` §Leitura de arquivos).
 
@@ -89,8 +91,8 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
          `Alternativa`, `Evidência`, `Confiança`, `Escopo`, `Validado em`,
          `Origem`.
       4. Sem o par `padrão falhou` → `alternativa passou`, **não** gravar
-         `verificado`; no máximo `preferência`, e no máximo `fato` para a
-         observação isolada.
+         `verificado`; no máximo `fato` para a observação isolada. Escolha sem
+         baseline que ninguém pediu não é gravada.
       5. Respeitar o teto de ~40 linhas por arquivo: podar ou fundir antes de
          acrescentar. Entrada que deixou de valer é **removida na hora**.
       6. Nunca gravar segredo, credencial, dado pessoal, conteúdo de cliente ou
