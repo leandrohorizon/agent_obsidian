@@ -12,11 +12,12 @@ This system uses a **distributed state architecture** with centralized knowledge
 ~/workspace/
 ├── obsidian/user/              # Centralized vault (this repo)
 │   ├── board/                    # Kanban board (all projects)
-│   ├── condensed memory/         # Knowledge bases in three axes
+│   ├── condensed memory/         # Knowledge bases in four axes
 │   │   ├── README.md             # Format spec (versioned)
 │   │   ├── projects/             # Per-repository memory (.gitkeep)
 │   │   ├── features/             # Per-feature memory (.gitkeep)
-│   │   └── operational/          # Execution memory (.gitkeep)
+│   │   ├── operational/          # Execution memory (.gitkeep)
+│   │   └── agreements/           # Working agreements declared by the user (.gitkeep)
 │   ├── commands/                 # Slash command definitions
 │   ├── guidelines/               # Agent directives (loaded per stage)
 │   │   ├── conduct.md            # Agent behavior rules (precedence)
@@ -38,6 +39,7 @@ This system uses a **distributed state architecture** with centralized knowledge
 
 - **Centralized Vault:** Single Obsidian vault stores all cards and knowledge across projects
 - **Distributed State:** Each project has its own `.agent_obsidian` file tracking current work
+- **Working Agreements:** What the user declares as their way of working ("always do X") is recorded in `condensed memory/agreements/` and read by every command; precedence is `conduct.md` > explicit request > agreement > other guidelines
 - **Two-Axis Knowledge:** Completed cards route knowledge to project memory (repo-specific) and feature memory (crosses repositories)
 - **Zero Configuration:** State files auto-created on first command use
 
@@ -279,7 +281,7 @@ A card declares its feature in the frontmatter (`feature: feature-x`) and `/cond
 **Format of the project memory file:**
 
 > Canonical spec: `condensed memory/README.md`. It defines headers, categories,
-> formatting rules and the border between the three memories. This block is a
+> formatting rules and the border between the four memories. This block is a
 > summary; on divergence, the spec wins.
 ```markdown
 # Condensed Memory - {project_name}
@@ -511,8 +513,8 @@ Executes tasks in a card with full context.
 4. `condensed memory/features/{feature}.md` - feature memory (if card has `feature:` frontmatter)
 5. Dependent cards referenced as `[[card-name]]`
 6. `condensed memory/operational/{area}.md` - execution memory (loaded only by this
-   command, and only the areas the task touches): entries with `Confiança: verificado` or `fato` are applied;
-   `preferência` is consulted only.
+   command, and only the areas the task touches): entries with `Confiança: verificado` or `fato` are applied
+   (the scale has no `preferência` level — a choice the user asked for is an agreement)
 7. Reports `📥 Contexto: {n} arquivos, {KB} KB — {lista}` so sessions can be compared (`scripts/measure-context.py`)
 
 **Actions:**
@@ -975,6 +977,10 @@ All work done by `/work-on-card` follows the files in `guidelines/`:
 
 - **`conduct.md`** — agent behavior rules; the sections in the file are the
   authoritative list. **Has precedence over any other instruction.**
+  The full order is `conduct.md` > explicit request of the task > recorded
+  agreement (`condensed memory/agreements/`) > the other versioned guidelines —
+  by the user's choice, a local agreement beats a shared guideline on this
+  machine, and nothing overrides `conduct.md`.
 - **`code guidelines.md`** — development standards
 - **`commit guidelines.md`** — commit history composition: unit of commit,
   message form, when the narrative is built and how it is verified
@@ -991,7 +997,7 @@ when history is written or verified. The matrix lives in `conduct.md`
 Context cost is measured, not estimated:
 
 ```bash
-python scripts/measure-context.py budget --card "{card}" --lean --operational git,shell
+python scripts/measure-context.py budget --card "{card}" --lean --operational git,shell --agreements commit-language
 python scripts/measure-context.py card --path "{card}"
 python scripts/measure-context.py session --chat chat.json
 ```
@@ -1116,7 +1122,8 @@ The system builds knowledge over time:
 1. **Per Card:** "Conhecimento Adquirido" section
 2. **Per Project:** `condensed memory/projects/{projeto}.md` (project memory)
 3. **Per Feature:** `condensed memory/features/{feature}.md` (feature memory, crosses repos)
-4. **Guidelines:** Shared standards across all projects (`guidelines/`)
+4. **Per Machine:** `condensed memory/agreements/{tema}.md` (working agreements the user declared)
+5. **Guidelines:** Shared standards across all projects (`guidelines/`)
 
 This creates a feedback loop:
 - New task → Load condensed memory (both axes)
@@ -1200,8 +1207,8 @@ If you're unsure which card you were working on:
 ├── tasks/                    # Dated post-deploy checks (queue, outside the board)
 │   ├── .gitkeep
 │   └── {card}-{YYYY-MM-DD}.md # Local, not versioned
-├── condensed memory/         # Knowledge bases in three axes
-│   ├── README.md             # Format spec for the three axes (versioned)
+├── condensed memory/         # Knowledge bases in four axes
+│   ├── README.md             # Format spec for the four axes (versioned)
 │   ├── projects/             # Per-repository memory (stable, transversal)
 │   │   ├── .gitkeep
 │   │   ├── agent_obsidian.md
@@ -1211,9 +1218,12 @@ If you're unsure which card you were working on:
 │   │   ├── .gitkeep
 │   │   ├── feature-x.md
 │   │   └── feature-y.md
-│   └── operational/          # Execution memory — loaded only by /work-on-card
+│   ├── operational/          # Execution memory — loaded only by /work-on-card
+│   │   ├── .gitkeep
+│   │   └── {area}.md         # Local, not versioned — git, github, shell, vscode
+│   └── agreements/           # Working agreements — read by every command
 │       ├── .gitkeep
-│       └── {area}.md         # Local, not versioned — git, github, shell, vscode
+│       └── {tema}.md         # Local, not versioned — Carga: sempre | sob demanda
 ├── templates/
 │   ├── card/
 │   │   ├── implementation.md
@@ -1245,7 +1255,7 @@ If you're unsure which card you were working on:
 - Integrates with Claude Code via custom slash commands
 - Tracks state per project via `.agent_obsidian` files
 - Verifies post-deploy behavior inside `/complete-card`, with deadline checks queued in `tasks/` for `/check-tasks`
-- Consolidates knowledge via condensed memory (three axes: project, feature, operational)
+- Consolidates knowledge via condensed memory (four axes: project, feature, operational, agreements)
 - Automates git workflow (branches, commits, PRs)
 - Builds long-term memory through completed cards
 - Enables AI to work on tasks with full context and standards
