@@ -13,6 +13,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -108,6 +109,56 @@ class BudgetMatrixTest(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             result = measure.build_budget(self.vault, None, False, "", "execucao")
         self.assertIsNone(result)
+
+
+REAL_CONDUCT = Path(__file__).resolve().parent.parent / "guidelines" / "conduct.md"
+ALWAYS_HEADING = "**Sempre carregado:**"
+ON_DEMAND_HEADING = "**Sob demanda, no ponto nomeado:**"
+DOCUMENTED_NAME = re.compile(r"^[-|]\s*`([^`]+)`")
+
+
+def documented_files(conduct_text, heading):
+    """Arquivos citados na lista ou tabela que vem logo depois do heading."""
+    names = []
+    for line in conduct_text.split(heading, 1)[1].splitlines():
+        stripped = line.strip()
+        if stripped.startswith(("-", "|")):
+            match = DOCUMENTED_NAME.match(stripped)
+            if match:
+                names.append(match.group(1))
+        elif stripped and names:
+            break
+    return sorted(names)
+
+
+def matrix_files(matrix, groups):
+    return sorted(name for group in groups for name in matrix[group])
+
+
+class ConductMatrixSyncTest(unittest.TestCase):
+    ON_DEMAND_GROUPS = ("card", "code", "commit")
+
+    def assert_in_sync(self, conduct_path):
+        text = conduct_path.read_text(encoding="utf-8")
+        matrix = measure.parse_matrix(conduct_path)
+        self.assertEqual(documented_files(text, ALWAYS_HEADING), matrix_files(matrix, ("always",)))
+        self.assertEqual(
+            documented_files(text, ON_DEMAND_HEADING),
+            matrix_files(matrix, self.ON_DEMAND_GROUPS),
+        )
+
+    def test_real_conduct_table_matches_matrix(self):
+        self.assert_in_sync(REAL_CONDUCT)
+
+    def test_divergence_is_detected(self):
+        text = REAL_CONDUCT.read_text(encoding="utf-8").replace(
+            "| `commit guidelines.md` |", "| `outra guideline.md` |"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "conduct.md"
+            path.write_text(text, encoding="utf-8")
+            with self.assertRaises(AssertionError):
+                self.assert_in_sync(path)
 
 
 class CardAnalysisTest(unittest.TestCase):
