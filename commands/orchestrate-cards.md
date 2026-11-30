@@ -74,7 +74,7 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      - nenhuma dependência interna na **mesma** onda (rodaria em paralelo) nem em
        onda **posterior** (inverteria a ordem)
      - **colisão de arquivo entre grupos da mesma onda**
-       (`guidelines/IA best practices.md` §9): juntar os arquivos que cada card
+       (`guidelines/IA best practices.md` §"Sobreposição de arquivo entre cards"): juntar os arquivos que cada card
        toca — `## Arquivos` do card quando existir, senão inferido do texto —
        mais os de estrutura compartilhada (`__init__.py` que registra blueprint,
        `schema.sql`, `Makefile`, `requirements.txt`, `conftest.py`). Dois grupos
@@ -316,7 +316,7 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
 - **Um PR por grupo, não por card.** Review é o passo caro: cards que tocam os
   mesmos arquivos rodam em sequência na mesma branch e viram um PR só. Quem
   decide o agrupamento é o usuário, no refinamento do épico — o orquestrador só
-  obedece ao plano e valida colisões (`guidelines/IA best practices.md` §9)
+  obedece ao plano e valida colisões (`guidelines/IA best practices.md` §"Sobreposição de arquivo entre cards")
 - **Colisão entre grupos aborta.** Nunca reagrupar por conta própria: o
   agrupamento confirmado é o que foi revisado com o usuário
 

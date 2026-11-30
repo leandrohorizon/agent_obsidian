@@ -36,7 +36,7 @@ dependents:
 > - Onda 0 é implícita: o próprio épico. Não a escreva.
 > - Visões parciais dos mesmos cards ("trilhos") ficam **fora** desta região, em heading próprio, para não serem lidas como onda.
 > - Só entra card que existe em `1.not_started`, `2.in_progress`, `3.in_review` ou `4.done`, com `work_type: implementation` e listado em `dependents` deste épico.
-> - **Nenhum card em dois grupos.** Dois cards que tocam o mesmo arquivo não podem ficar em grupos diferentes da mesma onda (`guidelines/IA best practices.md` §9): ou estão no mesmo `**PR …**`, ou em ondas diferentes.
+> - **Nenhum card em dois grupos.** Dois cards que tocam o mesmo arquivo não podem ficar em grupos diferentes da mesma onda (`guidelines/IA best practices.md` §"Sobreposição de arquivo entre cards"): ou estão no mesmo `**PR …**`, ou em ondas diferentes.
 > - O `dependents` do épico é a mão autoritativa: todo card listado nele precisa aparecer no plano, e todo card do plano precisa estar nele. Divergência aborta a execução.
 > - `depends_on` do filho apontando para o épico é opcional — quando existe, é parentesco, não dependência de execução.
 > - Seção ausente, vazia ou sem nenhum card → a ordem é derivada dos `depends_on` dos filhos, um PR por card.

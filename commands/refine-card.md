@@ -182,7 +182,7 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
       - repositórios envolvidos e quantos cards em cada
 
    c) **Detectar sobreposição de arquivo** entre os filhos
-      (`guidelines/IA best practices.md` §9):
+      (`guidelines/IA best practices.md` §"Sobreposição de arquivo entre cards"):
       - usar o que o card declarar em `## Arquivos`; na falta, inferir do texto
         das tarefas — caminho, nome de arquivo, blueprint, tabela, endpoint
       - listar os arquivos que 2+ filhos tocam
