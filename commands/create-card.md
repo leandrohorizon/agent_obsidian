@@ -78,17 +78,8 @@ Criar um card com template e estado apropriados ao `work_type`; consultar Git so
      started: {YYYY-MM-DD se in_progress}
      reviewed: {YYYY-MM-DD se in_review}
      completed: {YYYY-MM-DD se done}
-     metricas_sessoes:
-     metricas_tokens_in:
-     metricas_tokens_out:
-     metricas_modelo_min:
-     metricas_em:
      ---
      ```
-   - Os cinco campos `metricas_*` nascem vazios e **nunca são preenchidos aqui**:
-     `scripts/card-usage.py` os escreve ao fim de cada etapa
-     (`guidelines/IA best practices.md` §9). Criar com valor estimado ou
-     inventado viola `guidelines/conduct.md` §Honestidade técnica
    - Para `implementation`, `report` e `investigation`, **sugerir a feature:** listar os arquivos `.md` existentes em
      `$OBSIDIAN_VAULT_PATH/condensed memory/features/` (sem extensão; ignorar
      `.gitkeep`) e sugerir ao usuário a feature mais próxima do card. Se não

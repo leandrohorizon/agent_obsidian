@@ -273,8 +273,7 @@ $OBSIDIAN_VAULT_PATH/
 │   └── card work types.md   # Comportamento e ciclo de vida por work_type
 ├── docs/                 # Documentação de projeto (PDFs, specs)
 ├── scripts/
-│   ├── measure-context.py  # Mede custo de contexto: perfis, seções do card, sessão
-│   └── card-usage.py       # Mede tokens e tempo de modelo por card, das sessões locais
+│   └── measure-context.py  # Mede custo de contexto: perfis, seções do card, sessão
 └── condensed memory/     # Conhecimento em três eixos
     ├── README.md         # Especificação do formato (versionada)
     ├── projects/         # Memória por repositório (arquivo plano)

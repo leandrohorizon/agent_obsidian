@@ -9,11 +9,6 @@ created:
 started:
 reviewed:
 completed:
-metricas_sessoes:
-metricas_tokens_in:
-metricas_tokens_out:
-metricas_modelo_min:
-metricas_em:
 depends_on:
 dependents:
 ---

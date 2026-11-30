@@ -122,12 +122,6 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
       - Executar `git branch --show-current` para obter branch atual
       - Capturar número e URL do PR criado
 
-   a2) **Métricas do card:** executar
-      `python "$OBSIDIAN_VAULT_PATH/scripts/card-usage.py" write --path "{card}"`
-      e reportar `📊 Uso: {tokens_in} in / {tokens_out} out · {modelo_min} min · {sessoes} sessões`.
-      Se o script não existir ou falhar, reportar `métricas indisponíveis` — **nunca estimar**
-      (`guidelines/IA best practices.md` §9)
-
    b) **Atualizar frontmatter YAML:**
       - Se frontmatter NÃO existe, criar no início do arquivo:
         ```yaml

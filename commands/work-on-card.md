@@ -158,12 +158,6 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - Se surgirem falhas em arquivos que você não modificou, documentar na seção "Discussões" e não corrigir sem alinhar com o usuário
 
 10. **Status final:**
-   - **Métricas do card:** executar
-     `python "$OBSIDIAN_VAULT_PATH/scripts/card-usage.py" write --path "{card}"`
-     e reportar a linha `📊 Uso: {tokens_in} in / {tokens_out} out · {modelo_min} min · {sessoes} sessões (acumulado)`.
-     O script atribui o uso ao card pelo `branch:` e acumula desde `metricas_em`, sem contar de novo.
-     Se ele não existir ou falhar (sem Python, sem `session-state`), reportar `métricas indisponíveis` —
-     **nunca estimar** (`guidelines/IA best practices.md` §9)
    ```
    ✅ Trabalho em progresso no card: nome-do-card
 
@@ -173,7 +167,6 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - [ ] Tarefa 3 (pendente)
 
    📥 Contexto: {n} arquivos, {KB} KB — {lista}
-   📊 Uso: {tokens_in} tokens in / {tokens_out} out · {modelo_min} min de modelo · {sessoes} sessões
 
    📝 Alterações documentadas no card
    💡 Conhecimento registrado

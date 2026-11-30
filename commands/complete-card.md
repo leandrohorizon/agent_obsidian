@@ -66,11 +66,6 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    - Se algo estiver faltando, perguntar ao usuário ou completar automaticamente
 
 7. **Atualizar frontmatter do card:**
-   - **Métricas primeiro:** executar
-     `python "$OBSIDIAN_VAULT_PATH/scripts/card-usage.py" write --path "{card}"`
-     e guardar o acumulado para o resumo final. Se o script não existir ou falhar,
-     reportar `métricas indisponíveis` — **nunca estimar**
-     (`guidelines/IA best practices.md` §9)
    - Atualizar campos no frontmatter YAML:
      ```yaml
      status: Done
@@ -127,7 +122,6 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    - Tarefas completadas: X
    - PRs merged: Y
    - Conhecimento documentado: ✅
-   - Uso: {tokens_in} tokens in / {tokens_out} out · {modelo_min} min de modelo · {sessoes} sessões (ou `métricas indisponíveis`)
    - Verificação pós-deploy: {não se aplica (motivo) | N imediata verificada | N falhou | N com prazo em tasks/}
 
    💡 Conhecimento consolidado:

@@ -251,12 +251,3 @@ python scripts/measure-context.py session --chat chat.json
 
 Ao mudar carregamento de contexto, registrar antes e depois com essas duas
 saídas. Estimativa de cabeça não substitui a medição.
-
-### Tokens e tempo por card
-
-`python scripts/card-usage.py write --path "{card}"` acumula no frontmatter o que
-o card custou (`metricas_*`); atribuição, campos e o que os números não dizem
-estão na docstring do script. `/work-on-card`, `/review-card` e `/complete-card`
-rodam o script e reportam `📊 Uso: …`. Script ausente ou falha → dizer
-`métricas indisponíveis`; **nunca estimar** — número sem fonte viola
-`conduct.md` §Honestidade técnica.
