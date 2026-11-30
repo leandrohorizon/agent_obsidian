@@ -1,19 +1,20 @@
 # Condensed Memory — especificação
 
-Contrato único das três memórias. Toda escrita aqui segue este documento;
+Contrato único das quatro memórias. Toda escrita aqui segue este documento;
 `commands/condense-memory.md` e `commands/work-on-card.md` executam o fluxo, não
 redefinem o formato.
 
 > Este `README.md` fica na raiz de `condensed memory/`, nunca em `projects/`,
-> `features/` ou `operational/` — senão aparece como memória em quem lista a pasta.
+> `features/`, `operational/` ou `agreements/` — senão aparece como memória em quem lista a pasta.
 
-## As três memórias
+## As memórias
 
 | Onde | Responde | Escopo | Escrita |
 |---|---|---|---|
 | `condensed memory/projects/{projeto}.md` | "como se escreve código neste repo?" | um repositório | após merge |
 | `condensed memory/features/{feature}.md` | "como funciona X ponta a ponta?" | atravessa repositórios | após merge |
 | `condensed memory/operational/{ferramenta}.md` | "que abordagem funciona nesta situação?" | qualquer projeto | durante a tarefa |
+| `condensed memory/agreements/{tema}.md` | "como o usuário combinou que se trabalha aqui?" | quem usa esta máquina | quando o usuário declara |
 
 **Desempate projeto × feature:** o item descreve fluxo, contrato ou regra de
 negócio que atravessa serviços? → feature. Descreve estrutura, convenção ou
@@ -22,6 +23,18 @@ setup do repo? → projeto.
 **Desempate projeto × operacional:** o item continua verdadeiro num repositório
 que não tem nenhum arquivo deste vault? → operacional. Depende de uma decisão
 ou da estrutura do agent_obsidian? → projeto.
+
+**Desempate acordo × operacional × guideline:** quem decidiu e o que sustenta o item?
+
+| O item… | Eixo | Exemplo |
+|---|---|---|
+| foi **declarado pelo usuário** como forma de trabalhar e nunca falhou | `agreements/` | "sempre escreva a mensagem de commit em inglês" |
+| nasceu de um par **padrão falhou → alternativa passou** | `operational/` | `git mv` cai no ignore de whitelist; ajustar o `.gitignore` antes |
+| vale para **todos** que usam o vault, independente da máquina | `guidelines/` (versionado) | "um commit por responsabilidade" (`commit guidelines.md`) |
+
+Escolha sem baseline que o usuário **não** pediu não vira entrada em eixo nenhum.
+Comentário de review de colega que vale para todo mundo vai para `guidelines/` ou
+para a memória de projeto, não para `agreements/`.
 
 ## Quando escrever
 
@@ -40,11 +53,15 @@ Se o passo 4 não acontecer, não há entrada. Tentativa que falhou e não teve
 alternativa não é aprendizado reutilizável — fica na Discussão do card. **Fora de
 escopo:** comparar alternativas por otimização (menos tokens, menos tempo).
 
+**Acordo:** a qualquer momento, por qualquer comando, quando o usuário declara a
+forma de trabalhar (gatilhos em `guidelines/conduct.md` §Acordos de trabalho).
+
 ## Nomes de arquivo
 
 - Projeto: `basename` do repo, lowercase, hífen → underscore. `NotificationListener` → `notification_listener.md`
 - Feature: slug lowercase com hífens, sem acento. `analise-pix-in` → `analise-pix-in.md`
 - Operacional: a **ferramenta concreta**, em inglês. `git.md`, `github.md`, `shell.md`, `vscode.md`
+- Acordo: o **tema** do acordo, em inglês e kebab-case. `commit-language.md`, `response-language.md`
 - A feature nomeia a **análise ponta a ponta**, não o campo nem o repositório
 
 **Regra de nome de área operacional:** nome de ferramenta, sem categoria
@@ -207,6 +224,69 @@ par rodar. `preferência` a IA **consulta**, não aplica sozinha.
   entrada morta é custo de contexto.
 - Entrada nova para a mesma situação **substitui** a anterior.
 
+## Acordos de trabalho
+
+Um arquivo por **tema** em `condensed memory/agreements/`. Guarda o que o usuário
+declarou como forma de trabalhar — idioma da resposta, formato de saída, estilo de
+commit, ferramenta escolhida sem baseline. Não guarda regra do fluxo
+(`guidelines/`), conhecimento do repositório (`projects/`) nem fallback verificado
+(`operational/`). Gatilhos de escrita, carga e precedência:
+`guidelines/conduct.md` §Acordos de trabalho.
+
+### Cabeçalho do tema
+
+```markdown
+# Acordo — {tema}
+
+> Carga: sempre | sob demanda
+> Formato, teto e revogação: `condensed memory/README.md` §Acordos de trabalho. Teto: ~40 linhas.
+```
+
+| `Carga` | Quando o arquivo é aberto | Exemplo |
+|---|---|---|
+| `sempre` | em todo comando — o acordo vale em qualquer tarefa | `response-language.md`, `output-format.md` |
+| `sob demanda` | só quando o nome do tema casa com a tarefa | `commit-language.md` numa etapa que commita |
+
+Sem a classe `sempre`, um tema transversal nunca casaria com o nome de tarefa
+nenhuma e o acordo gravado jamais seria aplicado.
+
+### Formato da entrada
+
+```markdown
+### <situacao-em-kebab-case>
+
+**Situação:** o que a IA está prestes a fazer — o gatilho de reconhecimento.
+**Acordo:** o que fazer, literal.
+**Escopo:** onde vale e onde não vale.
+**Origem:** declaração | substituição de <entrada> | review de colega via usuário
+**Registrado em:** YYYY-MM-DD
+```
+
+Sem `Falhou porque`, `Evidência` nem `Confiança`: o acordo não nasceu de falha e
+vale porque o usuário declarou, não porque foi medido.
+
+### Exemplo
+
+```markdown
+### mensagem-de-commit
+
+**Situação:** escrever a mensagem de um commit em qualquer repositório.
+**Acordo:** assunto e corpo em inglês, no imperativo.
+**Escopo:** todos os repositórios desta máquina. Não vale para título e corpo de PR.
+**Origem:** declaração
+**Registrado em:** 2026-11-30
+```
+
+### Teto, poda e revogação
+
+- **Teto: ~40 linhas por tema**, com a mesma poda do operacional: ao atingir,
+  fundir ou remover a entrada mais fraca **antes** de acrescentar.
+- **Entrada nova para a mesma situação substitui** a anterior, com
+  `Origem: substituição de <entrada>` — e só depois de o usuário confirmar a troca.
+- **Revogação pergunta antes de remover.** "Esquece aquilo" ou "não faça mais
+  assim": mostrar a entrada e esperar a confirmação. Removida, some sem histórico.
+- Tema sem entrada é apagado junto com a última entrada.
+
 ## Regras de forma (projeto e feature)
 
 1. **Origem uma vez no header** — não repetir o card de origem em cada item.
@@ -225,7 +305,8 @@ falta de deduplicação. Aprendizado de execução não fica aqui — migrar par
 
 ## Salvaguardas
 
-Vale para as três memórias. Nunca registrar, nem como exemplo, nem "mascarado":
+Vale para as quatro memórias — `agreements/` inclusive: "assine os commits como
+Fulano" é dado pessoal e não vira acordo. Nunca registrar, nem como exemplo, nem "mascarado":
 
 - segredo, credencial, token, chave, cookie, connection string
 - dado pessoal (nome, e-mail, telefone, documento)
@@ -237,9 +318,9 @@ com "pathspec ... did not match"`, não o comando colado com token na query stri
 
 ## Versionamento
 
-Só este `README.md` é versionado **como conteúdo**. `projects/`, `features/` e
-`operational/` guardam conteúdo local — cada máquina constrói o seu, como os
-cards. As três pastas existem no clone por um `.gitkeep` versionado
+Só este `README.md` é versionado **como conteúdo**. `projects/`, `features/`,
+`operational/` e `agreements/` guardam conteúdo local — cada máquina constrói o
+seu, como os cards. As quatro pastas existem no clone por um `.gitkeep` versionado
 (`!condensed memory/**/.gitkeep` no `.gitignore`): sem ele a pasta não apareceria,
 porque nenhum arquivo de conteúdo é versionado. É o mesmo arranjo das pastas de
 estado do `board/`.
