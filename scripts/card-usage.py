@@ -32,6 +32,16 @@ Campos gravados no frontmatter (escalares, compativeis com o parser awk de
   metricas_em           timestamp do ultimo evento contabilizado; a proxima
                         execucao conta so o que veio depois, sem contar de novo
 
+A atribuicao e por evento, nao por sessao: sessao em andamento continua
+gravando, e filtrar pela ultima marca dela recontaria tudo.
+
+O que os numeros nao dizem:
+
+- Cache nao e separado de `tokens_in`: em provedor BYOK o campo de cache vem
+  zerado.
+- Custo nao e medido: em BYOK o `cost` do evento vem `0.0`, e reportar preco a
+  partir dele seria inventar.
+
 Uso:
   python scripts/card-usage.py scan [--repo owner/repo] [--limit N]
   python scripts/card-usage.py card --path CARD [--write] [--explain] [--json]
