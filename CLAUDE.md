@@ -67,8 +67,8 @@ This system uses a **distributed state architecture** with centralized knowledge
 - `guidelines_path` points to the **folder** `guidelines/`, not to individual files — the folder is the source, and `conduct.md` §"Carregamento de `guidelines/` — seletivo" decides which file each stage loads; a new directive is registered in that table, not in state
 - `condensed_memory_path` points to `condensed memory/projects/{projeto}.md`
 - The feature memory path is NOT stored in state — it's derived from the card's `feature:` field at load time via `get_feature_memory_path()`
-- Migration: if an existing valid state has `version` < 2.0, `validate_agent_state()` rewrites `condensed_memory_path` to the new layout (instead of keeping the old path)
-- Migration: `validate_agent_state()` also rewrites `guidelines_path` to the canonical folder and drops the obsolete per-file keys (`code_guidelines_path`, `conduct_path`)
+- Migration: if an existing valid state has `version` < 2.0, `scripts/init_agent_state.py` rewrites `condensed_memory_path` to the new layout (instead of keeping the old path)
+- Migration: `scripts/init_agent_state.py` also rewrites `guidelines_path` to the canonical folder and drops the obsolete per-file keys (`code_guidelines_path`, `conduct_path`); `validate_agent_state()` in `commands/lib/common.sh` delegates to it
 
 **Lifecycle:**
 - Created automatically by any command if missing
@@ -117,6 +117,7 @@ reviewed: 2026-01-17  # Added when moved to review
 completed: 2026-01-18  # Added when moved to done
 pr_url: https://github.com/org/project/pull/123
 pr_status: Merged
+modelo: sonnet  # Optional: model of the /orchestrate-cards subagent (haiku | sonnet | opus)
 ---
 ```
 
@@ -562,7 +563,7 @@ Analyzes and refines vague or incomplete cards BEFORE starting work.
    - Integration questions
    - Code analysis findings
 3. Adds questions to "Discussões" section with timestamp
-4. **Validates/fills `feature:` in frontmatter** - ensures the card declares its feature (slug) so `/condense-memory` can route knowledge to the correct axis
+4. **Validates/fills `feature:` in frontmatter** - ensures the card declares its feature (slug) so `/condense-memory` can route knowledge to the correct axis; for `implementation` it also suggests the optional `modelo:` (`haiku | sonnet | opus`) with a one-line justification, filled only after the user answers
 5. **Converses with user** to resolve each question
 6. Updates card during conversation:
    - Replaces generic tasks with specific actions
@@ -716,14 +717,23 @@ Loads complete context for a card, or for the project when there is no card (rea
 - `[nome]`: Optional - uses `.agent_obsidian` if omitted; when the state has `current_card: null` the command runs in **project mode** instead of asking for a card name
 
 **Project mode (no card):**
-1. Reads `$OBSIDIAN_VAULT_PATH`; an existing `.agent_obsidian` is read-only (no `/init-agent-state`, no `validate_agent_state()` repair)
-2. Loads the stage's guidance set (`conduct.md` §"Carregamento de `guidelines/` — seletivo") and the project memory (`condensed_memory_path`, or derived from the normalized directory name via `/detect-project`)
+1. Reads `$OBSIDIAN_VAULT_PATH`; an existing `.agent_obsidian` is read-only (no `scripts/init_agent_state.py`, no `validate_agent_state()` repair)
+2. Loads the stage's guidance set (`conduct.md` §"Carregamento de `guidelines/` — seletivo") and the project memory (`condensed_memory_path`, or derived from the normalized directory name via `scripts/detect_project.py`)
 3. Reads git state only: `git branch --show-current`, `git status --short`, `git log -1 --oneline`, plus ahead/behind from `git status -sb`
 4. Lists this repository's cards in `2.in_progress/` and `3.in_review/`, matched by normalizing both the card's `repo:` and the remote to `owner/repo` (handles `https://…` and `git@…`), grouped by folder so the state stays visible
 5. **Writes nothing:** no `git checkout`/`git pull`/`git fetch`, no `current_card`, nothing written to `.agent_obsidian`
 6. Excludes feature memory (needs the card's `feature:`), operational memory (reserved to `/work-on-card` by `conduct.md`), cards outside the two active folders and branch diffs
 
-**Work type deviations (card mode):** steps 7 and 8 (branch sync, branch diff analysis) run only for `implementation`; `report`, `investigation`, `experiment` and `epic` skip both, while the git state read in step 6 still happens. Unknown `work_type` values stop the flow at step 3.
+**Who reads is not who reasons:** every read below (card, guidelines, memories,
+related cards, git state, branch diff — in both modes) runs in `/load-context-read`,
+a command with `context: fork`, `model: haiku`, `agent: Explore` and
+`background: false`. It returns a fixed summary of up to ~40 lines with
+`work_type`, `branch:` and `path` copied literally, and only that summary enters
+the main session — which keeps the branch sync because it asks the user and
+writes. Where `context: fork` does not exist (Gemini, VS Code skills), the reader
+runs inline and returns the same summary.
+
+**Work type deviations (card mode):** branch sync and branch diff analysis run only for `implementation`; `report`, `investigation`, `experiment` and `epic` skip both, while the git state read still happens. Unknown `work_type` values stop the flow before any side effect.
 
 **Actions (card mode):**
 1. Reads card (via direct path if from state), once, with the lean read
@@ -732,7 +742,7 @@ Loads complete context for a card, or for the project when there is no card (rea
 4. Loads dependent cards
 5. Checks git status, branch, last commit
 6. **Analyzes branch modifications:**
-   - Lists commits: `git log origin/<base>..HEAD --oneline`
+   - Lists commits of the card's branch: `git log origin/<base>..{branch-do-card} --oneline` (still valid after the checkout)
    - Lists modified files (committed and uncommitted)
    - Filters to show only files related to card:
      - Mentioned in card (description, tasks)
@@ -797,7 +807,9 @@ in the result.
    is the commit/push/draft-PR authorization
 3. Creates a worktree and branch per group and runs **one subagent per group in
    parallel** (groups of different repositories may run in parallel), each executing
-   `/start-card` → `/work-on-card` → `/review-card` for its cards in order
+   `/start-card` → `/work-on-card` → `/review-card` for its cards in order; the
+   subagent runs on the cards' `modelo:` (the largest one in a PR group; empty =
+   session model) — the field never changes an interactive `/work-on-card` session
 4. Stops the remaining groups on the first block or failure; other waves are never
    started in the same run
 5. Consolidates results (completed / blocked / failed) into a report
@@ -928,7 +940,25 @@ Verify installation:
 ls ~/.claude/commands/
 ```
 
-Should show: `board-status.md`, `start-card.md`, `work-on-card.md`, `review-card.md`, `review-pr.md`, `complete-card.md`, `load-context.md`, `refine-card.md`, `orchestrate-cards.md`, `condense-memory.md`
+Should show: `board-status.md`, `start-card.md`, `work-on-card.md`, `review-card.md`, `review-pr.md`, `complete-card.md`, `load-context.md`, `load-context-read.md`, `refine-card.md`, `orchestrate-cards.md`, `condense-memory.md`
+
+**Command frontmatter.** A command may start with a YAML frontmatter (`description`,
+`model`, `context`, `agent`, `background`, `allowed-tools`, `argument-hint`). Claude
+Code receives the file as is; the VS Code skill gets a single `---` block with
+`name`/`description` merged in; the Gemini TOML takes its description from the first
+line after the frontmatter. Both drop `model`, `context`, `agent` and `background`,
+which only Claude Code understands. `model:` is used **only with `context: fork`**
+(`guidelines/IA best practices.md` §1.5) — today on `/board-status` and
+`/load-context-read`.
+
+**Retired commands.** `get-vault-path`, `detect-project`, `resolve-card` and
+`init-agent-state` are deterministic and became scripts (`scripts/get_vault_path.py`,
+`scripts/detect_project.py`, `scripts/resolve_card.py`, `scripts/init_agent_state.py`).
+The sync deletes their installed copies in `~/.claude/commands`, `~/.gemini/commands`
+and `~/.agent_obsidian/skills`.
+
+**Validating the sync without touching installed commands:** set
+`AGENT_OBSIDIAN_SYNC_HOME` to a temporary folder — the destinations move under it.
 
 ### VS Code Skills Installation
 
@@ -1202,6 +1232,7 @@ If you're unsure which card you were working on:
 │   ├── complete-card.md
 │   ├── check-tasks.md
 │   ├── load-context.md
+│   ├── load-context-read.md  # Reading half of /load-context (context: fork, model: haiku)
 │   ├── orchestrate-cards.md
 │   └── condense-memory.md
 ├── tasks/                    # Dated post-deploy checks (queue, outside the board)
@@ -1240,7 +1271,12 @@ If you're unsure which card you were working on:
 │   ├── IA best practices.md  # AI context and tooling practices
 │   └── card work types.md    # Work-type behavior and lifecycle
 ├── scripts/
-│   └── measure-context.py    # Context cost: loading profiles, card sections, session metrics
+│   ├── measure-context.py    # Context cost: loading profiles, card sections, session metrics
+│   ├── get_vault_path.py     # Vault path: .agent_obsidian > $OBSIDIAN_VAULT_PATH
+│   ├── detect_project.py     # Normalized project name (memory file name)
+│   ├── resolve_card.py       # Card name or path → absolute path (recursive search)
+│   ├── init_agent_state.py   # Creates/repairs .agent_obsidian (source of validate_agent_state)
+│   └── test_*.py             # Tests: python scripts/test_card_scripts.py
 ├── docs/                     # Project documentation (PDFs, specs)
 ├── sync-commands.sh          # Sync commands to ~/.claude/commands/ (Linux/macOS)
 ├── sync-commands.ps1         # Sync commands to ~/.claude/commands/ (Windows)

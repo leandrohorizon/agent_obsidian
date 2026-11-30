@@ -64,6 +64,26 @@ técnica, discussões, conhecimento adquirido —, não o histórico do chat.
   descreve a mudança, e uma busca (`grep -n`) confirma uma linha sem recarregar o
   arquivo.
 
+### 1.5 Quem lê não é quem raciocina
+
+Trocar o modelo da sessão inteira para economizar não funciona: o cache de prompt
+é por modelo, e ao voltar para o modelo caro o contexto carregado é reprocessado
+sem desconto. O ganho vem de separar papéis — um subagente barato lê e devolve o
+resumo do §1.2, e só o resumo entra na sessão cara.
+
+- `model:` num comando só vem junto com `context: fork`. Sozinho, ele troca o
+  modelo da sessão principal no turno, com o custo acima.
+- Comando que pergunta ao usuário ou tem efeito colateral (checkout, commit,
+  escrita em card ou em `.agent_obsidian`) fica na sessão principal. Quando ele
+  também lê muito, a leitura vira um comando próprio com fork — é o
+  `/load-context` → `/load-context-read`.
+- O resumo do leitor tem formato fixo, com os campos que a sessão principal
+  usa para decidir (`work_type`, `branch:`, `path`) copiados literalmente: se a
+  sessão precisa reler o card para agir, a delegação não economizou nada.
+- **Limitação:** `modelo:` no card escolhe o modelo dos subagentes que o
+  `/orchestrate-cards` dispara. Não muda o modelo de uma sessão interativa do
+  `/work-on-card` — essa é escolha de quem abre a sessão.
+
 ## 2. Uso eficiente de ferramentas
 
 - Prefira buscas específicas a buscas amplas.
