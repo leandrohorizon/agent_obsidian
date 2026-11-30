@@ -125,7 +125,7 @@ Trabalha nas tarefas do card, com contexto completo (guidelines + condensed memo
 
 **O que faz:**
 - Lê o card pela leitura enxuta
-- Carrega **todos** os arquivos de `guidelines/` para seguir padrões e regras de comportamento
+- Carrega as diretrizes da etapa (`conduct.md` §carregamento seletivo): conduta, boas práticas de IA, tipo do card, código e commit só nos passos que precisam delas
 - Carrega a memória de projeto e, quando aplicável, a de feature; `/work-on-card` também carrega a memória operacional
 - Lê cards dependentes mencionados em `[[links]]`
 - Executa tarefas pendentes `- [ ]`
@@ -165,7 +165,7 @@ Revisa um PR recebido usando as guidelines do vault e as memórias do projeto, c
 
 **O que faz:**
 - Lê o PR com `gh pr view` e recorta o diff com `gh pr diff --name-only`, lendo arquivo por arquivo
-- Carrega todos os arquivos de `guidelines/` e a memória do repositório, quando existir
+- Carrega a memória do repositório, quando existir, e o conjunto de diretrizes da etapa (não a pasta `guidelines/` inteira)
 - Garante um card para o PR: localiza pelo `pr_url` ou cria (`work_type: implementation`), registrando `pr_author` (autor) e `feature:`
 - Entrega achados com arquivo, linha, severidade e a regra citada; sugestão sem regra fica em seção separada
 - Declara convenção desconhecida quando o repositório não tem memória e revisa só pela API quando não há clone
@@ -265,13 +265,15 @@ $OBSIDIAN_VAULT_PATH/
 │       ├── report.md
 │       ├── investigation.md
 │       └── experiment.md
-├── guidelines/           # Diretrizes do agente (todos os arquivos são carregados)
+├── guidelines/           # Diretrizes do agente (carregadas por etapa, ver conduct.md)
 │   ├── conduct.md           # Regras de conduta do agente (precedência)
 │   ├── code guidelines.md   # Padrões de desenvolvimento
 │   ├── commit guidelines.md # Composição do histórico de commits
 │   ├── IA best practices.md # Boas práticas de uso de IA por agentes
 │   └── card work types.md   # Comportamento e ciclo de vida por work_type
 ├── docs/                 # Documentação de projeto (PDFs, specs)
+├── scripts/
+│   └── measure-context.py  # Mede custo de contexto: perfis, seções do card, sessão
 └── condensed memory/     # Conhecimento em três eixos
     ├── README.md         # Especificação do formato (versionada)
     ├── projects/         # Memória por repositório (arquivo plano)
@@ -377,7 +379,7 @@ Os cards de implementação exigem um repositório git para iniciar e revisar. C
 
 1. **Use tab completion**: Os nomes dos cards podem ter espaços, use aspas
 2. **Commits por unidade lógica**: `/work-on-card` compõe o histórico conforme `guidelines/commit guidelines.md`, somente em cards `implementation`; experimentos nunca executam Git
-3. **Contexto automático**: Todos os comandos carregam todos os arquivos de `guidelines/` e o condensed memory
+3. **Contexto automático**: Cada comando carrega o conjunto de diretrizes da sua etapa (`guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo") e o condensed memory; o custo é medido com `scripts/measure-context.py`
 4. **Dependências**: Use as propriedades `depends_on` e `dependents` com `[[nome-do-card]]` para referenciar cards relacionados (`guidelines/IA best practices.md` §8)
 5. **Documentação**: Registre descobertas reutilizáveis de implementações/investigações; relatórios e experimentos não geram consolidação de memória
 

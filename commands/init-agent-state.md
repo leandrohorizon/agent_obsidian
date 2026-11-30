@@ -48,7 +48,7 @@ Nenhum.
 
    📁 Vault: {vault_path}
    📦 Projeto: {project_name}
-   📝 Guidelines: {vault_path}/guidelines/ (todos os arquivos)
+   📝 Guidelines: {vault_path}/guidelines/ (carregadas por etapa, ver conduct.md)
    💾 Condensed memory (projeto): {condensed_memory_path}
 
    O arquivo .agent_obsidian foi criado.

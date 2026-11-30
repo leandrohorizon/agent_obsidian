@@ -7,7 +7,7 @@
 **Agent Obsidian** transforma seu vault Obsidian em um sistema inteligente de gerenciamento de tarefas onde o Claude Code:
 - 🎯 Gerencia um board Kanban através de slash commands
 - 🧠 Aprende com tarefas completadas e aplica conhecimento em trabalhos futuros
-- 🤖 Executa tarefas seguindo todos os arquivos de `guidelines/` automaticamente
+- 🤖 Executa tarefas seguindo as diretrizes da etapa, carregadas de `guidelines/` sob demanda
 - 📝 Rastreia trabalho em múltiplos projetos com zero configuração
 - 🔄 Gerencia o ciclo completo: start → work → review → complete → consolidate
 
@@ -25,7 +25,7 @@ cd ~/meu-projeto
 
 # Trabalhar no card (Claude carrega contexto e executa tarefas)
 /work-on-card
-# ✅ Carrega todos os arquivos de guidelines/
+# ✅ Carrega as diretrizes da etapa (conduct + IA best practices + card work types)
 # ✅ Carrega conhecimento acumulado de tarefas anteriores
 # ✅ Executa tarefas pendentes
 # ✅ Documenta decisões e aprendizados
@@ -181,7 +181,7 @@ cd ~/projeto-calculadora
 
 # Claude trabalha nas tarefas
 /work-on-card
-# Carrega: todos os arquivos de guidelines/
+# Carrega: diretrizes da etapa + memórias do projeto e da feature
 # Carrega: condensed memory/projects/calculadora.md (memória de projeto)
 # Carrega: condensed memory/features/{feature}.md (memória da feature do card)
 # Executa tarefas, escreve código seguindo guidelines
@@ -434,7 +434,7 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 
 - **[SETUP.md](SETUP.md)** - Instalação e configuração detalhada
 - **[CLAUDE.md](CLAUDE.md)** - Arquitetura completa e referência de comandos
-- **[guidelines/](guidelines/)** - Diretrizes do agente (todos os arquivos são carregados)
+- **[guidelines/](guidelines/)** - Diretrizes do agente (cada etapa carrega o seu conjunto, definido em `conduct.md`)
 - **[templates/](templates/)** - Templates de implementação, relatório, investigação e experimento
 - **[Dashboard do board](https://github.com/leandrohorizon/dashboard-agent-obsidian)** - Plugin de Obsidian, em repositório próprio
 
@@ -457,13 +457,15 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 │   ├── features/               # Memória por feature (.gitkeep)
 │   └── operational/            # Memória de execução (.gitkeep)
 ├── templates/                  # Templates de card (implementação, relatório, investigação, experimento) e de verificação em `tasks/`
-├── guidelines/                 # Diretrizes do agente (todos os arquivos são carregados)
+├── guidelines/                 # Diretrizes do agente (carregadas por etapa, ver conduct.md)
 │   ├── conduct.md              # Regras de conduta do agente (precedência)
 │   ├── code guidelines.md      # Padrões de desenvolvimento
 │   ├── commit guidelines.md    # Composição do histórico de commits
 │   ├── IA best practices.md    # Boas práticas de uso de IA por agentes
 │   └── card work types.md      # Comportamento e ciclo de vida por work_type
 ├── docs/                       # Documentação de projeto (PDFs, specs)
+├── scripts/
+│   └── measure-context.py      # Mede custo de contexto: perfis, seções do card, sessão
 ├── sync-commands.sh            # Instala comandos no Claude (Linux/macOS)
 ├── sync-commands.ps1           # Instala comandos no Claude (Windows)
 ├── SETUP.md                    # Guia de setup detalhado

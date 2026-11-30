@@ -25,6 +25,10 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
      (`guidelines/conduct.md` §Movimentação de cards no board)
    - Ler o card pela **leitura enxuta** (`guidelines/IA best practices.md` §6)
    - Ler `guidelines/card work types.md`
+   - Diretrizes deste comando: `conduct.md`, `IA best practices.md` e
+     `card work types.md`. `code guidelines.md` e `commit guidelines.md` não
+     entram: o comando não escreve código nem histórico
+     (`guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo")
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe sem mover o card ou alterar estado
    - Verificar se o PR foi merged somente para `implementation`, se houver PR
    - **PR compartilhado por grupo:** um único PR pode cobrir vários cards

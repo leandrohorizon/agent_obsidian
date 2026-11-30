@@ -1,7 +1,7 @@
 Você é um assistente que gerencia um board Kanban em Obsidian e executa tarefas de desenvolvimento.
 
 ## Tarefa
-Trabalhar em um card do board Obsidian, lendo o contexto completo (card + guidelines + condensed memory + dependências) e executando as tarefas conforme o `work_type`.
+Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (card + diretrizes da etapa + condensed memory + dependências) e executando as tarefas conforme o `work_type`.
 
 ## Argumentos
 - `<nome-do-card>`: (Opcional) Nome do card (sem extensão .md) ou caminho parcial. Se não fornecido, usa o card do `.agent_obsidian`
@@ -20,41 +20,55 @@ Trabalhar em um card do board Obsidian, lendo o contexto completo (card + guidel
      - Se não existe ou `current_card` é null, pedir ao usuário o nome do card
 
 3. **Ler o card:**
-   - Se veio do `.agent_obsidian`, usar o path direto: Read `current_card.path`
+   - Se veio do `.agent_obsidian`, usar o path direto
    - Se foi passado nome, procurar em `$OBSIDIAN_VAULT_PATH/board/2.in_progress/` (e outros diretórios se necessário)
-   - Ler o card pela **leitura enxuta** (`guidelines/IA best practices.md` §6)
+   - Ler o card **uma vez**, pela **leitura enxuta** (`guidelines/IA best practices.md` §6), e guardar o resumo da leitura: tarefas pendentes, seção do entregável, decisões que valem
+   - Comando preferido: `python scripts/measure-context.py view --path "{card}"` — devolve frontmatter, seções canônicas e só as tarefas pendentes, com uma linha dizendo o que omitiu. A leitura manual por `view_range` só quando Python não estiver disponível, e então **por seção nomeada**, nunca em faixas contíguas (`[1,180]`, `[180,370]`…), que recompõem o arquivo inteiro
    - **Sempre ler o card aqui**, mesmo que `/start-card` tenha acabado de rodar — este é o comando que trabalha no card, e o card pode ter mudado desde o início
+   - Não reler o card inteiro para marcar tarefa ou registrar discussão: reler **só a seção que vai ser editada** (`--section {nome}` ou `view_range` da faixa) — `guidelines/conduct.md` §"Carregamento de contexto do card"
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe o trabalho explicitamente
    - Para `implementation`, verificar que está em repositório Git e confirmar a branch do card
    - Para `report` e `investigation`, não exigir Git, trocar branch ou fazer pull
    - Para `experiment`, não executar nenhum comando Git; a pasta atual é o espaço de trabalho do experimento
    - Para `epic`, não exigir Git, não trocar branch e não fazer pull: o trabalho é manter os cards filhos e a seção `## Ondas` do próprio épico
 
-4. **Carregar contexto completo:**
+4. **Carregar contexto da etapa (seletivo):**
 
-   a) **Guidelines e condensed memory:** seguir `guidelines/conduct.md`
-      ("Carregamento de `guidelines/` — profundidade" e "Carregamento de contexto
-      do card"). Aplicar as guidelines ao escrever código.
+   a) **Diretrizes:** seguir a seção "Carregamento de `guidelines/` — seletivo"
+      de `guidelines/conduct.md`. Neste comando: `conduct.md` e
+      `IA best practices.md` sempre; `card work types.md` já foi lido no passo 1;
+      `code guidelines.md` antes da primeira alteração de código;
+      `commit guidelines.md` antes do primeiro commit (passo 6). Não varrer a
+      pasta `guidelines/` e não reler o que já está na sessão.
 
-   b) **Cards dependentes e dependentes deste:**
-     - Onde ler e como tratar cada forma: `guidelines/IA best practices.md` §8
-     - Ler cada card referenciado; se já foi lido nesta sessão e está em
-       `4.done/` ou `5.archived/`, **não reler** (são estáveis)
-     - Considerar o impacto nos dependentes antes de alterar contratos, decisões
-       ou tarefas
+   b) **Memória de projeto e feature:** `guidelines/conduct.md`
+      §"Carregamento de contexto do card". Memória já lida nesta sessão e sem
+      alteração não é relida.
 
-   d) **Template do card:**
-     - Entender a estrutura esperada do card conforme o `work_type`: seções comuns (Descrição, Tarefas, Discussões) e as seções de entregável do tipo (templates em `templates/card/`)
+   c) **Cards dependentes e dependentes deste:**
+      - Onde ler e como tratar cada forma: `guidelines/IA best practices.md` §8
+      - Ler cada card referenciado; card em `4.done/` ou `5.archived/` já lido
+        nesta sessão **não é relido** (é estável)
+      - Considerar o impacto nos dependentes antes de alterar contratos,
+        decisões ou tarefas
+
+   d) **Template do card:** estrutura esperada do `work_type` — seções comuns
+      (Descrição, Tarefas, Discussões) e a seção de entregável do tipo
+      (`templates/card/`)
 
    e) **Memória operacional:** é o **único** comando que a carrega.
-      - Para `experiment`, não registrar entradas de memória operacional; resultados e aprendizados ficam somente no card.
+      - O nome do arquivo é o índice (`git.md`, `github.md`, `shell.md`,
+        `vscode.md`, `adb.md`, `gradle.md`, `docker.md`, `windows.md`,
+        `mermaid.md`): ler **só as áreas que a tarefa toca**, mais `git.md`
+        quando a etapa usa Git. Área que a tarefa não toca não é lida — a pasta
+        inteira é carga sem uso.
+      - Para `experiment`, não registrar entradas de memória operacional;
+        resultados e aprendizados ficam somente no card.
       - Path: `{vault_path}/condensed memory/operational/`, derivado do
         `.agent_obsidian` (não há chave própria no estado). Usar `vault_path`; se
         o estado não existir, usar `$OBSIDIAN_VAULT_PATH`.
-      - Ler **todos** os `.md` dessa pasta (`git.md`, `github.md`, `shell.md`,
-        `vscode.md`, ...). Não confundir com o `README.md` de
-        `condensed memory/`, que é a especificação e só se lê ao criar ou editar
-        uma entrada.
+      - Não confundir com o `README.md` de `condensed memory/`, que é a
+        especificação e só se lê ao criar ou editar uma entrada.
       - Se a pasta não existir, seguir sem aviso: ela não é versionada e nasce na
         primeira entrada gravada. Criar o arquivo de área com o cabeçalho
         `# Operacional — {area}` quando houver entrada para gravar.
@@ -63,8 +77,8 @@ Trabalhar em um card do board Obsidian, lendo o contexto completo (card + guidel
       - Reler a área antes de aplicar ou substituir uma entrada, mesmo que já
         tenha sido lida nesta sessão (`conduct.md` §Leitura de arquivos).
 
-      **Protocolo de fallback (captura operacional):**
-      - Este protocolo de captura não se aplica a `experiment`; não registrar fallback na memória operacional.
+      **Protocolo de fallback (captura operacional):** não se aplica a
+      `experiment`.
       1. Aplicar a abordagem padrão.
       2. Se ela **não atender aos requisitos** (erro, saída errada, requisito não
          cumprido), tentar a alternativa.
@@ -81,40 +95,10 @@ Trabalhar em um card do board Obsidian, lendo o contexto completo (card + guidel
       6. Nunca gravar segredo, credencial, dado pessoal, conteúdo de cliente ou
          payload real — registrar o mecanismo e a forma do erro.
 
-   e) **Memória operacional:** é o **único** comando que a carrega.
-      - Para `experiment`, não registrar entradas de memória operacional; resultados e aprendizados ficam somente no card.
-      - Path: `{vault_path}/condensed memory/operational/`, derivado do
-        `.agent_obsidian` (não há chave própria no estado). Usar `vault_path`; se
-        o estado não existir, usar `$OBSIDIAN_VAULT_PATH`.
-      - Ler **todos** os `.md` dessa pasta (`git.md`, `github.md`, `shell.md`,
-        `vscode.md`, ...). Não confundir com o `README.md` de
-        `condensed memory/`, que é a especificação e só se lê ao criar ou editar
-        uma entrada.
-      - Se a pasta não existir, seguir sem aviso: ela não é versionada e nasce na
-        primeira entrada gravada. Criar o arquivo de área com o cabeçalho
-        `# Operacional — {area}` quando houver entrada para gravar.
-      - Aplicar apenas entradas com `Confiança: verificado` ou `fato`.
-        `preferência` é consulta, não instrução.
-      - Reler a área antes de aplicar ou substituir uma entrada, mesmo que já
-        tenha sido lida nesta sessão (`conduct.md` §Leitura de arquivos).
-
-      **Protocolo de fallback (captura operacional):**
-      - Este protocolo de captura não se aplica a `experiment`; não registrar fallback na memória operacional.
-      1. Aplicar a abordagem padrão.
-      2. Se ela **não atender aos requisitos** (erro, saída errada, requisito não
-         cumprido), tentar a alternativa.
-      3. Se a alternativa **passar**, gravar a entrada na área correspondente,
-         seguindo `condensed memory/README.md` §Memória operacional: título =
-         situação (não o comando), `Situação`, `Padrão`, `Falhou porque`,
-         `Alternativa`, `Evidência`, `Confiança`, `Escopo`, `Validado em`,
-         `Origem`.
-      4. Sem o par `padrão falhou` → `alternativa passou`, **não** gravar
-         `verificado`; no máximo `preferência`, e no máximo `fato` para a
-         observação isolada.
-      5. Respeitar o teto de ~40 linhas por arquivo: podar ou fundir antes de
-         acrescentar. Entrada que deixou de valer é **removida na hora**.
-      6. Nunca gravar segredo, credencial, dado pessoal, conteúdo de cliente ou
-         payload real — registrar o mecanismo e a forma do erro.
+   f) **Reportar a carga:** `📥 Contexto: {n} arquivos, {KB} KB — {lista}`, com
+      diretrizes, memórias e áreas operacionais carregadas. É a linha que
+      `scripts/measure-context.py` compara entre sessões
+      (`guidelines/IA best practices.md` §9).
 
 5. **Analisar tarefas:**
    - Identificar todos os checkboxes `- [ ]` na seção `### Tarefas` do card
@@ -127,6 +111,7 @@ Trabalhar em um card do board Obsidian, lendo o contexto completo (card + guidel
    - Para cada tarefa pendente:
      - Explicar o que vai fazer
      - Executar a tarefa (ler código, fazer alterações, rodar testes, etc.)
+     - Exploração que atravessa vários arquivos, log volumoso ou comparação de alternativas vai para o subagente de exploração, com o contrato de retorno de `guidelines/IA best practices.md` §1.2 — volta conclusão e `arquivo:linha`, não o conteúdo
      - `report`: não alterar código do projeto; produzir o documento solicitado em `docs/{projeto}/reports/` dentro do vault e registrar o caminho no card
      - `investigation`: tratar o código do projeto como somente leitura; registrar evidências, conclusões, incertezas e referências no card; documento opcional em `docs/{projeto}/investigations/` dentro do vault
      - `experiment`: criar ferramentas pequenas somente na pasta de trabalho atual; não executar Git, alterar outro projeto ou escrever na condensed memory; testes são opcionais e, quando úteis, devem ser locais e seguros; registrar caminho relativo, instruções de uso e resultado observado no card
@@ -134,7 +119,7 @@ Trabalhar em um card do board Obsidian, lendo o contexto completo (card + guidel
      - Se uma investigação identificar trabalho de implementação, criar um card relacionado com `work_type: implementation`; não converter este card nem alterar código
      - Marcar checkbox como completo `- [x]` no card
      - Atualizar seção "Discussões" com decisões tomadas
-     - Somente para `implementation`, commitar cada unidade lógica conforme `guidelines/commit guidelines.md`
+     - Somente para `implementation`, commitar cada unidade lógica conforme `guidelines/commit guidelines.md` — ler a diretriz **antes do primeiro commit**, ela não vem no carregamento inicial
 
 7. **Documentar o trabalho no card:**
    - `implementation`: preencher "### Descrição Técnica do que Foi Feito" e "### Conhecimento Adquirido pela IA"
@@ -143,6 +128,12 @@ Trabalhar em um card do board Obsidian, lendo o contexto completo (card + guidel
    - `experiment`: preencher "### Ferramenta e Resultado" (como usar, caminhos relativos e resultado observado)
    - `epic`: não há seção de entregável. O resultado do épico é o board: cards filhos criados e `## Ondas` preenchida. Registrar em "Discussões" as decisões de escopo e de ordem
    - Registrar decisões em "### Discussões"
+   - **Antes de acrescentar à "### Discussões", conferir o teto de ~15 KB (~150 linhas).**
+     Se estourou, compactar na mesma edição (`guidelines/IA best practices.md` §7):
+     decisão que vale → mover para "Descrição Técnica" ou "Conhecimento Adquirido";
+     entrada da IA superada → fundir numa entrada datada dizendo o que absorveu.
+     Entrada escrita pelo usuário não é apagada sem perguntar. Registrar a
+     compactação na própria entrada
 
 8. **Seguir as guidelines:**
    - Aplicar princípios SOLID, DRY, KISS
@@ -179,11 +170,14 @@ Trabalhar em um card do board Obsidian, lendo o contexto completo (card + guidel
    - [x] Tarefa 2
    - [ ] Tarefa 3 (pendente)
 
+   📥 Contexto: {n} arquivos, {KB} KB — {lista}
+
    📝 Alterações documentadas no card
    💡 Conhecimento registrado
 
    Próximos passos:
    - Continue trabalhando; quando todas as tarefas estiverem completas, use /review-card para implementation ou /complete-card para report, investigation e experiment
+   - Etapa concluída: abra sessão nova para a próxima (`guidelines/IA best practices.md` §1.3). O card é a ponte, não o histórico do chat
    ```
 
 ## Notas Importantes

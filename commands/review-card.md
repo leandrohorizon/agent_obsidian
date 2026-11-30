@@ -25,6 +25,10 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
      pastas de estado (`guidelines/conduct.md` §Movimentação de cards no board)
    - Ler o card pela **leitura enxuta** (`guidelines/IA best practices.md` §6)
    - Ler `guidelines/card work types.md`
+   - Diretrizes deste comando: `conduct.md`, `IA best practices.md` e
+     `card work types.md`; `commit guidelines.md` é lida no passo 5b e
+     `code guidelines.md` só se houver código a corrigir
+     (`guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo")
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe o fluxo com erro explícito
    - Para `report`, `investigation`, `experiment` e `epic`, não criar commit/push/PR nem mover para `3.in_review`; informar que esses tipos vão diretamente para `/complete-card`
    - Para `experiment` e `epic`, não executar nenhum comando Git
@@ -44,9 +48,12 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
 
    a) **Status do Git:**
       - Executar `git status` para ver alterações
-      - Executar `git diff` para revisar mudanças
+      - Executar `git diff` para revisar mudanças; se o diff for extenso, ler por
+        arquivo (`git diff -- {arquivo}`) em vez do diff inteiro
 
    b) **Ler o histórico como quem acabou de entrar:**
+      - Ler `guidelines/commit guidelines.md` — carregamento sob demanda deste
+        passo, que escreve e verifica histórico
       - Executar `git log <base>..HEAD --stat`, com `<base>` na branch default
         do repositório (`main`/`master`), e ler a sequência de commits
       - Aplicar o critério de verificação de `guidelines/commit guidelines.md`

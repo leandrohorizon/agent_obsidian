@@ -11,7 +11,7 @@
 !sync-commands.sh
 !sync-commands.ps1
 
-# Diretrizes do agente (carregadas a cada /work-on-card, /load-context, /refine-card)
+# Diretrizes do agente (carregadas por etapa, conforme guidelines/conduct.md)
 !guidelines/
 !guidelines/**
 
@@ -29,6 +29,12 @@
 # Definições dos slash commands (incluindo commands/lib/)
 !commands/
 !commands/**
+
+# Medição de custo de contexto (perfis de carregamento, seções do card, sessão)
+!scripts/
+!scripts/**
+*.pyc
+__pycache__/
 
 # Template de card
 !templates/

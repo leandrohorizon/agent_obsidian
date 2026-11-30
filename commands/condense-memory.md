@@ -10,6 +10,9 @@ Processar cards em "4.done" (todos ou um específico), extrair conhecimento rele
 
 1. **Verificar configuração e obter vault path:**
    - Ler `guidelines/card work types.md` antes de selecionar cards
+   - Diretrizes deste comando: `conduct.md`, `IA best practices.md` e
+     `card work types.md`; `condensed memory/README.md` só na hora de escrever
+     (`guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo")
    - Tentar ler `.agent_obsidian` no diretório atual
    - Se arquivo existe e é válido, usar `vault_path` dele
    - Se não existe ou inválido, usar variável `$OBSIDIAN_VAULT_PATH`
@@ -47,7 +50,7 @@ Processar cards em "4.done" (todos ou um específico), extrair conhecimento rele
 
 5. **Processar cards selecionados:**
    - Antes da extração, confirmar que o card não é `report` nem `experiment` nem `epic` e que seu tipo é válido
-   - Para cada card, ler:
+   - Para cada card, ler **por seção** (`guidelines/IA best practices.md` §6) — este é o comando que precisa do histórico: `### Discussões` entra aqui, não no carregamento normal:
      - Seção "### Descrição"
      - Seção "### Conhecimento Adquirido pela IA"
      - Seção "### Discussões"

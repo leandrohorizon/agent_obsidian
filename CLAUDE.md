@@ -18,7 +18,7 @@ This system uses a **distributed state architecture** with centralized knowledge
 │   │   ├── features/             # Per-feature memory (.gitkeep)
 │   │   └── operational/          # Execution memory (.gitkeep)
 │   ├── commands/                 # Slash command definitions
-│   ├── guidelines/               # Agent directives (all files loaded)
+│   ├── guidelines/               # Agent directives (loaded per stage)
 │   │   ├── conduct.md            # Agent behavior rules (precedence)
 │   │   ├── code guidelines.md    # Development standards
 │   │   ├── commit guidelines.md  # Commit history composition
@@ -62,7 +62,7 @@ This system uses a **distributed state architecture** with centralized knowledge
 ```
 
 **Version 2.0 (two-axis model):**
-- `guidelines_path` points to the **folder** `guidelines/`, not to individual files — commands list the folder and read every file in it, so a new directive file is picked up without touching state
+- `guidelines_path` points to the **folder** `guidelines/`, not to individual files — the folder is the source, and `conduct.md` §"Carregamento de `guidelines/` — seletivo" decides which file each stage loads; a new directive is registered in that table, not in state
 - `condensed_memory_path` points to `condensed memory/projects/{projeto}.md`
 - The feature memory path is NOT stored in state — it's derived from the card's `feature:` field at load time via `get_feature_memory_path()`
 - Migration: if an existing valid state has `version` < 2.0, `validate_agent_state()` rewrites `condensed_memory_path` to the new layout (instead of keeping the old path)
@@ -99,6 +99,8 @@ board/
 Reports and investigations skip Git setup and review: `/start-card` moves them
 to `2.in_progress`, then `/complete-card` moves them directly to `4.done`.
 Experiments never run Git commands and follow the same direct completion path.
+Epics follow the same direct path and only complete when every card of their
+waves is in `4.done`.
 
 **Card Metadata (YAML Frontmatter):**
 ```yaml
@@ -118,10 +120,10 @@ pr_status: Merged
 
 ### Card Work Types
 
-`work_type` accepts `implementation`, `report`, `investigation` or `experiment`.
-A card without this field keeps the implementation workflow; an unknown value is
-an explicit error with no side effects. Each type may run only the actions
-listed in its allowlist in `guidelines/card work types.md`.
+`work_type` accepts `implementation`, `report`, `investigation`, `experiment` or
+`epic`. A card without this field keeps the implementation workflow; an unknown
+value is an explicit error with no side effects. Each type may run only the
+actions listed in its allowlist in `guidelines/card work types.md`.
 
 | Type | Git and code | Deliverable and completion |
 |---|---|---|
@@ -129,12 +131,21 @@ listed in its allowlist in `guidelines/card work types.md`.
 | `report` | No branch, commit or project-code changes | Required report in `docs/{project}/reports/` in the central vault; complete directly from `2.in_progress` to `4.done`; never consolidate memory |
 | `investigation` | No branch, commit or project-code changes | Findings and references in the card; optional document in `docs/{project}/investigations/`; complete directly; ask before memory consolidation |
 | `experiment` | Never run Git commands | Small tools in the current work folder; tests optional; complete directly; never consolidate memory |
+| `epic` | No Git command, branch or PR; `repo:` and `branch:` stay empty | Coordination card: scopes the children, keeps their `depends_on`/`dependents` and the `## Ondas` plan; complete directly when every card of the waves is in `4.done`; never consolidate memory |
 
 `{project}` is the normalized project directory name. A discovery that requires
-code creates a separate related `implementation` card. `3.in_review` and
-`/orchestrate-cards` remain for implementation. The full contract is in
+code creates a separate related `implementation` card. `3.in_review` remains for
+implementation only; `/orchestrate-cards` runs implementation cards, and an epic
+is only the source of order for them. The full contract is in
 `guidelines/card work types.md`.
 Experiment files remain in the current folder until manually removed.
+
+An epic owns the plan that `/orchestrate-cards` consumes: inside `## Ondas` (format
+in `templates/card/epic.md`), each `### Onda {N}` is a wave and each `**PR {nome}**`
+block inside it is a **PR group** — the cards below it become a single PR, executed
+in sequence on one worktree. A card without an enclosing `**PR …**` block is a
+group of one. The epic's `dependents` is the authoritative list: every card there
+must appear in the plan and vice versa; divergence aborts execution.
 
 Implementation cards whose project has a deploy **and** whose change is
 observable at runtime also go through post-deploy verification inside
@@ -395,7 +406,7 @@ cd ~/workspace/project-example
 # 3. Work on the card (no argument needed - reads from .agent_obsidian)
 /work-on-card
 # → Loads card from current_card.path directly
-# → Loads all files in guidelines/
+# → Loads the stage's guidance set only (conduct.md §selective loading)
 # → Loads condensed memory/projects/project-example.md (project memory)
 # → Loads condensed memory/features/{feature}.md (feature memory, if card has feature:)
 # → Loads dependent cards
@@ -475,7 +486,7 @@ Initiates work on a card.
 4. For implementation cards, detects base branch (`main`/`master`)
 5. For implementation cards, **asks the user** whether to switch to the base branch before creating the card branch (skipped when already on the base)
 6. For implementation cards, **always runs `git pull`** on the base branch — aborts if it fails
-7. Creates git branch `feature/card-name` only for implementation; report and investigation do not use Git branches; experiment does not run Git commands
+7. Creates git branch `feature/card-name` only for implementation; report, investigation and epic do not use Git branches; experiment does not run Git commands
 8. Updates card frontmatter (repo, branch, status, started date)
 9. Moves card: `1.not_started/` → `2.in_progress/`
 10. Updates `.agent_obsidian` with current_card
@@ -490,15 +501,16 @@ Executes tasks in a card with full context.
 **Arguments:**
 - `[nome]`: Optional - card name. If omitted, uses `.agent_obsidian`
 
-**Context Loaded:**
-1. Card content (via direct path if from state)
-2. All files in `guidelines/` - includes the conduct rules, which take precedence over any other instruction
+**Context Loaded (selective, by stage):**
+1. Card content (via direct path if from state), read once with the lean read (`IA best practices.md` §6); before editing, only the edited section is re-read
+2. Guiding set of the stage (`conduct.md` §"Carregamento de `guidelines/` — seletivo"): `conduct.md` + `IA best practices.md` always, `card work types.md`, `code guidelines.md` before writing code, `commit guidelines.md` before committing — the rules in `conduct.md` take precedence over any other instruction
 3. `condensed memory/projects/{project}.md` - project memory (architecture, conventions, tools)
 4. `condensed memory/features/{feature}.md` - feature memory (if card has `feature:` frontmatter)
 5. Dependent cards referenced as `[[card-name]]`
-6. `condensed memory/operational/*.md` - execution memory (loaded only by this
-   command): entries with `Confiança: verificado` or `fato` are applied;
+6. `condensed memory/operational/{area}.md` - execution memory (loaded only by this
+   command, and only the areas the task touches): entries with `Confiança: verificado` or `fato` are applied;
    `preferência` is consulted only.
+7. Reports `📥 Contexto: {n} arquivos, {KB} KB — {lista}` so sessions can be compared (`scripts/measure-context.py`)
 
 **Actions:**
 - Identifies pending tasks (`- [ ]`)
@@ -529,10 +541,10 @@ Analyzes and refines vague or incomplete cards BEFORE starting work.
 
 **Context Loaded:**
 1. Card
-2. All files in `guidelines/`
+2. The stage's guidance set (`conduct.md` §selective loading); `code guidelines.md` only when the refinement will touch code
 3. Condensed memory
 4. Dependent cards
-5. **Related code in project** - reads actual implementation
+5. **Related code in project** - reads actual implementation; exploration spanning many files goes to an exploration subagent that returns conclusions and `file:line` (`IA best practices.md` §1.2)
 
 **Actions:**
 1. Analyzes card clarity (description, tasks, dependencies, discussions)
@@ -549,6 +561,7 @@ Analyzes and refines vague or incomplete cards BEFORE starting work.
    - Updates description if needed
    - Marks questions as resolved
    - Adds identified dependencies
+7. For an `epic`, builds the `## Ondas` plan: shows how many cards will be created, how many waves and how many PRs, detects files disputed by cards of the same wave, and asks the user to confirm the PR grouping before writing it (review is the expensive step, so grouping is the user's decision)
 
 **Example Transformation:**
 ```
@@ -616,8 +629,8 @@ Prepares card for code review and creates PR.
 10. Moves card: `2.in_progress/` → `3.in_review/`
 11. **Does NOT clear `.agent_obsidian`** - card still active during review
 
-Only applies to implementation. Reports, investigations and experiments skip
-`3.in_review` and go directly from `2.in_progress` to `/complete-card`.
+Only applies to implementation. Reports, investigations, experiments and epics
+skip `3.in_review` and go directly from `2.in_progress` to `/complete-card`.
 
 ---
 
@@ -630,7 +643,7 @@ Reviews a **received** pull request using the vault guidelines and the project/f
 
 **Actions:**
 1. Reads the PR with `gh pr view` (state, `isDraft`, `mergedAt`, author, head SHA, base branch, files, body)
-2. Loads all files in `guidelines/` — they apply to any repository
+2. Loads the stage's guidance set (`conduct.md` §selective loading): `conduct.md`, `IA best practices.md`, `card work types.md` and `code guidelines.md` — they apply to any repository
 3. Locates the PR's card by `pr_url` (frontmatter or legacy PR section) or creates one — every PR has an `implementation` card, with `pr_author` and `feature:` filled
 4. Classifies the repository case: cloned with memory, cloned without memory, or not cloned
 5. Enumerates changed files with `gh pr diff --name-only`, then reads each file's patch, skipping lockfiles, generated code and binaries
@@ -643,24 +656,26 @@ Reviews a **received** pull request using the vault guidelines and the project/f
 
 **Verification cases:** findings citing the violated guideline, PR without card and without clone creating a backlog card, open/closed/merged state sync, and card without `feature:`.
 
-Only applies to implementation. Reports, investigations and experiments skip
-`3.in_review` and go directly from `2.in_progress` to `/complete-card`.
+Only applies to implementation. Reports, investigations, experiments and epics
+skip `3.in_review` and go directly from `2.in_progress` to `/complete-card`.
 
 ---
 
 ### `/complete-card [nome]`
-Finalizes a card; implementation cards follow merge, while reports, investigations and experiments can finish directly.
+Finalizes a card; implementation cards follow merge, while reports, investigations, experiments and epics can finish directly.
 
 **Arguments:**
 - `[nome]`: Optional - uses `.agent_obsidian` if omitted
 
 **Actions:**
-1. Finds implementation cards in `3.in_review/`; reports, investigations and experiments can be completed from `2.in_progress/`
+1. Finds implementation cards in `3.in_review/`; reports, investigations, experiments and epics can be completed from `2.in_progress/`
 2. Validates:
    - All tasks in `### Tarefas` completed (the `### Verificação Pós-Deploy` section is not part of this validation)
    - "Descrição Técnica" filled
    - "Conhecimento Adquirido" filled
    - PR merged (if applicable)
+   - For `epic`: every card listed in its waves is already in `4.done`; otherwise it stops without completing
+   - Shared PR and branch are accepted for the cards of one PR group, whose single PR covers all of them
 3. For implementation, **verifies post-deploy checks before moving** (see "Post-Deploy Verification"):
    - Applies the two combined tests (project has deploy **and** change observable); if either fails, skips with the reason in the summary
    - Waits for the deploy inside a bounded window — if it closes without a deploy, **stops without completing** and asks the user to call it again
@@ -682,7 +697,7 @@ Finalizes a card; implementation cards follow merge, while reports, investigatio
    - Runs `git checkout {default}` then `git pull` (aborts on failure)
    - Deletes the card branch with `git branch -d` — never `-D`; if git refuses because of unmerged commits, stops and reports
    - Does **not** delete the remote branch — only prints the cleanup command, since deleting a remote branch is destructive and requires an explicit request
-8. Automatically consolidates implementation memory; never consolidates reports or experiments; asks before consolidating investigation findings
+8. Automatically consolidates implementation memory; never consolidates reports, experiments or epics; asks before consolidating investigation findings
 
 ---
 
@@ -694,17 +709,17 @@ Loads complete context for a card, or for the project when there is no card (rea
 
 **Project mode (no card):**
 1. Reads `$OBSIDIAN_VAULT_PATH`; an existing `.agent_obsidian` is read-only (no `/init-agent-state`, no `validate_agent_state()` repair)
-2. Loads all files in `guidelines/` and the project memory (`condensed_memory_path`, or derived from the normalized directory name via `/detect-project`)
+2. Loads the stage's guidance set (`conduct.md` §"Carregamento de `guidelines/` — seletivo") and the project memory (`condensed_memory_path`, or derived from the normalized directory name via `/detect-project`)
 3. Reads git state only: `git branch --show-current`, `git status --short`, `git log -1 --oneline`, plus ahead/behind from `git status -sb`
 4. Lists this repository's cards in `2.in_progress/` and `3.in_review/`, matched by normalizing both the card's `repo:` and the remote to `owner/repo` (handles `https://…` and `git@…`), grouped by folder so the state stays visible
 5. **Writes nothing:** no `git checkout`/`git pull`/`git fetch`, no `current_card`, nothing written to `.agent_obsidian`
 6. Excludes feature memory (needs the card's `feature:`), operational memory (reserved to `/work-on-card` by `conduct.md`), cards outside the two active folders and branch diffs
 
-**Work type deviations (card mode):** steps 7 and 8 (branch sync, branch diff analysis) run only for `implementation`; `report`, `investigation` and `experiment` skip both, while the git state read in step 6 still happens. Unknown `work_type` values stop the flow at step 3.
+**Work type deviations (card mode):** steps 7 and 8 (branch sync, branch diff analysis) run only for `implementation`; `report`, `investigation`, `experiment` and `epic` skip both, while the git state read in step 6 still happens. Unknown `work_type` values stop the flow at step 3.
 
 **Actions (card mode):**
-1. Reads card (via direct path if from state)
-2. Loads all files in `guidelines/`
+1. Reads card (via direct path if from state), once, with the lean read
+2. Loads the stage's guidance set (`conduct.md` §selective loading) — never the whole folder
 3. Loads condensed memory (both axes: project + feature)
 4. Loads dependent cards
 5. Checks git status, branch, last commit
@@ -731,7 +746,7 @@ Loads complete context for a card, or for the project when there is no card (rea
    - Recent discussions
    - Git context
    - Branch modifications (commits, staged, unstaged)
-   - Guidelines loaded (all files in `guidelines/`)
+   - Guidelines loaded (the stage's set, with sizes)
    - Condensed memory categories (project + feature)
 
 **Use Cases:**
@@ -743,26 +758,45 @@ Loads complete context for a card, or for the project when there is no card (rea
 
 ---
 
-### `/orchestrate-cards [filtro]`
-Works on **all** cards in `1.not_started/` at once, one subagent per card, opening each PR as a **draft**.
+### `/orchestrate-cards [épico|filtro]`
+Executes **one wave at a time**, with one subagent per **PR group**, each in its own
+`git worktree`, opening the PR as a **draft**.
 
 Processes only implementation cards (including legacy cards without
-`work_type`); reports, investigations and experiments are skipped and listed in the result.
+`work_type`); reports, investigations, experiments and epics are skipped and listed
+in the result.
 
 **Arguments:**
-- `[filtro]`: Optional - partial name or list of cards. If omitted, processes all cards in `1.not_started/`.
+- `[épico|filtro]`: name of a card with `work_type: epic` runs **epic mode** (the
+  epic's waves); any other value runs **batch mode** filtered by that name; omitted
+  runs batch mode over all `1.not_started/`.
+
+**Two modes:**
+- **Epic mode:** the epic's `## Ondas` section is the single source of order and
+  grouping. Each `### Onda {N}` is a wave; inside it each `**PR {nome}**` opens a
+  group whose cards become one PR on one worktree, in sequence; a card without an
+  enclosing `**PR …**` block is a group of one. Waves, the epic's `dependents` and
+  the file collisions between groups of the same wave are validated — any divergence
+  aborts without executing, and the agent never regroups on its own. The epic itself
+  is not executed; it is completed last, when every card of its waves is in
+  `4.done`.
+- **Batch mode:** one wave with every implementation card in `1.not_started/`, one
+  group per card.
 
 **Actions:**
 1. Validates config and warns if a card is already active in `.agent_obsidian`
-2. Lists target cards and **asks for confirmation** before starting
-3. Detects dependencies between target cards and warns about parallel conflicts
-4. Runs **one subagent per card (in parallel)**, each executing the full sequence:
-   - `/start-card` → `/work-on-card` → `/review-card`
-   - The PR is created **as draft** (`gh pr create --draft`)
+2. Builds the plan (waves and PR groups) and **asks for confirmation**; that answer
+   is the commit/push/draft-PR authorization
+3. Creates a worktree and branch per group and runs **one subagent per group in
+   parallel** (groups of different repositories may run in parallel), each executing
+   `/start-card` → `/work-on-card` → `/review-card` for its cards in order
+4. Stops the remaining groups on the first block or failure; other waves are never
+   started in the same run
 5. Consolidates results (completed / blocked / failed) into a report
 6. Does **not** merge or consolidate memory — that is `/complete-card`'s job after human review
 
 **Use Cases:**
+- Execute an epic's waves, one wave per run
 - Batch-process a backlog of ready cards
 - Parallelize independent work across cards
 
@@ -941,8 +975,24 @@ All work done by `/work-on-card` follows the files in `guidelines/`:
 - **`IA best practices.md`** — AI context, tooling and card-reading practices
 - **`card work types.md`** — work-type behavior and lifecycle
 
-Commands load **all** files in `guidelines/`, so new files added to the folder
-are picked up automatically without changing any command or state file.
+Commands load **the set of the stage**, not the folder: `conduct.md` and
+`IA best practices.md` always; `card work types.md` in card commands;
+`code guidelines.md` when code is written or reviewed; `commit guidelines.md`
+when history is written or verified. The matrix lives in `conduct.md`
+§"Carregamento de `guidelines/` — seletivo", inside a `context-matrix` block that
+`scripts/measure-context.py` reads — a new directive is registered there.
+
+Context cost is measured, not estimated:
+
+```bash
+python scripts/measure-context.py budget --card "{card}" --lean --operational git,shell
+python scripts/measure-context.py card --path "{card}"
+python scripts/measure-context.py session --chat chat.json
+```
+
+`budget` compares the selective set with the old whole-folder rule, `card` shows
+what the lean read keeps per section, and `session` counts requests, tool calls,
+prompt tokens per request and repeated reads.
 
 **Core Principles:**
 - SOLID principles
@@ -1050,7 +1100,7 @@ Cards created before this convention used the `### Dependências` and
 dashboard plugin — checks the property first and falls back to the section, so
 both forms keep working.
 
-`/work-on-card`, `/load-context` and `/refine-card` automatically load both the cards this card depends on and the cards that depend on it. `/orchestrate-cards` uses the same information to order parallel execution.
+`/work-on-card`, `/load-context` and `/refine-card` automatically load both the cards this card depends on and the cards that depend on it. `/orchestrate-cards` uses the same information to order parallel execution, with the epic's waves taking precedence over the children's `depends_on`; a child's link to its epic is kinship, not an execution dependency.
 
 There is no version or timestamp tracking between cards — the correlation is the link itself.
 
@@ -1071,7 +1121,7 @@ This creates a feedback loop:
 ### Refinement Workflow for Vague Cards
 
 New cards often lack detail. Use `/refine-card` to:
-1. Load all context (code, guidelines, condensed memory)
+1. Load the stage's context (card, guidance set, condensed memory)
 2. Analyze actual code (not assumptions)
 3. Generate specific technical questions
 4. Converse with user to resolve ambiguity
@@ -1163,15 +1213,18 @@ If you're unsure which card you were working on:
 │   │   ├── implementation.md
 │   │   ├── report.md
 │   │   ├── investigation.md
-│   │   └── experiment.md
+│   │   ├── experiment.md
+│   │   └── epic.md         # Waves and PR groups of an epic card
 │   └── tasks/
 │       └── verificacao-pos-deploy.md   # Format of a queued post-deploy check
-├── guidelines/               # Agent directives (all files loaded)
+├── guidelines/               # Agent directives (loaded per stage, see conduct.md)
 │   ├── conduct.md            # Agent behavior rules (precedence)
 │   ├── code guidelines.md    # Development standards
 │   ├── commit guidelines.md  # Commit history composition
 │   ├── IA best practices.md  # AI context and tooling practices
 │   └── card work types.md    # Work-type behavior and lifecycle
+├── scripts/
+│   └── measure-context.py    # Context cost: loading profiles, card sections, session metrics
 ├── docs/                     # Project documentation (PDFs, specs)
 ├── sync-commands.sh          # Sync commands to ~/.claude/commands/ (Linux/macOS)
 ├── sync-commands.ps1         # Sync commands to ~/.claude/commands/ (Windows)

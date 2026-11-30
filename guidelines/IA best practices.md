@@ -2,14 +2,67 @@
 
 ## 1. Gerenciamento de contexto
 
-- Preserve o contexto principal, mantendo-o focado no objetivo atual e nas decisões relevantes.
-    
-- Delegue tarefas exploratórias, como `@Busca na web`, pesquisas amplas no código, análise de logs e comparação de alternativas, a subagentes sempre que possível.
-    
-- Retorne ao contexto principal apenas as conclusões relevantes, evidências, referências e próximos passos. Evite repassar todo o histórico da investigação.
-    
-- Não carregue arquivos, logs ou documentação extensos sem necessidade. Consulte apenas os trechos relevantes para a tarefa.
-    
+Preserve o contexto principal focado no objetivo atual e nas decisões relevantes.
+O critério que fecha todas as regras desta seção está no §5: o menor contexto
+suficiente.
+
+### 1.1 O que nunca entra no contexto principal
+
+- Conteúdo bruto de exploração: arquivo lido "para entender", log longo, saída
+  completa de suíte, diff inteiro, série de screenshots.
+- A mesma leitura duas vezes: arquivo já lido e não alterado, guideline já
+  carregada na sessão, card em `4.done/` ou `5.archived/`, imagem já analisada.
+- Reconstrução do que a sessão já concluiu: resumo já feito não é refeito a
+  partir das fontes.
+
+### 1.2 Exploração é delegada; execução é local
+
+| Situação | Como ler |
+|---|---|
+| Saber como um fluxo atravessa vários arquivos ou serviços | subagente de exploração |
+| Comparar alternativas com evidência de código | subagente de exploração |
+| Varredura ampla (todos os usos, todos os call sites) | subagente de exploração |
+| Log, saída de teste volumosa, screenshots para diagnosticar | subagente de exploração |
+| Arquivo já identificado, trecho específico | leitura direta, por faixa |
+
+**Contrato de retorno do subagente** — devolver somente isto, até ~40 linhas:
+
+```markdown
+**Conclusão:** {2 a 4 linhas}
+
+**Evidências:**
+- {arquivo}:{linha} — {o que prova}
+
+**Riscos ou incertezas:**
+- {...}
+
+**Próximo passo sugerido:** {1 linha}
+```
+
+Proibido no retorno: conteúdo de arquivo copiado, diff, log, dump de saída de
+comando, lista com mais de 20 itens. Se a execução precisar do conteúdo, ela lê o
+trecho — o subagente entrega o endereço, não o material.
+
+### 1.3 Fronteira de etapa é fronteira de contexto
+
+Todo comando do fluxo fecha uma etapa: carregar contexto, executar, revisar,
+concluir. O histórico da etapa anterior não ajuda na seguinte e é reenviado a cada
+chamada.
+
+Ao concluir a etapa, **abrir sessão nova** para a próxima, em vez de continuar no
+mesmo histórico. A ponte entre as duas é o que ficou escrito no card — descrição
+técnica, discussões, conhecimento adquirido —, não o histórico do chat.
+
+### 1.4 Arquivo grande, imagem e conferência de edição
+
+- **Arquivo acima de ~20 KB não é lido de uma vez:** mapear os headings e ler faixas.
+  Um `view` inteiro em arquivo desse tamanho é truncado ou falha sem devolver nada.
+- Imagem ou screenshot: ler uma vez e registrar a conclusão em texto. Cada
+  leitura volta como centenas de KB de base64; reler é o maior desperdício do
+  fluxo.
+- Depois de editar, não reler o arquivo para conferir: o resultado da edição
+  descreve a mudança, e uma busca (`grep -n`) confirma uma linha sem recarregar o
+  arquivo.
 
 ## 2. Uso eficiente de ferramentas
 
@@ -83,6 +136,17 @@ O `pr_url` do frontmatter é a fonte única do PR — cards antigos podem ter um
 3. Ler `### Tarefas` e filtrar os pendentes **dentro da faixa**, não no arquivo todo.
 4. Ler `### Descrição Técnica do que Foi Feito` e `### Conhecimento Adquirido pela IA`.
 
+**Comando determinístico.** O recorte acima é executável, e a forma manual erra:
+`scripts/measure-context.py view --path {card}` imprime frontmatter, as seções que
+entram e só as tarefas pendentes, com uma linha no fim dizendo o que omitiu. Preferir
+o comando; a leitura manual é o fallback quando não há Python. Para reler antes de
+editar, `--section {nome}` devolve a seção crua, com as tarefas concluídas.
+
+Medido no card `Sistema de regras mais robusto`: leitura manual em faixas contíguas
+consumiu 56,9 KB (64% do arquivo, incluindo 10,2 KB de `### Discussões`); o comando
+devolve 36,4 KB (42%). **Faixas contíguas não são leitura enxuta** — `[1,180]`,
+`[180,370]`, `[365,460]` recompõem o arquivo inteiro, com sobreposição.
+
 **Discussões é leitura opcional.** O humano lê `### Discussões`; a IA trabalha a partir de `### Descrição Técnica do que Foi Feito`. Se o trabalho travar, ler `### Discussões` é permitido — não é o padrão.
 
 **Tarefas concluídas também são leitura opcional.** Omitir `- [x]` é o padrão, mas ler é permitido quando o histórico de execução ajuda: entender por que uma abordagem foi abandonada, o que já foi tentado, ou se uma tarefa foi marcada como feita sem ter sido. Omitir é economia de contexto, não proibição.
@@ -111,6 +175,30 @@ O `pr_url` do frontmatter é a fonte única do PR — cards antigos podem ter um
   ser **escrito** e o que ele prova, migração, rollback, documentação cujo conteúdo muda.
 - Tarefa cujo efeito é verificar o que o fluxo já verifica é removida, não mantida.
 - Vale ao criar card, ao refinar card e ao ajustar as tarefas de um card em andamento.
+
+### `### Discussões` é log, e log tem teto
+
+`### Discussões` acumula uma entrada por sessão e cresce sem limite. Medição no
+board: **47% de todo o conteúdo dos cards ativos está em `### Discussões`** — 52% no
+card maior, 73% em outro. Como o card é o maior item de contexto do fluxo, o log é
+metade do problema.
+
+**Teto: ~15 KB (~150 linhas) por card.** Ao acrescentar entrada e o teto já estar
+estourado, **compacte antes de escrever**:
+
+- Decisão que continua valendo → **mover** para "Descrição Técnica do que Foi Feito"
+  ou "Conhecimento Adquirido pela IA". Movimentar não perde rastreabilidade: o fato
+  continua no card, no lugar onde é lido.
+- Entradas da IA que foram substituídas por decisão posterior → fundir numa única
+  entrada datada de consolidação, dizendo o que absorveu.
+- **Nunca apagar entrada escrita pelo usuário.** Se a compactação precisar mexer nela,
+  parar e perguntar.
+- Registrar na própria entrada o que foi consolidado, para a decisão continuar
+  auditável.
+
+**Rationale:** o log serve para o humano reconstruir o caminho, e isso não exige
+cada entrada de sessão em ordem cronológica. O custo é pago pela IA em toda leitura,
+inclusive nas seções que ela não precisa.
 
 ## 8. Dependências do card — onde ler
 
@@ -160,7 +248,36 @@ divergência nasce; a lista no próprio épico tem um lugar só para corrigir.
 `depends_on` do filho apontando para o épico é opcional e, quando ausente, não é
 erro.
 
-## 9. Sobreposição de arquivo entre cards
+## 9. Medição de contexto
+
+Duas medidas, as duas verificáveis:
+
+**Por sessão:** o resumo do comando traz uma linha
+`📥 Contexto: {n} arquivos, {KB} KB — {lista}`. É o que se compara entre sessões.
+
+**Depois do fato:** `scripts/measure-context.py`, na raiz do vault, lê o
+carregamento declarado em `guidelines/conduct.md` e uma conversa exportada.
+
+```bash
+python scripts/measure-context.py budget --card "{caminho-do-card}" --lean --operational git,shell
+python scripts/measure-context.py card --path "{caminho-do-card}"
+python scripts/measure-context.py session --chat chat.json
+```
+
+- `budget` soma os bytes de cada perfil da tabela do `conduct.md` e compara com a
+  regra antiga (pasta inteira de `guidelines/`); com `--card` e `--operational`
+  mostra a carga da sessão antes e depois.
+- `view` imprime a leitura enxuta do card (§6) — frontmatter, seções canônicas e só
+  as tarefas pendentes, com a linha do que foi omitido. `--section {nome}` devolve
+  a seção crua, para reler antes de editar.
+- `card` mede seção por seção o que a leitura enxuta (§6) carrega e o que omite.
+- `session` conta requisições, chamadas por ferramenta, tokens de prompt por
+  requisição e leituras repetidas por arquivo.
+
+Ao mudar carregamento de contexto, registrar antes e depois com essas duas
+saídas. Estimativa de cabeça não substitui a medição.
+
+## 10. Sobreposição de arquivo entre cards
 
 Dois cards que editam o mesmo arquivo **não devem rodar em paralelo**. Worktree isola a
 working tree durante o trabalho e não faz nada contra o conflito no merge: o

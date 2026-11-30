@@ -249,6 +249,12 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
           há usuário neste fluxo
 
      b) /work-on-card "{card}"
+        - Carrega o contexto da etapa conforme `guidelines/conduct.md`
+          §"Carregamento de `guidelines/` — seletivo": `code guidelines.md` antes
+          de escrever código, `commit guidelines.md` antes de commitar. **Não**
+          carregue a pasta `guidelines/` inteira nem a memória operacional fora
+          da área da tarefa
+        - Carrega os cards dependentes pela leitura enxuta
         - Executa TODAS as tarefas pendentes do card
         - Marca tarefas, documenta "Discussões", preenche "Descrição Técnica" e
           "Conhecimento Adquirido"
@@ -283,7 +289,12 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
        parte deste fluxo
 
      Ao final, retorne: status do grupo, branch, URL do PR, cards concluídos vs
-     pendentes, bloqueios encontrados e se a worktree foi removida.
+     pendentes, bloqueios encontrados, se a worktree foi removida e a carga de
+     contexto (`📥 Contexto: {n} arquivos, {KB} KB`).
+
+     O resumo é o contrato de retorno: conclusão, evidências e próximos passos.
+     Não devolva diff, log, conteúdo de arquivo nem saída de comando
+     (`guidelines/IA best practices.md` §1.2).
      ```
 
    - Disparar os subagentes **em paralelo** — um por grupo. Grupos de

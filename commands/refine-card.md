@@ -42,9 +42,11 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
    a) **Ler o card pela leitura enxuta** (`guidelines/IA best practices.md` §6)
       - Interpretar `work_type` conforme `guidelines/card work types.md`: ausente significa `implementation`; valor desconhecido deve ser reportado e interrompe o refinamento, sem substituição silenciosa
 
-   b) **Carregar guidelines e condensed memory:**
-      - Seguir `guidelines/conduct.md` ("Carregamento de `guidelines/` —
-        profundidade" e "Carregamento de contexto do card")
+   b) **Carregar diretrizes e condensed memory (seletivo):**
+      - Seguir `guidelines/conduct.md`, seção "Carregamento de `guidelines/` — seletivo", e a seção "Carregamento de contexto do card"
+      - Conjunto deste comando: `conduct.md`, `IA best practices.md` e
+        `card work types.md` (já lido no passo 3a). `code guidelines.md` entra
+        só se o refinamento for alterar código; `commit guidelines.md` não entra
       - Se não houver memória de projeto, informar que ainda não há conhecimento
         consolidado
 
@@ -61,6 +63,10 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
       - Se menciona "autenticação", verificar sistema de auth existente
       - Se menciona "banco de dados", verificar schema/migrations
       - Usar `grep`, `find` e `Read` para explorar o código mencionado
+      - Quando a exploração atravessa vários arquivos — fluxo entre camadas, todos
+        os usos de um símbolo, comparação de alternativas —, delegar ao subagente
+        de exploração com o contrato de `guidelines/IA best practices.md` §1.2:
+        volta conclusão e `arquivo:linha`, não o conteúdo dos arquivos
 
 4. **Validar/preencher `feature:` no frontmatter:**
    - Para `experiment`, manter `feature:` vazio e não sugerir arquivos de
@@ -305,7 +311,7 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
 
    ## Contexto Carregado
    ✅ Card lido
-   ✅ Guidelines carregadas (guidelines/ — {n} arquivos)
+   ✅ Guidelines carregadas ({n} arquivos, {KB} KB)
    ✅ Condensed memory carregado ({n} categorias)
    ✅ Cards dependentes analisados ({n} cards)
    ✅ Código relacionado analisado ({n} arquivos)

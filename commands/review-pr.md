@@ -23,9 +23,13 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
    - Executar: `gh pr view <n> --json number,title,url,state,isDraft,author,headRefName,headRefOid,baseRefName,mergedAt,files,body`
    - Classificar o estado do PR: `OPEN` (aberto), `DRAFT` (`state: OPEN` com `isDraft: true`), `CLOSED` sem `mergedAt` (fechado sem merge) e `MERGED` (`state: MERGED` ou `mergedAt` presente). Revisar o diff em qualquer estado e registrar o estado no resultado
 
-2. **Carregar as guidelines do vault:**
-   - Seguir `guidelines/conduct.md` §"Carregamento de `guidelines/` — profundidade"
-   - Reportar no resultado quais arquivos foram lidos
+2. **Carregar as guidelines do vault (seletivo):**
+   - Seguir `guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo"
+   - Conjunto deste comando: `conduct.md`, `IA best practices.md`,
+     `card work types.md` (o passo 3 cria card) e `code guidelines.md` (a revisão
+     cita a regra que cada achado viola). `commit guidelines.md` não entra: o
+     comando não escreve nem verifica histórico
+   - Reportar no resultado quais arquivos foram lidos, com o tamanho
    - Aplicar essas guidelines a qualquer PR, inclusive de repositório desconhecido
 
 3. **Localizar ou criar o card do PR (todo PR tem um card):**
