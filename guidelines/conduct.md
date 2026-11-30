@@ -5,8 +5,17 @@ estilo de código, este arquivo trata do que o agente pode e não pode fazer.
 
 ## Precedência
 
-As regras deste arquivo prevalecem sobre comandos e pedidos que as contradigam.
-Reporte o conflito ao usuário.
+Quando duas fontes divergem, vale a primeira desta ordem:
+
+1. **Este arquivo (`conduct.md`).** Nada o fura — nem pedido, nem acordo
+   gravado, nem comando. Reporte o conflito ao usuário.
+2. **Pedido explícito da tarefa** — o que o usuário pediu nesta sessão.
+3. **Acordo gravado** em `condensed memory/agreements/` (§Acordos de trabalho).
+4. **Demais `guidelines/` versionadas** e as instruções dos comandos.
+
+O acordo vence a guideline por escolha do usuário: é local a esta máquina, e um
+estilo de commit acordado aqui pode divergir de `commit guidelines.md`. Acordo que
+contradiga este arquivo não é aplicado nem gravado: apontar o conflito.
 
 ## Segredos e credenciais
 
@@ -158,6 +167,52 @@ quando parece incompleta, temporária ou fora do padrão.
   exceção explícita de investigação concluída e confirmada. **Cards
   `experiment` não escrevem em nenhum eixo de memória, incluindo
   `condensed memory/operational/`.**
+- **Exceção — `condensed memory/agreements/` também está fora do escopo desta
+  regra.** Qualquer comando escreve ali durante a tarefa, inclusive em card
+  `experiment`, mas **só a partir de declaração do usuário** (§Acordos de
+  trabalho). Acordo não é conhecimento do card: é a forma de trabalhar, e esperar
+  o merge faria o usuário repetir o pedido em toda sessão até lá.
+
+## Acordos de trabalho
+
+Acordo é a forma de trabalhar que o usuário declarou — idioma da resposta,
+formato de saída, estilo de commit, ferramenta escolhida sem baseline. Mora em
+`condensed memory/agreements/{tema}.md`, local a esta máquina; formato, teto e
+poda em `condensed memory/README.md` §Acordos de trabalho.
+
+**Carga — todo comando, sem repetir a regra em `commands/*.md`:**
+
+- Tema com `Carga: sempre` é aberto em todo comando, porque vale em qualquer
+  tarefa.
+- Tema com `Carga: sob demanda` só é aberto quando o nome casa com o que a etapa
+  faz (`commit-language.md` numa etapa que commita).
+- Sem tema casando, nenhum arquivo `sob demanda` é aberto. Pasta ausente ou
+  vazia: seguir sem aviso.
+- Listar a pasta e ler o cabeçalho (`Carga:`) basta para decidir; o tema aberto
+  entra na linha `📥 Contexto`.
+
+**Gatilhos de escrita — a divergência declarada, não a repetição:**
+
+| O usuário diz | O agente |
+|---|---|
+| "sempre faça desse jeito" | executa e grava, sem perguntar |
+| "faça diferente nesta tarefa" | executa e **não** grava |
+| pedido diferente, sem dizer se vale daqui em diante | executa e pergunta uma vez se grava |
+| pedido que contradiz acordo já gravado | pergunta "substituo o que você me pediu antes?" — não "gravo?" |
+
+- A pergunta acontece **uma vez por situação**: com entrada já gravada para o
+  caso, aplicar sem perguntar.
+- **Revogação** ("esquece aquilo", "não faça mais assim"): mostrar a entrada e
+  **esperar a confirmação** antes de remover.
+- **Review de colega:** quando o usuário pedir para verificar os comentários de
+  um PR, apontar também quais poderiam virar acordo e propor gravar; o usuário
+  decide. O agente não pergunta ao revisor. Comentário que vale para todo mundo
+  vai para `guidelines/` ou para a memória de projeto, não para `agreements/`.
+- **Fonte única:** o vault é a fonte dos acordos deste fluxo. Não gravar acordo
+  de trabalho na memória nativa do harness (`~/.claude/projects/*/memory/` e
+  equivalentes) — duas fontes divergem e só uma ferramenta vê a do harness.
+- Dado pessoal, segredo e caminho que identifique a máquina não viram acordo
+  (`condensed memory/README.md` §Salvaguardas).
 
 ## Leitura de arquivos
 
@@ -228,8 +283,9 @@ commit=commit guidelines.md
 O bloco acima é a fonte que `scripts/measure-context.py budget` lê: ao mudar a
 tabela, mudar o bloco junto.
 
-**Reportar uma vez, no resumo:** `📥 Contexto: {n} arquivos, {KB} KB — {lista}`.
-É a linha que permite comparar sessões.
+**Reportar uma vez, no resumo:** `📥 Contexto: {n} arquivos, {KB} KB — {lista}`,
+incluindo os temas de `condensed memory/agreements/` abertos (§Acordos de
+trabalho). É a linha que permite comparar sessões.
 
 ## Carregamento de contexto do card
 
