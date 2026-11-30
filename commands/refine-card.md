@@ -20,7 +20,7 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
 - **Trade-offs:** alternativas de implementação com prós/contras explícitos (custo, complexidade, performance, manutenibilidade, acoplamento) e uma recomendação justificada
 
 ## Argumentos
-- `<nome-do-card>`: Nome do card (sem extensão .md) ou caminho parcial
+- `<nome-do-card>`: Nome do card (sem extensão .md), caminho parcial ou caminho absoluto do arquivo do card — caminho é lido direto, sem busca (`guidelines/conduct.md` §Movimentação de cards no board)
 
 ## Instruções
 
@@ -29,7 +29,8 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
    - Se não estiver, instruir: `export OBSIDIAN_VAULT_PATH="/caminho/para/vault"`
 
 2. **Encontrar o card:**
-   - Procurar em todas as pastas do board na seguinte ordem:
+   - Se o argumento é caminho de card (`guidelines/conduct.md` §Movimentação de cards no board), ler esse arquivo direto — sem busca e sem pedir o nome
+   - Senão, procurar em todas as pastas do board na seguinte ordem:
      - `$OBSIDIAN_VAULT_PATH/board/1.not_started/` (prioridade - cards novos costumam ser nebulosos)
      - `$OBSIDIAN_VAULT_PATH/board/0.backlog/` (ideias cruas, ainda não priorizadas)
      - `$OBSIDIAN_VAULT_PATH/board/2.in_progress/`

@@ -453,6 +453,9 @@ Most commands accept optional card name. If omitted, they read from `.agent_obsi
 # With argument (searches for card by name)
 /work-on-card "my-card-name"
 
+# With the card's absolute path (read directly, no search) — what the dashboard copies
+/work-on-card "C:/.../board/2.in_progress/project/my-card-name.md"
+
 # Without argument (uses current_card.path from .agent_obsidian)
 /work-on-card
 ```
@@ -477,7 +480,7 @@ Shows current state of the Kanban board across all projects.
 Initiates work on a card.
 
 **Arguments:**
-- `<nome>`: Card name (without .md extension) or partial path
+- `<nome>`: Card name (without .md extension), partial path, or the card file's absolute path — a path is read directly, without searching (`guidelines/conduct.md` §Movimentação de cards no board, `is_card_path()` in `commands/lib/common.sh`)
 
 **Actions:**
 1. Verifies `$OBSIDIAN_VAULT_PATH` is set
@@ -525,8 +528,11 @@ Executes tasks in a card with full context.
 
 **Path Resolution:**
 ```
-If argument provided:
-  Search in $OBSIDIAN_VAULT_PATH/board/2.in_progress/
+If argument is a card path (ends in .md and has a folder separator or drive letter):
+  Read that file directly (no search, no name prompt)
+
+If argument is a name:
+  Search recursively in $OBSIDIAN_VAULT_PATH/board/2.in_progress/
 
 If no argument:
   Read .agent_obsidian → Use current_card.path directly (no search!)

@@ -219,6 +219,33 @@ parse_frontmatter_list() {
 }
 
 # ============================================================================
+# is_card_path()
+# ============================================================================
+# Diz se o argumento de card é um caminho de arquivo, para ser lido direto, ou
+# um nome, para ser buscado no board.
+#
+# Caminho = termina em .md (qualquer caixa) e tem separador de pasta (/ ou \)
+# ou letra de drive (C:). É a forma que o dashboard copia nas ações.
+# Nome, nome com .md e caminho parcial sem .md não são caminho.
+#
+# Args:
+#   $1: Argumento recebido pelo comando
+#
+# Return: 0 se é caminho, 1 se é nome
+#
+# Exemplo:
+#   is_card_path "C:/vault/board/2.in_progress/projeto/card.md"  → 0
+#   is_card_path "card.md"                                       → 1
+#   is_card_path "projeto/card"                                  → 1
+# ============================================================================
+is_card_path() {
+  local argument="${1:-}"
+
+  [[ "$argument" == *.[mM][dD] ]] || return 1
+  [[ "$argument" == */* || "$argument" == *\\* || "$argument" =~ ^[A-Za-z]: ]]
+}
+
+# ============================================================================
 # list_board_cards()
 # ============================================================================
 # Lista os cards de uma pasta de estado do board, recursivamente.

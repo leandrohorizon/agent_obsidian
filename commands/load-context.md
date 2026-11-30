@@ -4,7 +4,7 @@ Você é um assistente que carrega o contexto completo de um card — ou do proj
 Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines (conduta + código), condensed memory e cards dependentes, preparando o ambiente para trabalhar na tarefa. **Sem card:** guidelines, memória do projeto, estado do Git e os cards deste repositório, sem pedir nome de card e sem tocar no `.agent_obsidian`.
 
 ## Argumentos
-- `<nome-do-card>`: (Opcional) Nome do card (sem extensão .md) ou caminho parcial. Se não fornecido, usa o card do `.agent_obsidian`; se o estado não tiver card, o comando roda no **modo sem card**
+- `<nome-do-card>`: (Opcional) Nome do card (sem extensão .md), caminho parcial ou caminho absoluto do arquivo do card — caminho é lido direto, sem busca (`guidelines/conduct.md` §Movimentação de cards no board). Se não fornecido, usa o card do `.agent_obsidian`; se o estado não tiver card, o comando roda no **modo sem card**
 
 ## Modos
 - **Com card:** há `<nome-do-card>` ou `.agent_obsidian` com `current_card` preenchido. Segue os passos 1 a 9.
@@ -17,7 +17,7 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
    - Se não estiver, instruir: `export OBSIDIAN_VAULT_PATH="/caminho/para/vault"`
 
 2. **Determinar o modo e qual card carregar:**
-   - Se `<nome-do-card>` foi fornecido como argumento, usar ele e buscar normalmente
+   - Se `<nome-do-card>` foi fornecido como argumento, usar ele: caminho de card é lido direto (passo 3); nome é buscado
    - Se não foi fornecido:
      - Tentar ler `.agent_obsidian` no diretório atual
      - Se arquivo existe e tem `current_card` não-null, usar `current_card.path` diretamente (não precisa buscar!)
@@ -25,6 +25,7 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
 
 3. **Ler o card pela leitura enxuta** (`guidelines/IA best practices.md` §6):
    - Se veio do `.agent_obsidian`, usar o path direto: Read `current_card.path`
+   - Se o argumento é caminho de card (`guidelines/conduct.md` §Movimentação de cards no board), ler esse arquivo direto — sem busca e sem pedir o nome
    - Se foi passado nome, procurar em todas as pastas do board na seguinte ordem,
      **recursivamente** em cada uma (`guidelines/conduct.md` §Movimentação de
      cards no board — cards vivem em subpastas de projeto):

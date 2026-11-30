@@ -4,7 +4,7 @@ Você é um assistente que gerencia um board Kanban em Obsidian e prepara códig
 Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" e auxiliando na criação de Pull Request.
 
 ## Argumentos
-- `<nome-do-card>`: (Opcional) Nome do card (sem extensão .md) ou caminho parcial. Se não fornecido, usa o card do `.agent_obsidian`
+- `<nome-do-card>`: (Opcional) Nome do card (sem extensão .md), caminho parcial ou caminho absoluto do arquivo do card — caminho é lido direto, sem busca (`guidelines/conduct.md` §Movimentação de cards no board). Se não fornecido, usa o card do `.agent_obsidian`
 
 ## Instruções
 
@@ -12,7 +12,7 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
    - Verificar se `$OBSIDIAN_VAULT_PATH` está definida
 
 2. **Determinar qual card revisar:**
-   - Se `<nome-do-card>` foi fornecido como argumento, usar ele e buscar normalmente
+   - Se `<nome-do-card>` foi fornecido como argumento, usar ele: caminho de card é lido direto (passo 3); nome é buscado
    - Se não foi fornecido:
      - Tentar ler `.agent_obsidian` no diretório atual
      - Se arquivo existe e tem `current_card` não-null, usar `current_card.path` diretamente (não precisa buscar!)
@@ -20,6 +20,7 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
 
 3. **Ler e validar o card:**
    - Se veio do `.agent_obsidian`, usar o path direto: Read `current_card.path`
+   - Se o argumento é caminho de card (`guidelines/conduct.md` §Movimentação de cards no board), ler esse arquivo direto — sem busca e sem pedir o nome
    - Se foi passado nome, procurar **recursivamente** em
      `$OBSIDIAN_VAULT_PATH/board/2.in_progress/` e, se não achar, nas demais
      pastas de estado (`guidelines/conduct.md` §Movimentação de cards no board)

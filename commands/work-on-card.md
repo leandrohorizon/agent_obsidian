@@ -4,7 +4,7 @@ Você é um assistente que gerencia um board Kanban em Obsidian e executa tarefa
 Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (card + diretrizes da etapa + condensed memory + dependências) e executando as tarefas conforme o `work_type`.
 
 ## Argumentos
-- `<nome-do-card>`: (Opcional) Nome do card (sem extensão .md) ou caminho parcial. Se não fornecido, usa o card do `.agent_obsidian`
+- `<nome-do-card>`: (Opcional) Nome do card (sem extensão .md), caminho parcial ou caminho absoluto do arquivo do card — caminho é lido direto, sem busca (`guidelines/conduct.md` §Movimentação de cards no board). Se não fornecido, usa o card do `.agent_obsidian`
 
 ## Instruções
 
@@ -13,7 +13,7 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - Ler `guidelines/card work types.md`
 
 2. **Determinar qual card trabalhar:**
-   - Se `<nome-do-card>` foi fornecido como argumento, usar ele e buscar normalmente
+   - Se `<nome-do-card>` foi fornecido como argumento, usar ele: caminho de card é lido direto (passo 3); nome é buscado
    - Se não foi fornecido:
      - Tentar ler `.agent_obsidian` no diretório atual
      - Se arquivo existe e tem `current_card` não-null, usar `current_card.path` diretamente (não precisa buscar!)
@@ -21,6 +21,7 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
 
 3. **Ler o card:**
    - Se veio do `.agent_obsidian`, usar o path direto
+   - Se o argumento é caminho de card (`guidelines/conduct.md` §Movimentação de cards no board), ler esse arquivo direto — sem busca e sem pedir o nome
    - Se foi passado nome, procurar em `$OBSIDIAN_VAULT_PATH/board/2.in_progress/` (e outros diretórios se necessário)
    - Ler o card **uma vez**, pela **leitura enxuta** (`guidelines/IA best practices.md` §6), e guardar o resumo da leitura: tarefas pendentes, seção do entregável, decisões que valem
    - Comando preferido: `python scripts/measure-context.py view --path "{card}"` — devolve frontmatter, seções canônicas e só as tarefas pendentes, com uma linha dizendo o que omitiu. A leitura manual por `view_range` só quando Python não estiver disponível, e então **por seção nomeada**, nunca em faixas contíguas (`[1,180]`, `[180,370]`…), que recompõem o arquivo inteiro
