@@ -1,5 +1,7 @@
 # sync-commands.ps1 - Sincroniza comandos do board Kanban para Claude Code e Gemini CLI
 # Uso: .\sync-commands.ps1 [claude|gemini|all]
+# Destino alternativo (validar sem tocar nos comandos instalados):
+#   $env:AGENT_OBSIDIAN_SYNC_HOME = "C:\temp\destino"; .\sync-commands.ps1
 
 param (
     [Parameter(Position = 0)]
@@ -9,10 +11,23 @@ param (
 
 # Configuracoes
 $SourceDir = Join-Path $PSScriptRoot "commands"
-$HomeDir = [System.Environment]::GetFolderPath("UserProfile")
+if ($env:AGENT_OBSIDIAN_SYNC_HOME) {
+    $HomeDir = $env:AGENT_OBSIDIAN_SYNC_HOME
+} else {
+    $HomeDir = [System.Environment]::GetFolderPath("UserProfile")
+}
 $ClaudeTargetDir = Join-Path $HomeDir ".claude\commands"
 $GeminiTargetDir = Join-Path $HomeDir ".gemini\commands"
 $SkillsTargetDir = Join-Path $HomeDir ".agent_obsidian\skills"
+
+# Campos de frontmatter que so o Claude Code entende: Gemini e skills do VS Code
+# recebem o comando sem eles.
+$ClaudeOnlyFields = @("model", "context", "agent", "background")
+
+# Comandos que viraram scripts em scripts/: a copia instalada e apagada.
+$RetiredCommands = @("get-vault-path", "detect-project", "resolve-card", "init-agent-state")
+
+$DefaultSkillDescription = "Skill do Agent Obsidian para gerenciar o board Kanban em Obsidian."
 
 # Funcao de ajuda
 function Show-Help {
@@ -23,6 +38,8 @@ function Show-Help {
     Write-Host "  gemini    Sincroniza apenas comandos para o Gemini CLI (.toml)"
     Write-Host "  all       Sincroniza para ambas as plataformas (padrao)"
     Write-Host "  help      Mostra esta mensagem de ajuda"
+    Write-Host ""
+    Write-Host "AGENT_OBSIDIAN_SYNC_HOME troca a pasta base dos destinos (padrao: perfil do usuario)."
     Write-Host ""
 }
 
@@ -47,17 +64,62 @@ if ($TargetAI -ne "claude") {
 }
 if (-not (Test-Path $SkillsTargetDir)) { New-Item -ItemType Directory -Force -Path $SkillsTargetDir | Out-Null }
 
+# Separa o frontmatter (bloco entre o "---" da primeira linha e o "---" seguinte)
+# do corpo do comando. Sem frontmatter, Fields vem vazio e Body e o arquivo inteiro.
+function Split-Frontmatter {
+    param($InputFile)
+
+    $lines = @(Get-Content -Path $InputFile -Encoding UTF8)
+    if ($lines.Count -gt 1 -and $lines[0] -eq "---") {
+        for ($index = 1; $index -lt $lines.Count; $index++) {
+            if ($lines[$index] -eq "---") {
+                $fields = if ($index -gt 1) { $lines[1..($index - 1)] } else { @() }
+                $start = $index + 1
+                while ($start -lt $lines.Count -and [string]::IsNullOrWhiteSpace($lines[$start])) { $start++ }
+                $body = if ($start -lt $lines.Count) { $lines[$start..($lines.Count - 1)] } else { @() }
+                return @{ Fields = @($fields); Body = @($body) }
+            }
+        }
+    }
+    return @{ Fields = @(); Body = $lines }
+}
+
+# Campos que o destino entende: tira $ClaudeOnlyFields e os nomes extras, junto
+# com as linhas de continuacao (lista YAML, valor em varias linhas).
+function Select-PortableFields {
+    param($Fields, $ExtraDropped)
+
+    $dropped = $ClaudeOnlyFields + $ExtraDropped
+    $skipping = $false
+    $kept = @()
+    foreach ($line in $Fields) {
+        if ($line -match '^([A-Za-z_-]+):') { $skipping = $dropped -contains $Matches[1] }
+        if (-not $skipping) { $kept += $line }
+    }
+    return $kept
+}
+
+function Get-FrontmatterValue {
+    param($Fields, $Name)
+
+    foreach ($line in $Fields) {
+        if ($line -match "^${Name}:\s*(.*)$") { return $Matches[1] }
+    }
+    return ""
+}
+
 # Funcao para converter MD para TOML (formato Gemini)
+# A descricao vem da primeira linha do corpo; o frontmatter nao entra no prompt.
 # Idempotente: escreve em arquivo temporario e so substitui se o conteudo mudou.
 function Convert-MdToToml {
     param($InputFile, $OutputFile)
 
     $filename = [System.IO.Path]::GetFileNameWithoutExtension($InputFile)
-    $lines = Get-Content $InputFile
+    $lines = (Split-Frontmatter -InputFile $InputFile).Body
 
     # Extrai descricao (primeira linha limpa)
-    $firstLine = $lines[0]
-    $description = $firstLine -replace '^# ', '' -replace '^Voce e um assistente que ', '' -replace '\.$', ''
+    $firstLine = if ($lines.Count -gt 0) { $lines[0] } else { "" }
+    $description = $firstLine -replace '^# ', '' -replace '^Voc. . um assistente que ', '' -replace '\.$', ''
     $description = $description.Replace('"', '\"')
     if ([string]::IsNullOrWhiteSpace($description)) { $description = $filename }
 
@@ -84,20 +146,23 @@ function Convert-MdToToml {
 #   ├── skill1/
 #   │   └── SKILL.md
 # Cada SKILL.md precisa de frontmatter YAML com `name` (lowercase, hifens/numeros)
-# exatamente igual ao nome da pasta.
+# exatamente igual ao nome da pasta, num unico bloco "---": o frontmatter do
+# comando e mesclado a ele, sem os campos de $ClaudeOnlyFields.
 # Idempotente: escreve em arquivo temporario e so substitui se o conteudo mudou.
 function Convert-ToSkill {
     param($InputFile, $OutputFile, $SkillName)
 
-    # Ler conteudo original
-    $originalContent = Get-Content -Path $InputFile -Raw -Encoding UTF8
+    $parts = Split-Frontmatter -InputFile $InputFile
+    $description = Get-FrontmatterValue -Fields $parts.Fields -Name "description"
+    if ([string]::IsNullOrWhiteSpace($description)) { $description = $DefaultSkillDescription }
 
-    # Construir frontmatter YAML
-    $description = "Skill do Agent Obsidian para gerenciar o board Kanban em Obsidian."
-    $frontmatter = "---`nname: $SkillName`ndescription: $description`n---`n`n"
+    $header = @("---", "name: $SkillName", "description: $description")
+    $header += Select-PortableFields -Fields $parts.Fields -ExtraDropped @("name", "description")
+    $header += "---"
+    $frontmatter = ($header -join "`n") + "`n`n"
 
-    # Combinar frontmatter + conteudo original
-    $newContent = $frontmatter + $originalContent.TrimEnd() + "`n"
+    $body = ($parts.Body -join "`n").TrimEnd()
+    $newContent = $frontmatter + $body + "`n"
 
     # Escrever em arquivo temporario
     $tmpFile = "$OutputFile.tmp"
@@ -130,6 +195,28 @@ function Sync-Lib {
     }
 }
 
+# Apaga as copias instaladas dos comandos de $RetiredCommands.
+function Remove-RetiredCommands {
+    foreach ($name in $RetiredCommands) {
+        $installed = @()
+        if ($TargetAI -ne "gemini") { $installed += Join-Path $ClaudeTargetDir "$name.md" }
+        if ($TargetAI -ne "claude") { $installed += Join-Path $GeminiTargetDir "$name.toml" }
+        $skillDir = Join-Path $SkillsTargetDir $name
+        $installed += Join-Path $skillDir "SKILL.md"
+
+        foreach ($path in $installed) {
+            if (Test-Path $path) {
+                Remove-Item -Path $path -Force
+                $script:removedRetired++
+            }
+        }
+
+        if ((Test-Path $skillDir) -and -not (Get-ChildItem -Path $skillDir -Force)) {
+            Remove-Item -Path $skillDir -Force
+        }
+    }
+}
+
 $files = Get-ChildItem -Path $SourceDir -Filter "*.md"
 Write-Host "Encontrados $($files.Count) comandos para processar" -ForegroundColor Cyan
 Write-Host ""
@@ -138,6 +225,7 @@ $syncedClaude = 0
 $syncedGemini = 0
 $syncedSkills = 0
 $syncedLib = 0
+$removedRetired = 0
 
 foreach ($file in $files) {
     $baseName = $file.BaseName
@@ -181,6 +269,8 @@ if ($TargetAI -ne "gemini") {
 }
 Sync-Lib -DestinationLib (Join-Path $SkillsTargetDir "lib")
 
+Remove-RetiredCommands
+
 Write-Host ""
 Write-Host "Sincronizacao concluida!" -ForegroundColor Green
 Write-Host ""
@@ -189,6 +279,7 @@ if ($TargetAI -ne "gemini") { Write-Host "  - Claude Code: $syncedClaude arquivo
 if ($TargetAI -ne "claude") { Write-Host "  - Gemini CLI: $syncedGemini arquivos (.toml) gerados" }
 Write-Host "  - VS Code Skills: $syncedSkills skills (SKILL.md) geradas em $SkillsTargetDir"
 Write-Host "  - lib/ (common.sh) sincronizados: $syncedLib"
+Write-Host "  - Comandos aposentados removidos: $removedRetired"
 Write-Host ""
 Write-Host "Comandos prontos!"
 if ($TargetAI -ne "gemini") { Write-Host "   Claude: Use /start-card, /work-on-card, etc." }

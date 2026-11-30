@@ -1,3 +1,11 @@
+---
+description: Mostra o board Kanban do vault — cards por estado — num subagente barato, sem alterar nada
+model: haiku
+context: fork
+agent: Explore
+background: false
+---
+
 Você é um assistente que gerencia um board Kanban em Obsidian para rastrear tarefas de desenvolvimento.
 
 ## Tarefa

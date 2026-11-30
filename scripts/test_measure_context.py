@@ -107,8 +107,43 @@ class BudgetMatrixTest(unittest.TestCase):
         fixture.conduct = fixture.conduct.replace("card=card work types.md", "card=sumiu.md")
         write(self.vault / "guidelines" / "conduct.md", fixture.conduct)
         with contextlib.redirect_stderr(io.StringIO()):
-            result = measure.build_budget(self.vault, None, False, "", "execucao")
+            result = measure.build_budget(self.vault, None, False, "", "", "execucao")
         self.assertIsNone(result)
+
+
+class SessionLoadTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.vault = Path(self.tmp.name)
+        VaultFixture().build(self.vault)
+        write(self.vault / "condensed memory" / "agreements" / "commit-language.md", "z" * 3072)
+        write(self.vault / "condensed memory" / "agreements" / "response-language.md", "w" * 70)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def budget(self, operational, agreements):
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            result = measure.build_budget(self.vault, None, False, operational, agreements, "execucao")
+        return result["carga"], errors.getvalue()
+
+    def test_agreements_count_only_selected_themes_after(self):
+        without, _ = self.budget("git", "")
+        with_theme, _ = self.budget("git", "commit-language")
+        self.assertEqual(with_theme["temas_de_acordo"], ["commit-language.md"])
+        self.assertEqual(without["temas_de_acordo"], [])
+        self.assertAlmostEqual(with_theme["depois_kb"] - without["depois_kb"], 3.0, places=1)
+        self.assertEqual(with_theme["antes_kb"], without["antes_kb"])
+
+    def test_agreements_alone_builds_session_load(self):
+        carga, _ = self.budget("", "response-language")
+        self.assertEqual(carga["temas_de_acordo"], ["response-language.md"])
+        self.assertEqual(carga["areas_operacionais"], [])
+
+    def test_unknown_theme_is_reported_and_ignored(self):
+        carga, errors = self.budget("", "inexistente")
+        self.assertEqual(carga["temas_de_acordo"], [])
+        self.assertIn("temas de acordo inexistentes: inexistente", errors)
 
 
 REAL_CONDUCT = Path(__file__).resolve().parent.parent / "guidelines" / "conduct.md"

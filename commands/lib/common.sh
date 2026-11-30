@@ -8,22 +8,16 @@ set -euo pipefail
 # ============================================================================
 # validate_agent_state()
 # ============================================================================
-# Valida e cria o arquivo .agent_obsidian se necessário
+# Cria ou repara o .agent_obsidian do diretório atual.
 #
-# Comportamento:
-# - Se .agent_obsidian não existe, cria com estrutura padrão (version 2.0)
-# - Se existe mas JSON inválido, recria
-# - Se existe e é válido mas version < 2.0, migra condensed_memory_path para o
-#   novo layout de dois eixos (projects/{projeto}.md) em vez de manter o antigo
-# - Se vault_path no JSON difere de $OBSIDIAN_VAULT_PATH, atualiza
-# - Se guidelines_path não bate com o path canônico atual (ex: pasta movida),
-#   reescreve — auto-reparo
-# - Remove chaves obsoletas de guidelines (code_guidelines_path, conduct_path),
-#   substituídas por guidelines_path
-# - Retorna 0 se sucesso, 1 se erro
+# Delega a scripts/init_agent_state.py no vault, que é a fonte única da regra:
+# cria o estado padrão (version 2.0) se o arquivo falta ou o JSON é inválido,
+# migra condensed_memory_path de versões anteriores, reescreve guidelines_path
+# quando diverge da pasta canônica e remove as chaves obsoletas
+# (code_guidelines_path, conduct_path).
 #
-# Requer: $OBSIDIAN_VAULT_PATH definido
-# Output: JSON válido em .agent_obsidian
+# Requer: $OBSIDIAN_VAULT_PATH definido e Python 3
+# Return: 0 se sucesso, 1 se erro
 # ============================================================================
 validate_agent_state() {
   local vault_path="${OBSIDIAN_VAULT_PATH:-}"
@@ -34,64 +28,29 @@ validate_agent_state() {
     return 1
   fi
 
-  local agent_file=".agent_obsidian"
-  local project_name
-  project_name=$(pwd | xargs basename | tr '[:upper:]' '[:lower:]' | tr '-' '_' | tr ' ' '_')
-
-  local guidelines_path="${vault_path}/guidelines"
-  local condensed_memory_path="${vault_path}/condensed memory/projects/${project_name}.md"
-
-  # Se arquivo não existe ou não é JSON válido, criar
-  if [[ ! -f "$agent_file" ]] || ! jq empty "$agent_file" 2>/dev/null; then
-    cat > "$agent_file" <<EOF
-{
-  "version": "2.0",
-  "vault_path": "${vault_path}",
-  "guidelines_path": "${guidelines_path}",
-  "condensed_memory_path": "${condensed_memory_path}",
-  "current_card": null
+  local python
+  python=$(agent_python) || return 1
+  "$python" "${vault_path}/scripts/init_agent_state.py"
 }
-EOF
-    echo "✅ .agent_obsidian criado" >&2
-  else
-    # Arquivo existe e é JSON válido. Verifica versão para migração.
-    local current_version
-    current_version=$(jq -r '.version // "1.0"' "$agent_file")
 
-    if [[ "$current_version" != "2.0" ]]; then
-      # Migra para o novo layout de dois eixos: reescreve condensed_memory_path
-      # e bumpar version. Mantém os demais campos (vault_path, current_card).
-      jq --arg path "$condensed_memory_path" \
-         --arg version "2.0" \
-         '.version = $version | .condensed_memory_path = $path' \
-         "$agent_file" > "${agent_file}.tmp" && mv "${agent_file}.tmp" "$agent_file"
-      echo "✅ .agent_obsidian migrado para version 2.0 (novo layout de memória)" >&2
+# ============================================================================
+# agent_python()
+# ============================================================================
+# Imprime o interpretador Python 3 disponível: python3, senão python.
+# Testa a execução, porque no Windows python3 pode ser só o atalho da loja.
+#
+# Return: 0 se encontrou, 1 se nenhum funciona
+# ============================================================================
+agent_python() {
+  local candidate
+  for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys; sys.exit(sys.version_info[0] != 3)" >/dev/null 2>&1; then
+      echo "$candidate"
+      return 0
     fi
-
-    # Auto-reparo do path de guidelines: se o path gravado não bate com o
-    # canônico atual (ex: pasta movida), reescreve. Evita exigir edição manual
-    # do .agent_obsidian em cada projeto.
-    local stored_guidelines
-    stored_guidelines=$(jq -r '.guidelines_path // ""' "$agent_file")
-
-    if [[ "$stored_guidelines" != "$guidelines_path" ]]; then
-      jq --arg guidelines "$guidelines_path" \
-         '.guidelines_path = $guidelines' \
-         "$agent_file" > "${agent_file}.tmp" && mv "${agent_file}.tmp" "$agent_file"
-      echo "✅ .agent_obsidian atualizado com o path atual de guidelines" >&2
-    fi
-
-    # Remove chaves obsoletas: os paths por arquivo (code_guidelines_path,
-    # conduct_path) foram substituídos por guidelines_path — os comandos leem a
-    # pasta inteira, então apontar arquivo por arquivo não faz sentido.
-    if jq -e 'has("code_guidelines_path") or has("conduct_path")' "$agent_file" >/dev/null 2>&1; then
-      jq 'del(.code_guidelines_path, .conduct_path)' \
-         "$agent_file" > "${agent_file}.tmp" && mv "${agent_file}.tmp" "$agent_file"
-      echo "✅ .agent_obsidian limpo: paths por arquivo substituídos por guidelines_path" >&2
-    fi
-  fi
-
-  return 0
+  done
+  echo "❌ Python 3 não encontrado" >&2
+  return 1
 }
 
 # ============================================================================

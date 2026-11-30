@@ -6,8 +6,17 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
 ## Argumentos
 - `<nome-do-card>`: (Opcional) Nome do card (sem extensão .md), caminho parcial ou caminho absoluto do arquivo do card — caminho é lido direto, sem busca (`guidelines/conduct.md` §Movimentação de cards no board). Se não fornecido, usa o card do `.agent_obsidian`; se o estado não tiver card, o comando roda no **modo sem card**
 
+## Leitura em subagente barato
+
+Quem lê não é quem raciocina (`guidelines/IA best practices.md` §1.2): a leitura
+— card, diretrizes, memórias, cards relacionados, Git e diff da branch do card —
+roda em `/load-context-read`, um comando com `context: fork` e `model: haiku`, e
+só o resumo fixo dele entra nesta sessão. Este comando fica na sessão principal
+porque pergunta ao usuário e tem efeito colateral (checkout, pull,
+`.agent_obsidian`).
+
 ## Modos
-- **Com card:** há `<nome-do-card>` ou `.agent_obsidian` com `current_card` preenchido. Segue os passos 1 a 9.
+- **Com card:** há `<nome-do-card>` ou `.agent_obsidian` com `current_card` preenchido. Segue os passos 1 a 5.
 - **Sem card:** nenhum argumento e `current_card` ausente, `null` ou estado ilegível. Segue a seção "Modo sem card" e **não** pede nome de card.
 
 ## Instruções
@@ -16,70 +25,36 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
    - Verificar se `$OBSIDIAN_VAULT_PATH` está definida
    - Se não estiver, instruir: `export OBSIDIAN_VAULT_PATH="/caminho/para/vault"`
 
-2. **Determinar o modo e qual card carregar:**
-   - Se `<nome-do-card>` foi fornecido como argumento, usar ele: caminho de card é lido direto (passo 3); nome é buscado
-   - Se não foi fornecido:
-     - Tentar ler `.agent_obsidian` no diretório atual
-     - Se arquivo existe e tem `current_card` não-null, usar `current_card.path` diretamente (não precisa buscar!)
-     - Se não existe, o JSON é inválido ou `current_card` é null, **seguir para "Modo sem card"** — não pedir nome de card
+2. **Delegar a leitura:**
+   - Executar `/load-context-read {argumento}` — o mesmo argumento recebido, ou
+     nenhum. O comando decide o modo (card ou projeto), lê tudo e devolve o
+     resumo do formato fixo definido em `commands/load-context-read.md`.
+   - **Não reler** card, diretrizes nem memórias nesta sessão: os passos
+     seguintes usam só o resumo. Releitura anula o ganho da delegação.
+   - Onde `context: fork` não existe (Gemini, skills do VS Code), o comando de
+     leitura roda inline e devolve o mesmo resumo — sem economia, sem perda.
 
-3. **Ler o card pela leitura enxuta** (`guidelines/IA best practices.md` §6):
-   - Se veio do `.agent_obsidian`, usar o path direto: Read `current_card.path`
-   - Se o argumento é caminho de card (`guidelines/conduct.md` §Movimentação de cards no board), ler esse arquivo direto — sem busca e sem pedir o nome
-   - Se foi passado nome, procurar em todas as pastas do board na seguinte ordem,
-     **recursivamente** em cada uma (`guidelines/conduct.md` §Movimentação de
-     cards no board — cards vivem em subpastas de projeto):
-     - `$OBSIDIAN_VAULT_PATH/board/2.in_progress/` (prioridade)
-     - `$OBSIDIAN_VAULT_PATH/board/3.in_review/`
-     - `$OBSIDIAN_VAULT_PATH/board/1.not_started/`
-     - `$OBSIDIAN_VAULT_PATH/board/0.backlog/`
-     - `$OBSIDIAN_VAULT_PATH/board/4.done/`
-   - Se não encontrar, listar cards disponíveis
-   - Identificar estado atual (qual pasta está)
-   - Ler o card **uma vez**, pela leitura enxuta (`guidelines/IA best practices.md` §6)
-     — comando preferido: `python scripts/measure-context.py view --path "{card}"`;
-     a leitura manual só por seção nomeada, nunca em faixas contíguas
-   - Ler `guidelines/card work types.md`
-   - Card sem `work_type` é `implementation`; valor desconhecido interrompe o carregamento com erro explícito
+3. **Tratar o resumo:**
+   - `erros:` preenchido (card não encontrado, `work_type` inválido, vault não
+     configurado) → apresentar o erro e parar, **sem efeito colateral**.
+   - `modo: projeto` → seguir "Modo sem card".
+   - `modo: card` → seguir os passos 4 e 5 com `work_type`, `branch:` e `path`
+     do resumo.
 
-4. **Carregar diretrizes e condensed memory (seletivo):**
-   - Seguir `guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo"
-     e §"Carregamento de contexto do card"
-   - Conjunto deste comando: `conduct.md`, `IA best practices.md` e
-     `card work types.md` (já lido no passo 3). `code guidelines.md` e
-     `commit guidelines.md` **não** entram: este comando não escreve código nem
-     histórico
-   - Se não houver memória de projeto, informar que ainda não há conhecimento
-     consolidado
-
-5. **Carregar cards dependentes e dependentes deste:**
-   - Onde ler e como tratar cada forma: `guidelines/IA best practices.md` §8
-   - Para cada card dependência: ler o card e resumir
-   - Para cada card dependente: ler e resumir o que ele consome deste card
-   - Se o card já foi lido nesta sessão e está em `4.done/` ou `5.archived/`, **não reler** (são estáveis)
-   - Se não houver nenhuma das duas formas, pular este passo
-
-6. **Verificar contexto do repositório:**
-   - Para `implementation`, executar `git branch --show-current`, `git status --short` e `git log -1 --oneline`
-   - Para `report` e `investigation`, não exigir Git nem usar branch/commits como contexto do card
-   - Para `experiment`, não executar nenhum comando Git nem apresentar dados de Git
-   - Para `epic`, não executar nenhum comando Git: o card reporta `Git: não aplicável` e o contexto útil são os cards filhos
-
-7. **Sincronizar branch e estado (`.agent_obsidian`):**
+4. **Sincronizar branch e estado (`.agent_obsidian`):**
    - Aplicável somente a `implementation`; para `report`, `investigation`, `experiment` e `epic`, não comparar branch, perguntar sobre checkout, executar comandos Git ou afirmar que a branch está sincronizada
-   - Valor desconhecido de `work_type` interrompe o fluxo com erro explícito, conforme o passo 3
    - Atualizar `.agent_obsidian.current_card` para o card carregado, preservando todos os outros campos, também para `report`, `investigation` e `experiment`
-   - Comparar a branch atual (`git branch --show-current`) com a branch do card
-     (campo `branch:` do frontmatter)
+   - Comparar a branch atual (`git:` do resumo) com a branch do card (`branch:`
+     do resumo)
    - **Se divergirem**, o card está ativo mas o repositório está em outra branch.
      Perguntar ao usuário antes de trocar:
      ```
      O card está na branch `{branch-do-card}`, mas o repositório está em `{branch-atual}`.
      Deseja mudar para `{branch-do-card}`?
 
-        1. Sim — trocar de branch (recomendado)
+       1. Sim — trocar de branch (recomendado)
        2. Não — continuar em `{branch-atual}`
-       ```
+     ```
      - **Aguardar a resposta.** Não trocar de branch sem confirmação.
      - Se o usuário escolher trocar, verificar alterações não commitadas com
        `git status --short`. Se houver, parar e perguntar o que fazer (commit,
@@ -89,40 +64,16 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
        Se falhar (conflito, sem upstream ou sem remote), parar e reportar; não
        seguir com contexto de uma branch desatualizada ou em conflito. Se não
        houver remote configurado, avisar e seguir (não há o que puxar).
-     - Atualizar `.agent_obsidian.current_card` para o card carregado. Se veio
-       por argumento, gravar `name` e `path`; se o path aponta para uma pasta
-       diferente da atual (por exemplo, o card foi movido de `2.in_progress/`
-       para `3.in_review/`), corrigir para a localização real. Preservar os
-       outros campos (`version`, `vault_path`, `guidelines_path`,
-       `condensed_memory_path`).
-     - Se a branch já é a do card e `current_card` já está correto, não alterar
-       nada — apenas reportar que está sincronizado.
-   - Para `report`, `investigation` e `experiment`, não comparar branch,
-     perguntar sobre checkout, executar comandos Git nem afirmar que a branch
-     está sincronizada. Atualizar somente `.agent_obsidian.current_card` para o
-     card carregado (nome e path, corrigindo path de card movido) e preservar
-     todos os outros campos. O passo 6 continua valendo, conforme os limites de
-     cada tipo.
+   - Atualizar `.agent_obsidian.current_card` com `name` e `path` do resumo — o
+     `path` já é a localização real, inclusive de card movido. Preservar os
+     outros campos (`version`, `vault_path`, `guidelines_path`,
+     `condensed_memory_path`).
+   - Se a branch já é a do card e `current_card` já está correto, não alterar
+     nada — apenas reportar que está sincronizado.
+   - O diff da branch (`branch_do_card:` do resumo) foi calculado contra a branch
+     do card, então continua válido depois do checkout.
 
-8. **Analisar modificações da branch:**
-   - Aplicável somente a `implementation` (ou quando `work_type` estiver ausente); para `report`, `investigation`, `experiment` e `epic`, pular este passo. Valor desconhecido interrompeu o fluxo no passo 3.
-   - Identificar branch base (main, master, ou similar)
-   - Listar commits da branch: `git log origin/{base}..HEAD --oneline`
-   - Analisar arquivos modificados na branch (commitados):
-     - `git diff --name-status origin/{base}..HEAD`
-   - Analisar arquivos modificados mas não commitados:
-     - Staged: `git diff --cached --name-status`
-     - Unstaged: `git diff --name-status`
-   - Para cada arquivo modificado, inferir se está relacionado ao card:
-     - Verificar se mencionado no card (seção Descrição Técnica, Tarefas)
-     - Verificar extensão e diretório (ex: se card menciona "API", priorizar arquivos em src/api/)
-     - Verificar padrões de nome (ex: se card é "auth", priorizar *auth*, *login*)
-   - Mostrar diff resumido dos arquivos relacionados:
-     - Para arquivos commitados: `git diff --stat origin/{base}..HEAD -- {arquivo}`
-     - Para arquivos não commitados: `git diff --stat -- {arquivo}`
-   - **IMPORTANTE:** Excluir arquivos claramente não relacionados ao card (ex: .obsidian/, outros cards, etc.)
-
-9. **Apresentar resumo do contexto:**
+5. **Apresentar resumo do contexto:**
    - Para `report` e `investigation`, substituir os campos Branch/Pull por `Git: não aplicável a este tipo` e omitir as seções de contexto/modificações da branch.
    - Para `experiment`, informar `Git: não utilizado conforme o tipo do card` e omitir qualquer seção de branch, pull ou diff.
    ```
@@ -183,7 +134,7 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
    ⚠️ Arquivos não relacionados excluídos: {lista resumida}
 
    ## Guidelines Carregadas
-   ✅ {n} arquivos, {KB} KB: {lista}
+   ✅ {n} arquivos, {KB} KB: {lista}  (lidas pelo /load-context-read)
    ℹ️ `code guidelines.md` e `commit guidelines.md` não entram: nenhuma etapa deste comando escreve código ou histórico
 
    ## Conhecimento Consolidado
@@ -193,6 +144,8 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
    ⚠️ Memória de feature não carregada (card sem feature: ou arquivo inexistente)
    {Se não há memória de projeto}
    ⚠️ Nenhum conhecimento consolidado ainda
+
+   📥 Contexto: {linha 📥 do resumo}
 
    ---
 
@@ -209,8 +162,9 @@ Carregar todo o contexto necessário. **Com card:** o próprio card, guidelines 
 ## Modo sem card
 
 Vale quando não há argumento e o `.agent_obsidian` não tem `current_card` (ou não
-existe, ou é ilegível). Responde "onde este repositório está" sem exigir um card —
-o caso mais comum de início de sessão.
+existe, ou é ilegível) — o `/load-context-read` devolve `modo: projeto`. Responde
+"onde este repositório está" sem exigir um card — o caso mais comum de início de
+sessão.
 
 **Este modo é somente leitura.** Não pede nome de card, não cria nem regrava o
 `.agent_obsidian` e não escreve no repositório: nada de `git checkout`,
@@ -218,12 +172,10 @@ o caso mais comum de início de sessão.
 
 ### O que é o contexto de projeto
 
-| Item | Como carregar |
-|---|---|
-| `guidelines/` — conjunto da etapa | passo 4, conforme `guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo" |
-| `condensed memory/projects/{projeto}.md` | passo 4; ausente → informar que ainda não há conhecimento consolidado |
-| Estado do Git | passo 6, mais `git status -sb` para mostrar upstream e à frente/atrás |
-| Cards deste repositório em `2.in_progress/` e `3.in_review/` | passo S3 |
+Diretrizes da etapa, memória de projeto, estado do Git (com upstream e à
+frente/atrás) e os cards deste repositório em `2.in_progress/` e `3.in_review/`,
+comparando o `repo:` de cada card com o remote normalizado para `owner/repo` —
+leitura feita pelo `/load-context-read`.
 
 **Fora do contexto de projeto, com motivo:**
 
@@ -237,63 +189,26 @@ o caso mais comum de início de sessão.
 - Diff da branch atual contra a base — sem card o diff não é atribuível a nenhum
   trabalho e não muda a próxima ação.
 
-### S1. Identificar o projeto
-
-1. `$OBSIDIAN_VAULT_PATH` (passo 1); se o `.agent_obsidian` existir e tiver
-   `vault_path`, ele prevalece — apenas leitura.
-2. Memória de projeto: usar `condensed_memory_path` do `.agent_obsidian` quando
-   existir. Sem estado, derivar de `/detect-project` (nome do diretório em
-   lowercase, hífen e espaço → underscore):
-   `{vault_path}/condensed memory/projects/{projeto}.md`.
-3. Não executar `/init-agent-state` nem o auto-reparo de
-   `validate_agent_state()`: os dois escrevem no `.agent_obsidian`.
-
-### S2. Carregar guidelines e memória de projeto
-
-Seguir o passo 4 igual ao modo com card. Reportar quais arquivos de `guidelines/`
-foram lidos, com o tamanho, e se a memória de projeto existe.
-
-### S3. Listar os cards deste repositório
-
-1. Obter o remote: `git remote get-url origin`.
-2. Normalizar para `owner/repo`, dos dois lados da comparação: lowercase; remover
-   `git@`, `https://`, `ssh://` e o host; trocar o `:` do formato SCP por `/`;
-   remover o sufixo `.git`; manter os dois últimos segmentos.
-   - `https://github.com/leandrohorizon/agent_obsidian.git` → `leandrohorizon/agent_obsidian`
-   - `git@github.com:leandrohorizon/third-hand.git` → `leandrohorizon/third-hand`
-3. Listar os `.md` de `board/2.in_progress/` e `board/3.in_review/`, recursivo, e
-   ler **apenas o frontmatter** de cada um — não o corpo
-   (`guidelines/IA best practices.md` §6).
-4. Comparar o `repo:` de cada card com o remote normalizado. Campo ausente ou
-   valor que não é URL de repositório (ex: `Local (sem Git)`) não casa. A
-   comparação é por repositório, **não** pelo nome do diretório: o diretório
-   local pode ter nome diferente do repositório, e o `repo:` aparece nas duas
-   formas (`https` e `git@`).
-5. Sem remote (repositório local), não é possível atribuir cards ao diretório:
-   informar e apresentar a lista vazia. **Não** cair para "todos os cards do
-   board" — card de outro repositório na lista deste é pior que lista vazia.
-6. Agrupar em dois blocos, um por pasta, para a saída distinguir o estado. Cards
-   de qualquer `work_type` entram na lista; o comando não executa nada por tipo,
-   apenas lê.
-
-### S4. Não alterar o estado
+### S1. Não alterar o estado
 
 O `.agent_obsidian` sai **intocado** neste modo: não criar, não gravar
 `current_card`, não corrigir `path` de card movido e não reescrever `version`,
 `guidelines_path` ou `condensed_memory_path`. Se o arquivo existir, só leitura.
+Não executar `scripts/init_agent_state.py` nem `validate_agent_state()`, que
+delega a ele: os dois escrevem no `.agent_obsidian`.
 
-### S5. Sincronizar branch e `git pull`: não
+### S2. Sincronizar branch e `git pull`: não
 
 - Sem card o comando **não troca de branch e não faz `git pull`**. Não existe
   branch de card para sincronizar; puxar a branch atual altera a working tree sem
   que o usuário tenha escolhido o alvo e pode arrastar trabalho de outro card.
-- O comando só **reporta**: branch atual, upstream e se está à frente/atrás
-  (`git status -sb`). Quem decide atualizar é o usuário — sugerir `git pull` ou
-  `git switch` no resumo, sem executar.
+- O comando só **reporta**: branch atual, upstream e se está à frente/atrás. Quem
+  decide atualizar é o usuário — sugerir `git pull` ou `git switch` no resumo,
+  sem executar.
 - A branch atual pode ser a default, uma branch de card já mergeado ou qualquer
   outra; o comando não julga nem corrige.
 
-### S6. Apresentar o resumo do projeto
+### S3. Apresentar o resumo do projeto
 
 ```
 📦 Contexto do projeto: {projeto}
@@ -363,17 +278,19 @@ nome de card**: carrega o `guidelines/` inteiro e a memória do projeto, mostra 
 estado do Git e lista os cards deste repositório em `2.in_progress` e
 `3.in_review`. Não troca de branch, não faz `git pull` e deixa o `.agent_obsidian`
 intocado. Este caso só vale para a ausência de card — com argumento, ou com card
-ativo no estado, o comportamento é o dos passos 1 a 9.
+ativo no estado, o comportamento é o dos passos 1 a 5.
 
 ## Notas Importantes
 - Este comando **não altera o conteúdo do card** — é de leitura para contexto
 - No modo sem card o comando também **não escreve no repositório**: nenhum
   `git checkout`, `git pull` ou `git fetch`, e o `.agent_obsidian` sai intocado
-- Os passos 7 e 8 (sincronizar branch, analisar modificações) rodam só para
+- A sincronização (passo 4) e a análise da branch do card rodam só para
   `implementation`; `report`, `investigation`, `experiment`, `epic` e `work_type`
-  desconhecido pulam os dois
+  desconhecido pulam as duas
+- A leitura roda em `/load-context-read`; esta sessão recebe só o resumo
 
 ### Análise de Modificações da Branch
+Feita pelo `/load-context-read`, contra a branch do card.
 - O comando analisa TODAS as modificações na branch (commitadas e não commitadas)
 - Filtra automaticamente para mostrar apenas arquivos relacionados ao card
 - Arquivos excluídos automaticamente:

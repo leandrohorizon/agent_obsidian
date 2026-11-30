@@ -2,15 +2,27 @@
 
 # Script para sincronizar comandos do board Kanban para Claude Code e Gemini CLI
 # Uso: ./sync-commands.sh [claude|gemini|all]
+# Destino alternativo (validar sem tocar nos comandos instalados):
+#   AGENT_OBSIDIAN_SYNC_HOME=/tmp/destino ./sync-commands.sh
 
 set -e
 
 # Configurações
 SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/commands"
-CLAUDE_TARGET_DIR="$HOME/.claude/commands"
-GEMINI_TARGET_DIR="$HOME/.gemini/commands"
-SKILLS_TARGET_DIR="$HOME/.agent_obsidian/skills"
+SYNC_HOME="${AGENT_OBSIDIAN_SYNC_HOME:-$HOME}"
+CLAUDE_TARGET_DIR="$SYNC_HOME/.claude/commands"
+GEMINI_TARGET_DIR="$SYNC_HOME/.gemini/commands"
+SKILLS_TARGET_DIR="$SYNC_HOME/.agent_obsidian/skills"
 TARGET_AI="${1:-all}" # claude, gemini, ou all (padrão)
+
+# Campos de frontmatter que só o Claude Code entende: Gemini e skills do VS Code
+# recebem o comando sem eles.
+CLAUDE_ONLY_FIELDS="model context agent background"
+
+# Comandos que viraram scripts em scripts/: a cópia instalada é apagada.
+RETIRED_COMMANDS="get-vault-path detect-project resolve-card init-agent-state"
+
+DEFAULT_SKILL_DESCRIPTION="Skill do Agent Obsidian para gerenciar o board Kanban em Obsidian."
 
 # Função de ajuda
 show_help() {
@@ -21,6 +33,8 @@ show_help() {
     echo "  gemini    Sincroniza apenas comandos para o Gemini CLI (.toml)"
     echo "  all       Sincroniza para ambas as plataformas (padrão)"
     echo "  help      Mostra esta mensagem de ajuda"
+    echo ""
+    echo "AGENT_OBSIDIAN_SYNC_HOME troca a pasta base dos destinos (padrão: \$HOME)."
     echo ""
 }
 
@@ -53,7 +67,43 @@ total_files=$(find "$SOURCE_DIR" -maxdepth 1 -name "*.md" | wc -l | tr -d ' ')
 echo "📋 Encontrados $total_files comandos para processar"
 echo ""
 
+# Frontmatter do comando: bloco entre o "---" da primeira linha e o "---" seguinte.
+has_frontmatter() {
+    [ "$(head -n 1 "$1" | tr -d '\r')" = "---" ]
+}
+
+frontmatter_lines() {
+    has_frontmatter "$1" || return 0
+    awk 'NR == 1 { next } { sub(/\r$/, "") } /^---$/ { exit } { print }' "$1"
+}
+
+# Corpo do comando, sem o frontmatter e sem as linhas em branco que o seguem.
+body_lines() {
+    if ! has_frontmatter "$1"; then
+        cat "$1"
+        return
+    fi
+    awk 'NR == 1 { next }
+         !closed { line = $0; sub(/\r$/, "", line); if (line == "---") closed = 1; next }
+         !started && /^\r?$/ { next }
+         { started = 1; print }' "$1"
+}
+
+# Campos que o destino entende: tira CLAUDE_ONLY_FIELDS e os nomes extras em $2,
+# junto com as linhas de continuação (lista YAML, valor em várias linhas).
+portable_fields() {
+    frontmatter_lines "$1" | awk -v dropped="$CLAUDE_ONLY_FIELDS $2" '
+        BEGIN { count = split(dropped, names, " "); for (i = 1; i <= count; i++) drop[names[i]] = 1 }
+        /^[A-Za-z_-]+:/ { key = $0; sub(/:.*/, "", key); skipping = (key in drop) }
+        !skipping { print }'
+}
+
+frontmatter_value() {
+    frontmatter_lines "$1" | sed -n "s/^$2:[[:space:]]*//p" | head -n 1
+}
+
 # Função para converter MD para TOML (formato Gemini)
+# A descrição vem da primeira linha do corpo; o frontmatter não entra no prompt.
 # Idempotente: escreve em arquivo temporário e só substitui se o conteúdo mudou.
 convert_to_toml() {
     local input_file="$1"
@@ -61,15 +111,14 @@ convert_to_toml() {
     local filename=$(basename "$input_file" .md)
     local tmp_file="${output_file}.tmp"
 
-    # Extrai descrição (primeira linha limpa)
-    local description=$(head -n 1 "$input_file" | sed -E 's/^# //; s/^Você é um assistente que //; s/\.$//; s/"/\\"/g')
+    local description=$(body_lines "$input_file" | head -n 1 | tr -d '\r' | sed -E 's/^# //; s/^Você é um assistente que //; s/\.$//; s/"/\\"/g')
     [ -z "$description" ] && description="$filename"
 
     # Cria o arquivo TOML temporário
     echo "description = \"$description\"" > "$tmp_file"
     echo "prompt = \"\"\"" >> "$tmp_file"
     # Escapa backslashes e aspas triplas
-    sed 's/\\/\\\\/g; s/"""/\\"\\"\\"/g' "$input_file" >> "$tmp_file"
+    body_lines "$input_file" | sed 's/\\/\\\\/g; s/"""/\\"\\"\\"/g' >> "$tmp_file"
     echo "\"\"\"" >> "$tmp_file"
 
     # Só substitui se o conteúdo mudou
@@ -87,7 +136,8 @@ convert_to_toml() {
 #   ├── skill1/
 #   │   └── SKILL.md
 # Cada SKILL.md precisa de frontmatter YAML com `name` (lowercase, hífens/números)
-# exatamente igual ao nome da pasta.
+# exatamente igual ao nome da pasta, num único bloco "---": o frontmatter do
+# comando é mesclado a ele, sem os campos de CLAUDE_ONLY_FIELDS.
 # Idempotente: escreve em arquivo temporário e só substitui se o conteúdo mudou.
 convert_to_skill() {
     local input_file="$1"
@@ -95,15 +145,16 @@ convert_to_skill() {
     local skill_name="$3"
     local tmp_file="${output_file}.tmp"
 
-    # Construir frontmatter YAML
-    local description="Skill do Agent Obsidian para gerenciar o board Kanban em Obsidian."
+    local description=$(frontmatter_value "$input_file" description)
+    [ -z "$description" ] && description="$DEFAULT_SKILL_DESCRIPTION"
     {
         echo "---"
         echo "name: $skill_name"
         echo "description: $description"
+        portable_fields "$input_file" "name description"
         echo "---"
         echo ""
-        cat "$input_file"
+        body_lines "$input_file"
         echo ""
     } > "$tmp_file"
 
@@ -131,16 +182,37 @@ sync_lib() {
                     continue  # inalterado
                 fi
                 cp "$lib_file" "$dst_file"
-                ((synced_lib++))
+                synced_lib=$((synced_lib + 1))
             fi
         done
     fi
+}
+
+# Apaga as cópias instaladas dos comandos de RETIRED_COMMANDS.
+remove_retired_commands() {
+    local name
+    for name in $RETIRED_COMMANDS; do
+        if [ "$TARGET_AI" != "gemini" ] && [ -f "$CLAUDE_TARGET_DIR/$name.md" ]; then
+            rm -f "$CLAUDE_TARGET_DIR/$name.md"
+            removed_retired=$((removed_retired + 1))
+        fi
+        if [ "$TARGET_AI" != "claude" ] && [ -f "$GEMINI_TARGET_DIR/$name.toml" ]; then
+            rm -f "$GEMINI_TARGET_DIR/$name.toml"
+            removed_retired=$((removed_retired + 1))
+        fi
+        if [ -f "$SKILLS_TARGET_DIR/$name/SKILL.md" ]; then
+            rm -f "$SKILLS_TARGET_DIR/$name/SKILL.md"
+            rmdir "$SKILLS_TARGET_DIR/$name" 2>/dev/null || true
+            removed_retired=$((removed_retired + 1))
+        fi
+    done
 }
 
 synced_claude=0
 synced_gemini=0
 synced_skills=0
 synced_lib=0
+removed_retired=0
 
 for file in "$SOURCE_DIR"/*.md; do
     if [ -f "$file" ]; then
@@ -153,11 +225,11 @@ for file in "$SOURCE_DIR"/*.md; do
             if [ -f "$target_claude" ]; then
                 if ! cmp -s "$file" "$target_claude"; then
                     cp "$file" "$target_claude"
-                    ((synced_claude++))
+                    synced_claude=$((synced_claude + 1))
                 fi
             else
                 cp "$file" "$target_claude"
-                ((synced_claude++))
+                synced_claude=$((synced_claude + 1))
             fi
         fi
 
@@ -165,7 +237,7 @@ for file in "$SOURCE_DIR"/*.md; do
         if [ "$TARGET_AI" != "claude" ]; then
             target_gemini="$GEMINI_TARGET_DIR/$base_name.toml"
             if convert_to_toml "$file" "$target_gemini"; then
-                ((synced_gemini++))
+                synced_gemini=$((synced_gemini + 1))
             fi
         fi
 
@@ -176,7 +248,7 @@ for file in "$SOURCE_DIR"/*.md; do
             skill_file="$skill_dir/SKILL.md"
             mkdir -p "$skill_dir"
             if convert_to_skill "$file" "$skill_file" "$base_name"; then
-                ((synced_skills++))
+                synced_skills=$((synced_skills + 1))
             fi
         fi
 
@@ -190,6 +262,8 @@ if [ "$TARGET_AI" != "gemini" ]; then
 fi
 sync_lib "$SKILLS_TARGET_DIR/lib"
 
+remove_retired_commands
+
 echo ""
 echo "✅ Sincronização concluída!"
 echo ""
@@ -198,6 +272,7 @@ echo "📊 Resumo:"
 [ "$TARGET_AI" != "claude" ] && echo "  - Gemini CLI: $synced_gemini arquivos (.toml) gerados"
 echo "  - VS Code Skills: $synced_skills skills (SKILL.md) geradas em $SKILLS_TARGET_DIR"
 echo "  - lib/ (common.sh) sincronizados: $synced_lib"
+echo "  - Comandos aposentados removidos: $removed_retired"
 echo ""
 echo "💡 Comandos prontos!"
 [ "$TARGET_AI" != "gemini" ] && echo "   Claude: Use /start-card, /work-on-card, etc."

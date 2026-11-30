@@ -5,6 +5,7 @@ work_type: investigation
 status:
   - Not Started
 feature:
+model:
 created:
 started:
 reviewed:

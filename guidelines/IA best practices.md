@@ -64,6 +64,26 @@ técnica, discussões, conhecimento adquirido —, não o histórico do chat.
   descreve a mudança, e uma busca (`grep -n`) confirma uma linha sem recarregar o
   arquivo.
 
+### 1.5 Quem lê não é quem raciocina
+
+Trocar o modelo da sessão inteira para economizar não funciona: o cache de prompt
+é por modelo, e ao voltar para o modelo caro o contexto carregado é reprocessado
+sem desconto. O ganho vem de separar papéis — um subagente barato lê e devolve o
+resumo do §1.2, e só o resumo entra na sessão cara.
+
+- `model:` num comando só vem junto com `context: fork`. Sozinho, ele troca o
+  modelo da sessão principal no turno, com o custo acima.
+- Comando que pergunta ao usuário ou tem efeito colateral (checkout, commit,
+  escrita em card ou em `.agent_obsidian`) fica na sessão principal. Quando ele
+  também lê muito, a leitura vira um comando próprio com fork — é o
+  `/load-context` → `/load-context-read`.
+- O resumo do leitor tem formato fixo, com os campos que a sessão principal
+  usa para decidir (`work_type`, `branch:`, `path`) copiados literalmente: se a
+  sessão precisa reler o card para agir, a delegação não economizou nada.
+- **Limitação:** `model:` no card escolhe o modelo dos subagentes que o
+  `/orchestrate-cards` dispara. Não muda o modelo de uma sessão interativa do
+  `/work-on-card` — essa é escolha de quem abre a sessão.
+
 ## 2. Uso eficiente de ferramentas
 
 - Prefira buscas específicas a buscas amplas.
@@ -259,14 +279,14 @@ Duas medidas, as duas verificáveis:
 carregamento declarado em `guidelines/conduct.md` e uma conversa exportada.
 
 ```bash
-python scripts/measure-context.py budget --card "{caminho-do-card}" --lean --operational git,shell
+python scripts/measure-context.py budget --card "{caminho-do-card}" --lean --operational git,shell --agreements commit-language
 python scripts/measure-context.py card --path "{caminho-do-card}"
 python scripts/measure-context.py session --chat chat.json
 ```
 
 - `budget` soma os bytes de cada perfil da tabela do `conduct.md` e compara com a
-  regra antiga (pasta inteira de `guidelines/`); com `--card` e `--operational`
-  mostra a carga da sessão antes e depois.
+  regra antiga (pasta inteira de `guidelines/`); com `--card`, `--operational` e
+  `--agreements` mostra a carga da sessão antes e depois.
 - `view` imprime a leitura enxuta do card (§6) — frontmatter, seções canônicas e só
   as tarefas pendentes, com a linha do que foi omitido. `--section {nome}` devolve
   a seção crua, para reler antes de editar.
