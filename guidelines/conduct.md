@@ -97,6 +97,17 @@ quando parece incompleta, temporária ou fora do padrão.
 - **A busca de card por nome é recursiva.** Cards vivem em subpastas de projeto;
   procurar só na raiz da pasta de estado não encontra card nenhum num board
   organizado por projeto. Vale para toda busca por nome em pasta de estado.
+- **Caminho de card é lido direto, sem busca.** O argumento de card é caminho
+  quando termina em `.md` **e** tem separador de pasta (`/` ou `\`) ou letra de
+  drive (`C:`) — `is_card_path()` em `commands/lib/common.sh`. É a forma que o
+  dashboard copia: `C:/.../board/2.in_progress/{projeto}/card.md`. Nesse caso,
+  ler o arquivo informado e tirar o estado da pasta logo abaixo de `board/`; não
+  buscar por nome nem pedir o nome. Nome, nome com `.md` e caminho parcial sem
+  `.md` seguem a busca por nome.
+  - Comparar com `{vault_path}/board/` normalizando `\` para `/` e ignorando
+    caixa no Windows. Caminho fora do board: parar e informar — não é card.
+  - Caminho que não existe (card movido depois da cópia): buscar pelo basename
+    sem `.md` e avisar que o caminho estava desatualizado.
 - **Nunca considerar o movimento concluído sem verificar o resultado:** deve
   existir **exatamente um** arquivo do card, no destino e com o frontmatter
   atualizado. Remova qualquer cópia na pasta de origem.
