@@ -99,7 +99,8 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
          payload real — registrar o mecanismo e a forma do erro.
 
    f) **Reportar a carga:** `📥 Contexto: {n} arquivos, {KB} KB — {lista}`, com
-      diretrizes, memórias e áreas operacionais carregadas. É a linha que
+      diretrizes, memórias, áreas operacionais e temas de acordo
+      (`condensed memory/agreements/`) carregados. É a linha que
       `scripts/measure-context.py` compara entre sessões
       (`guidelines/IA best practices.md` §9).
 

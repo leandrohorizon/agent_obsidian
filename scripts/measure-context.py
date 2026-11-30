@@ -17,7 +17,8 @@ Tres subcomandos:
 
 Uso:
   python scripts/measure-context.py budget [--vault PATH] [--card PATH] [--lean]
-                                           [--operational git,shell] [--profile NOME] [--json]
+                                           [--operational git,shell] [--agreements commit-language]
+                                           [--profile NOME] [--json]
   python scripts/measure-context.py card --path CARD [--json]
   python scripts/measure-context.py session --chat PATH [--top N] [--json]
 
@@ -101,9 +102,23 @@ def all_guidelines(vault_path):
     return sorted(p for p in guidelines_dir.rglob("*.md") if p.is_file())
 
 
-def operational_files(vault_path):
-    folder = vault_path / "condensed memory" / "operational"
+def memory_files(vault_path, axis):
+    folder = vault_path / "condensed memory" / axis
     return sorted(p for p in folder.glob("*.md") if p.is_file()) if folder.is_dir() else []
+
+
+def split_names(value):
+    return [name.strip() for name in (value or "").split(",") if name.strip()]
+
+
+def select_memory(vault_path, axis, names, label):
+    available = {path.stem: path for path in memory_files(vault_path, axis)}
+    unknown = [name for name in names if name not in available]
+    if unknown:
+        print(f"{label} inexistentes: {', '.join(unknown)}", file=sys.stderr)
+    selected = [available[name] for name in names if name in available]
+    total = sum(path.stat().st_size for path in available.values())
+    return selected, total
 
 
 def profile_files(matrix, groups):
@@ -137,7 +152,7 @@ def build_guideline_rows(vault_path, matrix):
     return rows
 
 
-def build_budget(vault_path, card_path, lean, operational_areas, profile_name):
+def build_budget(vault_path, card_path, lean, operational_areas, agreement_themes, profile_name):
     conduct = vault_path / "guidelines" / "conduct.md"
     matrix = parse_matrix(conduct)
     if matrix is None:
@@ -165,22 +180,19 @@ def build_budget(vault_path, card_path, lean, operational_areas, profile_name):
         "matriz": matrix,
     }
 
-    areas = [area.strip() for area in (operational_areas or "").split(",") if area.strip()]
-    if card_path or areas:
-        result["carga"] = build_session_load(vault_path, rows, card_path, lean, areas, profile_name)
+    areas = split_names(operational_areas)
+    themes = split_names(agreement_themes)
+    if card_path or areas or themes:
+        result["carga"] = build_session_load(vault_path, rows, card_path, lean, areas, themes, profile_name)
 
     return result
 
 
-def build_session_load(vault_path, rows, card_path, lean, areas, profile_name):
-    available = {path.stem: path for path in operational_files(vault_path)}
-    unknown = [area for area in areas if area not in available]
-    if unknown:
-        print(f"areas operacionais inexistentes: {', '.join(unknown)}", file=sys.stderr)
-
-    selected_areas = [available[area] for area in areas if area in available]
+def build_session_load(vault_path, rows, card_path, lean, areas, themes, profile_name):
+    selected_areas, operational_total = select_memory(vault_path, "operational", areas, "areas operacionais")
     operational_selected = sum(path.stat().st_size for path in selected_areas)
-    operational_total = sum(path.stat().st_size for path in available.values())
+    selected_themes, agreements_total = select_memory(vault_path, "agreements", themes, "temas de acordo")
+    agreements_selected = sum(path.stat().st_size for path in selected_themes)
 
     card_total = 0
     card_lean = 0
@@ -197,13 +209,15 @@ def build_session_load(vault_path, rows, card_path, lean, areas, profile_name):
 
     guidelines_selected = int(round(chosen["kb"] * 1024))
     guidelines_total = sum(path.stat().st_size for path in all_guidelines(vault_path))
-    before = guidelines_total + operational_total + card_total
-    after = guidelines_selected + operational_selected + card_used
+    before = guidelines_total + operational_total + agreements_total + card_total
+    after = guidelines_selected + operational_selected + agreements_selected + card_used
 
     return {
         "perfil": chosen["perfil"],
         "areas_operacionais": [path.name for path in selected_areas],
         "operational_disponivel_kb": kb(operational_total),
+        "temas_de_acordo": [path.name for path in selected_themes],
+        "agreements_disponivel_kb": kb(agreements_total),
         "card_cheio_kb": kb(card_total),
         "card_enxuto_kb": kb(card_lean),
         "card_usado": "enxuto" if lean else "cheio",
@@ -373,15 +387,17 @@ def print_budget(result):
     carga = result.get("carga")
     if carga:
         print()
-        print("Carga da sessao (diretrizes + memoria operacional + card)")
+        print("Carga da sessao (diretrizes + memoria operacional + acordos + card)")
         print()
         print(
             f"  antes .... {carga['antes_kb']:>7.1f} KB  (diretrizes: pasta inteira;"
-            f" operacional: {carga['operational_disponivel_kb']} KB; card: {carga['card_cheio_kb']} KB)"
+            f" operacional: {carga['operational_disponivel_kb']} KB;"
+            f" acordos: {carga['agreements_disponivel_kb']} KB; card: {carga['card_cheio_kb']} KB)"
         )
         print(
             f"  depois ... {carga['depois_kb']:>7.1f} KB  (diretrizes: {carga['perfil']};"
             f" operacional: {', '.join(carga['areas_operacionais']) or 'nenhuma'};"
+            f" acordos: {', '.join(carga['temas_de_acordo']) or 'nenhum'};"
             f" card: {carga['card_usado']})"
         )
         print(
@@ -534,6 +550,7 @@ def main():
     budget.add_argument("--card", help="card a incluir na carga da sessao")
     budget.add_argument("--lean", action="store_true", help="contar o card pela leitura enxuta (§6)")
     budget.add_argument("--operational", help="areas operacionais incluidas, separadas por virgula (ex: git,shell)")
+    budget.add_argument("--agreements", help="temas de acordo carregados, separados por virgula (ex: commit-language)")
     budget.add_argument("--profile", default="execucao", help="perfil usado na carga da sessao (padrao: execucao)")
     budget.add_argument("--json", action="store_true", help="saida em JSON")
 
@@ -559,6 +576,7 @@ def main():
             Path(args.card) if args.card else None,
             args.lean,
             args.operational,
+            args.agreements,
             args.profile,
         )
         if result is None:

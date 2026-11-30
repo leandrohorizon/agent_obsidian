@@ -259,14 +259,14 @@ Duas medidas, as duas verificáveis:
 carregamento declarado em `guidelines/conduct.md` e uma conversa exportada.
 
 ```bash
-python scripts/measure-context.py budget --card "{caminho-do-card}" --lean --operational git,shell
+python scripts/measure-context.py budget --card "{caminho-do-card}" --lean --operational git,shell --agreements commit-language
 python scripts/measure-context.py card --path "{caminho-do-card}"
 python scripts/measure-context.py session --chat chat.json
 ```
 
 - `budget` soma os bytes de cada perfil da tabela do `conduct.md` e compara com a
-  regra antiga (pasta inteira de `guidelines/`); com `--card` e `--operational`
-  mostra a carga da sessão antes e depois.
+  regra antiga (pasta inteira de `guidelines/`); com `--card`, `--operational` e
+  `--agreements` mostra a carga da sessão antes e depois.
 - `view` imprime a leitura enxuta do card (§6) — frontmatter, seções canônicas e só
   as tarefas pendentes, com a linha do que foi omitido. `--section {nome}` devolve
   a seção crua, para reler antes de editar.
