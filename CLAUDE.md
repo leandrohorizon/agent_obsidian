@@ -117,7 +117,7 @@ reviewed: 2026-01-17  # Added when moved to review
 completed: 2026-01-18  # Added when moved to done
 pr_url: https://github.com/org/project/pull/123
 pr_status: Merged
-modelo: sonnet  # Optional: model of the /orchestrate-cards subagent (haiku | sonnet | opus)
+model: sonnet  # Optional: model of the /orchestrate-cards subagent (haiku | sonnet | opus)
 ---
 ```
 
@@ -563,7 +563,7 @@ Analyzes and refines vague or incomplete cards BEFORE starting work.
    - Integration questions
    - Code analysis findings
 3. Adds questions to "Discussões" section with timestamp
-4. **Validates/fills `feature:` in frontmatter** - ensures the card declares its feature (slug) so `/condense-memory` can route knowledge to the correct axis; for `implementation` it also suggests the optional `modelo:` (`haiku | sonnet | opus`) with a one-line justification, filled only after the user answers
+4. **Validates/fills `feature:` in frontmatter** - ensures the card declares its feature (slug) so `/condense-memory` can route knowledge to the correct axis; for `implementation` it also suggests the optional `model:` (`haiku | sonnet | opus`) with a one-line justification, filled only after the user answers
 5. **Converses with user** to resolve each question
 6. Updates card during conversation:
    - Replaces generic tasks with specific actions
@@ -808,7 +808,7 @@ in the result.
 3. Creates a worktree and branch per group and runs **one subagent per group in
    parallel** (groups of different repositories may run in parallel), each executing
    `/start-card` → `/work-on-card` → `/review-card` for its cards in order; the
-   subagent runs on the cards' `modelo:` (the largest one in a PR group; empty =
+   subagent runs on the cards' `model:` (the largest one in a PR group; empty =
    session model) — the field never changes an interactive `/work-on-card` session
 4. Stops the remaining groups on the first block or failure; other waves are never
    started in the same run

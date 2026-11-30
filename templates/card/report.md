@@ -5,7 +5,7 @@ work_type: report
 status:
   - Not Started
 feature:
-modelo:
+model:
 created:
 started:
 reviewed:

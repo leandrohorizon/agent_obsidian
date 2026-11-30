@@ -84,7 +84,7 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
    - Adicionar a dúvida sobre a feature na seção "Discussões" e perguntar ao
      usuário durante a conversa (passo 7)
    - Após a resposta, preencher `feature:` no frontmatter do card
-   - **`modelo:` (opcional, só `implementation`):** sugerir `haiku`, `sonnet` ou
+   - **`model:` (opcional, só `implementation`):** sugerir `haiku`, `sonnet` ou
      `opus` para o subagente que o `/orchestrate-cards` dispara, com uma linha de
      justificativa na dúvida da Discussão — `haiku` para mudança mecânica e bem
      especificada (renomear, ajustar texto, seguir um padrão já existente),

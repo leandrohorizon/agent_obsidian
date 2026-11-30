@@ -175,9 +175,9 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    🎯 Plano por ondas — épico "{nome}"
 
    Onda {N} (executar agora) — {g} grupos, {p} PRs
-   - PR 1 — {nome}: {card-a} → {card-b}   ({repo}, modelo: {modelo | sessão})
-   - PR 2 — {nome}: {card-c}               ({repo}, modelo: {modelo | sessão})
-   - PR 3 — {card-d}                       ({repo}, modelo: {modelo | sessão})
+   - PR 1 — {nome}: {card-a} → {card-b}   ({repo}, model: {model | sessão})
+   - PR 2 — {nome}: {card-c}               ({repo}, model: {model | sessão})
+   - PR 3 — {card-d}                       ({repo}, model: {model | sessão})
 
    Ondas seguintes
    - Onda {N+1}: {cards}
@@ -299,7 +299,7 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      (`guidelines/IA best practices.md` §1.2).
      ```
 
-   - **Modelo do subagente:** o campo `modelo:` dos cards do grupo
+   - **Modelo do subagente:** o campo `model:` dos cards do grupo
      (`haiku | sonnet | opus`, sugerido pelo `/refine-card`). No grupo de PR,
      vale o **maior** entre os cards (`haiku` < `sonnet` < `opus`), porque um
      subagente executa todos. Nenhum card com o campo → modelo da sessão (não

@@ -5,7 +5,7 @@ work_type: implementation
 status:
   - Not Started
 feature:
-modelo:
+model:
 created:
 started:
 reviewed:
