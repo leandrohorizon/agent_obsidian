@@ -32,7 +32,14 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - **Sempre ler o card aqui**, mesmo que `/start-card` tenha acabado de rodar — este é o comando que trabalha no card, e o card pode ter mudado desde o início
    - Não reler o card inteiro para marcar tarefa ou registrar discussão: reler **só a seção que vai ser editada** (`--section {nome}` ou `view_range` da faixa) — `guidelines/conduct.md` §"Carregamento de contexto do card"
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe o trabalho explicitamente
-   - Para `implementation`, verificar que está em repositório Git e confirmar a branch do card
+   - Resolver o projeto do card (exceto `experiment` e `epic`):
+     `python "{vault}/scripts/resolve_card_project.py" --card "{card}"` — dá a
+     memória de projeto do passo 4b e o `project_path`. Com
+     `same_as_cwd: false`, seguir `guidelines/conduct.md` §Card de outro projeto:
+     todo comando Git deste comando (branch, commit, arquivos alterados do passo 9)
+     roda com `git -C "{project_path}"`, e código, testes e lint são os de
+     `{project_path}`
+   - Para `implementation`, verificar que `{project_path}` é repositório Git e confirmar a branch do card
    - Para `report` e `investigation`, não exigir Git, trocar branch ou fazer pull
    - Para `experiment`, não executar nenhum comando Git; a pasta atual é o espaço de trabalho do experimento
    - Para `epic`, não exigir Git, não trocar branch e não fazer pull: o trabalho é manter os cards filhos e a seção `## Ondas` do próprio épico

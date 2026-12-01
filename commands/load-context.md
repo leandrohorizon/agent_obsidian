@@ -48,6 +48,9 @@ porque pergunta ao usuário e tem efeito colateral (checkout, pull,
 4. **Sincronizar branch e estado (`.agent_obsidian`):**
    - Aplicável somente a `implementation`; para `report`, `investigation`, `experiment` e `epic`, não comparar branch, perguntar sobre checkout, executar comandos Git ou afirmar que a branch está sincronizada
    - Atualizar `.agent_obsidian.current_card` para o card carregado, preservando todos os outros campos, também para `report`, `investigation` e `experiment`
+   - `projeto:` do resumo com `same_as_cwd: false`: seguir
+     `guidelines/conduct.md` §Card de outro projeto — o Git deste passo roda com
+     `git -C "{project_path}"` e o estado é gravado nos dois `.agent_obsidian`
    - Comparar a branch atual (`git:` do resumo) com a branch do card (`branch:`
      do resumo)
    - **Se divergirem**, o card está ativo mas o repositório está em outra branch.

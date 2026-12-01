@@ -44,13 +44,12 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
    - Mostrar resumo breve ao usuário
    - **Resolver o projeto do card** (exceto `experiment` e `epic`):
      `python "{vault_path}/scripts/resolve_card_project.py" --card "{card}"` →
-     `{repo, name, memory_path, project_path, same_as_cwd}`. Card sem `repo:` cai
-     no diretório atual. Erro (repo fora do índice, clones ambíguos): parar antes
-     de mover o card ou tocar no Git e mostrar a mensagem do script; clones
-     ambíguos → perguntar qual usar e repetir com `--prefer`
-   - **Todo comando Git deste comando roda no clone do card:**
-     `git -C "{project_path}" …`. Com `same_as_cwd: false`, avisar que o Git será
-     feito em `{project_path}`, não no diretório atual
+     `{repo, name, memory_path, project_path, same_as_cwd}`. Erro: parar antes de
+     mover o card ou tocar no Git; clones ambíguos → perguntar qual usar e
+     repetir com `--prefer`
+   - Com `same_as_cwd: false`, os passos 5 a 11 seguem `guidelines/conduct.md`
+     §Card de outro projeto: os comandos Git abaixo rodam com
+     `git -C "{project_path}"`
 
 5. **Detectar informações git:**
    - Para `implementation`, obter URL (`git -C "{project_path}" remote get-url origin` ou "Local (sem remote)"), branch atual e branch base do repositório (`main` ou `master`)
@@ -125,11 +124,8 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
        "path": "{vault_path}/board/2.in_progress/card.md"
      }
      ```
-   - Com `same_as_cwd: false` (card de outro projeto), o `current_card` do
-     diretório atual leva também `"project_path": "{project_path}"`, e o
-     `.agent_obsidian` do projeto recebe o mesmo `current_card` sem
-     `project_path`: criá-lo ou repará-lo antes com
-     `python "{vault_path}/scripts/init_agent_state.py" --dir "{project_path}"`
+   - Com `same_as_cwd: false`, gravar nos dois `.agent_obsidian`
+     (`guidelines/conduct.md` §Card de outro projeto)
    - Escrever de volta
 
 12. **Confirmar:**
