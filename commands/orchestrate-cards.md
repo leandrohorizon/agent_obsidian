@@ -103,18 +103,15 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      perguntada no passo 7, igual ao modo épico
 
 5. **Resolver o diretório de cada card:**
-   - O card guarda a URL do remote em `repo:`; o clone local responde com outra
-     forma da mesma URL. Normalizar os dois lados com `normalize_repo_slug`
-     (`commands/lib/common.sh`) antes de comparar — comparar as strings cruas
-     nunca casa
-   - Raízes candidatas, profundidade 1 (sem varredura recursiva):
-     - o repositório do diretório atual (`git rev-parse --show-toplevel`)
-     - cada filho direto do pai desse repositório que seja repositório git
-   - Montar o mapa `{host}/{owner}/{repo} → path` com
-     `git -C <dir> remote get-url origin`
+   - O clone de cada card vem do índice de projetos
+     (`condensed memory/README.md` §Índice de projetos):
+     `python "{vault}/scripts/resolve_card_project.py" --card "{card}"` →
+     `project_path`, que é o `{repo}` dos passos seguintes
    - Card com `repo:` vazio → **bloqueado**: o repositório ainda não existe e não
-     há onde criar a worktree
-   - Card cujo slug não está no mapa → **bloqueado**: clone local não encontrado
+     há onde criar a worktree. Não usar o fallback do script para o diretório atual
+   - Erro do script → **bloqueado**, com a mensagem: repo fora do índice (clone
+     local não encontrado ou índice desatualizado — `index_projects.py`) ou
+     clones ambíguos (perguntar qual usar e repetir com `--prefer`)
    - **Todos os cards de um grupo precisam resolver para o mesmo repositório.**
      Grupo com cards de repositórios diferentes é divergência — um PR não
      atravessa repositório. Reportar e encerrar sem executar
