@@ -435,7 +435,7 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 ## Documentação
 
 - **[SETUP.md](SETUP.md)** - Instalação e configuração detalhada
-- **[CLAUDE.md](CLAUDE.md)** - Arquitetura completa e referência de comandos
+- **[CLAUDE.md](CLAUDE.md)** - Mapa do repositório para agentes: onde mora cada regra e como desenvolver aqui
 - **[guidelines/](guidelines/)** - Diretrizes do agente (cada etapa carrega o seu conjunto, definido em `conduct.md`)
 - **[templates/](templates/)** - Templates de implementação, relatório, investigação e experimento
 - **[Dashboard do board](https://github.com/leandrohorizon/dashboard-agent-obsidian)** - Plugin de Obsidian, em repositório próprio
