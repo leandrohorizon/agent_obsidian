@@ -134,7 +134,9 @@ Cards começam vagos? Use `/refine-card` para:
    ./sync-commands.sh
    ```
    No Windows, use `.\sync-commands.ps1`.
-   Isso instala os slash commands globalmente no Claude Code.
+   Isso publica os comandos como Agent Skills em `~/.claude/skills`,
+   `~/.copilot/skills` e `~/.agents/skills` (Gemini CLI e Codex) — detalhes em
+   [SETUP.md](SETUP.md).
 
 3. **Verificar:**
    ```bash
@@ -433,7 +435,7 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 ## Documentação
 
 - **[SETUP.md](SETUP.md)** - Instalação e configuração detalhada
-- **[CLAUDE.md](CLAUDE.md)** - Arquitetura completa e referência de comandos
+- **[CLAUDE.md](CLAUDE.md)** - Mapa do repositório para agentes: onde mora cada regra e como desenvolver aqui
 - **[guidelines/](guidelines/)** - Diretrizes do agente (cada etapa carrega o seu conjunto, definido em `conduct.md`)
 - **[templates/](templates/)** - Templates de implementação, relatório, investigação e experimento
 - **[Dashboard do board](https://github.com/leandrohorizon/dashboard-agent-obsidian)** - Plugin de Obsidian, em repositório próprio
@@ -465,9 +467,10 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 │   └── card work types.md      # Comportamento e ciclo de vida por work_type
 ├── docs/                       # Documentação de projeto (PDFs, specs)
 ├── scripts/
-│   └── measure-context.py      # Mede custo de contexto: perfis, seções do card, sessão
-├── sync-commands.sh            # Instala comandos no Claude (Linux/macOS)
-├── sync-commands.ps1           # Instala comandos no Claude (Windows)
+│   ├── measure-context.py      # Mede custo de contexto: perfis, seções do card, sessão
+│   └── sync_skills.py          # Publica commands/ como Agent Skills
+├── sync-commands.sh            # Wrapper do sync_skills.py (Linux/macOS)
+├── sync-commands.ps1           # Wrapper do sync_skills.py (Windows)
 ├── SETUP.md                    # Guia de setup detalhado
 ├── CLAUDE.md                   # Documentação da arquitetura
 └── README.md                   # Este arquivo

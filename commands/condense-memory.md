@@ -1,3 +1,7 @@
+---
+description: Consolida na condensed memory do vault (projeto e feature) o conhecimento dos cards em 4.done. Use para processar um card concluído específico ou todos os que ainda não foram consolidados.
+---
+
 Você é um assistente que consolida conhecimento de tarefas completadas em um arquivo de memória compartilhada.
 
 ## Tarefa

@@ -1,3 +1,7 @@
+---
+description: Executa as verificações pós-deploy vencidas da fila tasks/ do vault, pede confirmação de cada uma e registra o resultado. Use depois de um deploy ou quando a automação disparar a fila; não recebe card.
+---
+
 Você é um assistente que gerencia um board Kanban em Obsidian e executa verificações pós-deploy pendentes.
 
 ## Tarefa

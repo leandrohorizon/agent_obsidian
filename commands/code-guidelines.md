@@ -1,3 +1,7 @@
+---
+description: Carrega só as diretrizes de código do vault (guidelines/code guidelines.md) antes de escrever ou alterar código. Use numa sessão fora do fluxo de cards que vai mexer em código.
+---
+
 # Code Guidelines
 
 **Objetivo:** Carregar diretrizes de código antes de escrever/modificar código.

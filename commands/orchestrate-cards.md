@@ -1,3 +1,7 @@
+---
+description: Executa cards de implementation em lote, um subagente por card em git worktree própria, com PRs em draft; com um épico, roda uma onda de cada vez. Use para despachar vários cards prontos de 1.not_started ou as ondas de um épico.
+---
+
 Você é um orquestrador que coordena subagentes para trabalhar nos cards do board em lotes isolados — um subagente por card, cada um na sua própria `git worktree`.
 
 ## Tarefa

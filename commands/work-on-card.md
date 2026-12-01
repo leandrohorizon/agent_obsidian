@@ -1,3 +1,7 @@
+---
+description: Executa as tarefas pendentes de um card em andamento conforme o work_type, carregando só o contexto da etapa, marcando o progresso no card e commitando cada unidade em implementation. Use para trabalhar no card atual ou num card indicado.
+---
+
 Você é um assistente que gerencia um board Kanban em Obsidian e executa tarefas de desenvolvimento.
 
 ## Tarefa
@@ -24,7 +28,7 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - Se o argumento é caminho de card (`guidelines/conduct.md` §Movimentação de cards no board), ler esse arquivo direto — sem busca e sem pedir o nome
    - Se foi passado nome, procurar em `$OBSIDIAN_VAULT_PATH/board/2.in_progress/` (e outros diretórios se necessário)
    - Ler o card **uma vez**, pela **leitura enxuta** (`guidelines/IA best practices.md` §6), e guardar o resumo da leitura: tarefas pendentes, seção do entregável, decisões que valem
-   - Comando preferido: `python scripts/measure-context.py view --path "{card}"` — devolve frontmatter, seções canônicas e só as tarefas pendentes, com uma linha dizendo o que omitiu. A leitura manual por `view_range` só quando Python não estiver disponível, e então **por seção nomeada**, nunca em faixas contíguas (`[1,180]`, `[180,370]`…), que recompõem o arquivo inteiro
+   - Comando preferido: `python "{vault}/scripts/measure-context.py" view --path "{card}"`, com `{vault}` = `vault_path` do `.agent_obsidian` (ou `$OBSIDIAN_VAULT_PATH`) — devolve frontmatter, seções canônicas e só as tarefas pendentes, com uma linha dizendo o que omitiu. A leitura manual por `view_range` só quando Python não estiver disponível, e então **por seção nomeada**, nunca em faixas contíguas (`[1,180]`, `[180,370]`…), que recompõem o arquivo inteiro
    - **Sempre ler o card aqui**, mesmo que `/start-card` tenha acabado de rodar — este é o comando que trabalha no card, e o card pode ter mudado desde o início
    - Não reler o card inteiro para marcar tarefa ou registrar discussão: reler **só a seção que vai ser editada** (`--section {nome}` ou `view_range` da faixa) — `guidelines/conduct.md` §"Carregamento de contexto do card"
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe o trabalho explicitamente

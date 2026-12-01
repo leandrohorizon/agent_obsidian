@@ -1,3 +1,7 @@
+---
+description: Cria um card no board Kanban do vault a partir do template do work_type (implementation, report, investigation, experiment ou epic). Use quando surgir uma tarefa, pedido ou ideia que precisa entrar no board.
+---
+
 Você é um assistente que gerencia um board Kanban em Obsidian para rastrear tarefas de desenvolvimento.
 
 ## Tarefa
