@@ -38,22 +38,36 @@ $env:OBSIDIAN_VAULT_PATH = "C:\Users\seu-usuario\workspace\agent_obsidian"
 
 > **Nota:** No Windows, `setx` define a variável permanentemente, mas só afeta **novas** sessões de terminal. Use o comando `$env:...` na sessão atual para que funcione imediatamente.
 
-### 2. Verificar instalação
+### 2. Instalar os comandos como skills
 
-Os comandos já foram instalados em `~/.claude/commands/`. Verifique:
+Na raiz do vault, com Python no PATH:
 
 ```bash
-ls ~/.claude/commands/
+./sync-commands.sh          # Linux/macOS
+.\sync-commands.ps1         # Windows
 ```
 
-Você deve ver:
-- `board-status.md`
-- `start-card.md`
-- `work-on-card.md`
-- `review-card.md`
-- `review-pr.md`
-- `complete-card.md`
-- `condense-memory.md`
+O sync (`scripts/sync_skills.py`) publica cada comando de `commands/` como
+Agent Skill (`{nome}/SKILL.md`) nas pastas que cada agente lê:
+
+| Agente | Pasta | Como invocar |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `/board-status` |
+| Copilot (VS Code) | `~/.copilot/skills/` | `/board-status` |
+| Gemini CLI e Codex | `~/.agents/skills/` | Gemini: `/board-status`; Codex: `$board-status` ou `/skills` |
+
+Um alvo só: `./sync-commands.sh claude` (ou `copilot`, `agents`). Para validar
+sem tocar no que está instalado, aponte `AGENT_OBSIDIAN_SYNC_HOME` para uma
+pasta temporária.
+
+Verifique:
+
+```bash
+ls ~/.claude/skills/
+```
+
+Você deve ver uma pasta por comando (`board-status/`, `start-card/`,
+`work-on-card/`…), cada uma com um `SKILL.md`.
 
 ### 3. Testar configuração
 
@@ -69,25 +83,24 @@ Depois dentro do Claude Code:
 
 Se estiver configurado corretamente, você verá o status do seu board Obsidian.
 
-### 4. VS Code Copilot (skills)
+### 4. Migrar de uma instalação antiga
 
-O `sync-commands` grava as skills em `~/.agent_obsidian/skills/`. O VS Code
-Copilot só as encontra se essa pasta estiver declarada — sem a configuração, ele
-cai no padrão `~/.copilot/skills/`, que **não** é atualizado pelo sync e fica
-desatualizado em silêncio.
+Versões anteriores do sync gravavam em `~/.claude/commands/`, em
+`~/.gemini/commands/*.toml` e em `~/.agent_obsidian/skills/`, e o `SETUP.md`
+mandava declarar essa última em `chat.agentSkillsLocations`. Agora:
 
-Em `settings.json` do usuário (`Ctrl+Shift+P` → *Preferences: Open User Settings
-(JSON)*):
+- O Copilot lê o padrão `~/.copilot/skills/`, que o sync atualiza. **Tire**
+  `${userHome}/.agent_obsidian/skills` de `chat.agentSkillsLocations` no
+  `settings.json` do usuário, se estiver lá, e não apague `~/.copilot/skills/`.
+- Ao encontrar cópias no formato antigo, o sync lista os arquivos e pergunta
+  antes de apagar. Só entram na lista os nomes dos comandos do vault; comandos
+  e skills de outras origens ficam. Sem terminal para perguntar, ele mantém os
+  arquivos; `--remove-legacy` confirma sem perguntar.
+- Comandos aposentados (`get-vault-path`, `detect-project`, `resolve-card`,
+  `init-agent-state`) e o `lib/` gerado saem das pastas de skills sem pergunta.
 
-```json
-"chat.agentSkillsLocations": [
-  "${userHome}/.agent_obsidian/skills"
-]
-```
-
-Depois de configurar, **remova** `~/.copilot/skills/` para não manter duas
-cópias divergentes. Recarregue a janela do VS Code e confirme que as skills do
-Agent Obsidian aparecem na lista.
+Recarregue a janela do VS Code e confirme que cada skill do Agent Obsidian
+aparece **uma vez** no `/`.
 
 ## Comandos Disponíveis
 
