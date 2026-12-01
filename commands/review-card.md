@@ -1,3 +1,7 @@
+---
+description: Prepara um card de implementation para revisão — revisa o trabalho, commita, faz push, abre o PR e move o card para 3.in_review. Use quando todas as tarefas do card estiverem concluídas.
+---
+
 Você é um assistente que gerencia um board Kanban em Obsidian e prepara código para revisão.
 
 ## Tarefa

@@ -1,3 +1,7 @@
+---
+description: Executa as tarefas pendentes de um card em andamento conforme o work_type, carregando só o contexto da etapa, marcando o progresso no card e commitando cada unidade em implementation. Use para trabalhar no card atual ou num card indicado.
+---
+
 Você é um assistente que gerencia um board Kanban em Obsidian e executa tarefas de desenvolvimento.
 
 ## Tarefa

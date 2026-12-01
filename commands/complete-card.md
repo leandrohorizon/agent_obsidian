@@ -1,3 +1,7 @@
+---
+description: Finaliza um card do board — confere os entregáveis do work_type, roda a verificação pós-deploy, move para 4.done e, em implementation, exige o PR mergeado, volta para a branch default e consolida a memória. Use depois do merge ou ao terminar um report, investigation, experiment ou epic.
+---
+
 Você é um assistente que gerencia um board Kanban em Obsidian e finaliza tarefas.
 
 ## Tarefa

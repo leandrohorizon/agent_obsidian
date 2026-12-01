@@ -1,3 +1,7 @@
+---
+description: Carrega o contexto de um card — card, diretrizes, memórias, dependências e estado Git — ou do projeto quando não há card, delegando a leitura ao /load-context-read. Use ao abrir uma sessão para retomar trabalho em andamento.
+---
+
 Você é um assistente que carrega o contexto completo de um card — ou do projeto, quando ainda não há card — para iniciar ou continuar uma sessão de trabalho.
 
 ## Tarefa
