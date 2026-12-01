@@ -99,6 +99,11 @@ Um vault centralizado, estado independente por projeto:
     └── .agent_obsidian         # Estado do projeto B
 ```
 
+Memória, Git e estado seguem o **card**, não a pasta onde a sessão está: o
+`repo:` do card é procurado em `condensed memory/projects/index.json`, gerado por
+`scripts/index_projects.py`. Card de outro projeto aberto a partir do vault roda o
+Git no clone dele (`git -C`) e grava `current_card` nos dois `.agent_obsidian`.
+
 ### 🤖 IA Que Não Esquece
 Diferente de conversas tradicionais do Claude que perdem contexto, o Agent Obsidian:
 - Salva aprendizados de cada tarefa em formato estruturado
@@ -467,6 +472,8 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 │   └── card work types.md      # Comportamento e ciclo de vida por work_type
 ├── docs/                       # Documentação de projeto (PDFs, specs)
 ├── scripts/
+│   ├── index_projects.py       # Gera o índice repo → clone → memória de projeto
+│   ├── resolve_card_project.py # Resolve o projeto e a memória de um card pelo repo:
 │   ├── measure-context.py      # Mede custo de contexto: perfis, seções do card, sessão
 │   └── sync_skills.py          # Publica commands/ como Agent Skills
 ├── sync-commands.sh            # Wrapper do sync_skills.py (Linux/macOS)
