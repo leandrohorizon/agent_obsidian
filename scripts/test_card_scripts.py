@@ -4,13 +4,13 @@
 Executar:
   python scripts/test_card_scripts.py
 
-Cobrem get_vault_path.py, detect_project.py, resolve_card.py e
-init_agent_state.py — os comandos que viraram scripts no card "Selecao de
-modelo por etapa e por card" —, incluindo os caminhos de erro.
+Cobrem get_vault_path.py, detect_project.py, resolve_card.py,
+init_agent_state.py e index_projects.py, incluindo os caminhos de erro.
 """
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import detect_project  # noqa: E402
 import get_vault_path  # noqa: E402
+import index_projects  # noqa: E402
 import init_agent_state  # noqa: E402
 import resolve_card  # noqa: E402
 
@@ -185,6 +186,127 @@ class InitAgentStateTest(TempDirTest):
         state["guidelines_path"] = state["guidelines_path"].replace("\\", "/")
         write(self.state_path, json.dumps(state))
         self.assertEqual(init_agent_state.ensure_agent_state(self.project, self.vault), [])
+
+
+def git_clone(path, remote=None):
+    path.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    if remote:
+        subprocess.run(["git", "-C", str(path), "remote", "add", "origin", remote], check=True)
+    return path
+
+
+class ProjectIndexTest(TempDirTest):
+    def setUp(self):
+        super().setUp()
+        self.vault = self.root / "vault"
+        self.workspace = self.root / "workspace"
+        self.memory = self.vault / "condensed memory" / "projects"
+        self.memory.mkdir(parents=True)
+
+    def entries_by_name(self, sources):
+        return {entry["name"]: entry for entry in index_projects.build_index(sources)}
+
+    def test_root_argument_indexes_every_folder_and_skips_files(self):
+        git_clone(self.workspace / "third_arm", "git@github.com:leandrohorizon/third-hand.git")
+        git_clone(self.workspace / "Sem-Remote")
+        (self.workspace / "sem_git").mkdir()
+        (self.workspace / ".oculta").mkdir()
+        write(self.workspace / "backup.bundle", "x")
+
+        entries = self.entries_by_name({"roots": [str(self.workspace)]})
+
+        self.assertEqual(set(entries), {"third_arm", "sem_remote", "sem_git"})
+        self.assertEqual(entries["third_arm"]["repo"], "github.com/leandrohorizon/third-hand")
+        self.assertEqual(entries["sem_remote"]["repo"], "")
+        self.assertEqual(entries["sem_git"]["repo"], "")
+        self.assertEqual(entries["sem_git"]["path"], str(self.workspace / "sem_git"))
+
+    def test_sources_come_from_plugin_settings(self):
+        (self.workspace / "fica").mkdir(parents=True)
+        (self.workspace / "excluido").mkdir()
+        extra = self.root / "fora" / "extra-projeto"
+        extra.mkdir(parents=True)
+        write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({
+            "roots": [str(self.workspace)],
+            "extraProjects": [str(extra)],
+            "excludedPaths": [str(self.workspace / "excluido")],
+        }))
+
+        sources = index_projects.read_sources(self.vault, [])
+
+        self.assertEqual(set(self.entries_by_name(sources)), {"fica", "extra_projeto"})
+
+    def test_root_argument_ignores_plugin_settings(self):
+        write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({"roots": ["/outra"]}))
+        sources = index_projects.read_sources(self.vault, [str(self.workspace)])
+        self.assertEqual(sources, {"roots": [str(self.workspace)], "extra": [], "excluded": []})
+
+    def test_without_root_and_plugin_asks_for_root(self):
+        with self.assertRaises(index_projects.ProjectIndexError) as context:
+            index_projects.read_sources(self.vault, [])
+        self.assertIn("--root", str(context.exception))
+
+    def test_ssh_and_https_urls_normalize_to_the_same_slug(self):
+        expected = "github.com/leandrohorizon/third-hand"
+        for url in (
+            "git@github.com:leandrohorizon/third-hand.git",
+            "https://github.com/leandrohorizon/third-hand",
+            "https://token@github.com/LeandroHorizon/third-hand/",
+            "ssh://git@github.com/leandrohorizon/third-hand.git",
+        ):
+            self.assertEqual(index_projects.normalize_repo_slug(url), expected, url)
+        self.assertIsNone(index_projects.normalize_repo_slug(""))
+        self.assertIsNone(index_projects.normalize_repo_slug("Local (sem remote configurado)"))
+
+    def test_diff_reports_added_changed_and_removed(self):
+        previous = [
+            {"name": "a", "path": "/w/a", "repo": ""},
+            {"name": "b", "path": "/w/b", "repo": ""},
+        ]
+        current = [
+            {"name": "a", "path": "/w/a", "repo": "github.com/o/a"},
+            {"name": "c", "path": "/w/c", "repo": ""},
+        ]
+        added, changed, removed = index_projects.diff_index(previous, current)
+        self.assertEqual([entry["name"] for entry in added], ["c"])
+        self.assertEqual([entry["name"] for entry in changed], ["a"])
+        self.assertEqual([entry["name"] for entry in removed], ["b"])
+
+    def test_two_clones_prefer_the_one_with_memory(self):
+        clones = [
+            {"name": "coffer", "path": "/w/coffer", "repo": "github.com/o/coffer"},
+            {"name": "coffer_preview", "path": "/w/coffer-preview", "repo": "github.com/o/coffer"},
+        ]
+        write(self.memory / "coffer.md", "# memoria")
+        chosen, ambiguous = index_projects.choose_clone(clones, self.memory)
+        self.assertEqual(chosen["name"], "coffer")
+        self.assertEqual(ambiguous, [])
+        self.assertEqual(index_projects.ambiguous_repos(clones, self.memory), {})
+
+    def test_two_clones_without_single_memory_are_ambiguous_until_prefer(self):
+        clones = [
+            {"name": "coffer", "path": str(self.root / "coffer"), "repo": "github.com/o/coffer"},
+            {"name": "coffer_preview", "path": str(self.root / "coffer-preview"), "repo": "github.com/o/coffer"},
+        ]
+        chosen, ambiguous = index_projects.choose_clone(clones, self.memory)
+        self.assertIsNone(chosen)
+        self.assertEqual(len(ambiguous), 2)
+        self.assertIn("github.com/o/coffer", index_projects.ambiguous_repos(clones, self.memory))
+
+        write(self.memory / "coffer.md", "a")
+        write(self.memory / "coffer_preview.md", "b")
+        self.assertIsNone(index_projects.choose_clone(clones, self.memory)[0])
+
+        chosen, _ = index_projects.choose_clone(clones, self.memory, str(self.root / "coffer-preview"))
+        self.assertEqual(chosen["name"], "coffer_preview")
+
+    def test_index_is_written_and_read_back(self):
+        index_path = self.vault / index_projects.INDEX_RELATIVE
+        entries = [{"name": "a", "path": "/w/a", "repo": ""}]
+        index_projects.write_index(index_path, entries)
+        self.assertEqual(index_projects.read_index(index_path), entries)
+        self.assertFalse(index_path.with_name("index.json.tmp").exists())
 
 
 if __name__ == "__main__":
