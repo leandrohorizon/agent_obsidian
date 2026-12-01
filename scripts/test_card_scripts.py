@@ -5,7 +5,8 @@ Executar:
   python scripts/test_card_scripts.py
 
 Cobrem get_vault_path.py, detect_project.py, resolve_card.py,
-init_agent_state.py e index_projects.py, incluindo os caminhos de erro.
+init_agent_state.py, index_projects.py e resolve_card_project.py, incluindo os
+caminhos de erro.
 """
 
 import json
@@ -23,6 +24,7 @@ import get_vault_path  # noqa: E402
 import index_projects  # noqa: E402
 import init_agent_state  # noqa: E402
 import resolve_card  # noqa: E402
+import resolve_card_project  # noqa: E402
 
 
 def write(path, content):
@@ -307,6 +309,66 @@ class ProjectIndexTest(TempDirTest):
         index_projects.write_index(index_path, entries)
         self.assertEqual(index_projects.read_index(index_path), entries)
         self.assertFalse(index_path.with_name("index.json.tmp").exists())
+
+
+class ResolveCardProjectTest(TempDirTest):
+    def setUp(self):
+        super().setUp()
+        self.vault = self.root / "vault"
+        self.memory = self.vault / "condensed memory" / "projects"
+        self.clone = self.root / "workspace" / "third_arm"
+        self.clone.mkdir(parents=True)
+        index_projects.write_index(self.vault / index_projects.INDEX_RELATIVE, [
+            {"name": "third_arm", "path": str(self.clone), "repo": "github.com/leandrohorizon/third-hand"},
+        ])
+
+    def card(self, repo_line):
+        path = self.vault / "board" / "2.in_progress" / "p" / "card.md"
+        write(path, f"---\n{repo_line}\nwork_type: implementation\n---\n\n### Descrição\nrepo: falso\n")
+        return path
+
+    def resolve(self, card, cwd=None, prefer=None):
+        return resolve_card_project.resolve_card_project(self.vault, card, cwd or self.root, prefer)
+
+    def test_indexed_repo_with_other_name_resolves_to_clone_memory(self):
+        result = self.resolve(self.card("repo: https://github.com/leandrohorizon/third-hand.git"))
+        self.assertEqual(result["repo"], "github.com/leandrohorizon/third-hand")
+        self.assertEqual(result["name"], "third_arm")
+        self.assertEqual(result["memory_path"], str(self.memory / "third_arm.md"))
+        self.assertEqual(result["project_path"], str(self.clone))
+        self.assertFalse(result["same_as_cwd"])
+
+    def test_same_as_cwd_inside_the_clone(self):
+        inside = self.clone / "src"
+        inside.mkdir()
+        result = self.resolve(self.card("repo: git@github.com:leandrohorizon/third-hand.git"), cwd=inside)
+        self.assertTrue(result["same_as_cwd"])
+
+    def test_repo_outside_index_asks_to_reindex(self):
+        with self.assertRaises(resolve_card_project.ProjectResolutionError) as context:
+            self.resolve(self.card("repo: https://github.com/outro/desconhecido"))
+        self.assertIn("index_projects.py", str(context.exception))
+
+    def test_card_without_repo_falls_back_to_cwd(self):
+        cwd = self.root / "Meu-Projeto"
+        cwd.mkdir()
+        result = self.resolve(self.card("repo:"), cwd=cwd)
+        self.assertEqual(result["repo"], "")
+        self.assertEqual(result["name"], "meu_projeto")
+        self.assertEqual(result["memory_path"], str(self.memory / "meu_projeto.md"))
+        self.assertTrue(result["same_as_cwd"])
+
+    def test_ambiguous_clones_require_prefer(self):
+        other = self.root / "workspace" / "third-arm-wt"
+        index_projects.write_index(self.vault / index_projects.INDEX_RELATIVE, [
+            {"name": "third_arm", "path": str(self.clone), "repo": "github.com/leandrohorizon/third-hand"},
+            {"name": "third_arm_wt", "path": str(other), "repo": "github.com/leandrohorizon/third-hand"},
+        ])
+        card = self.card("repo: https://github.com/leandrohorizon/third-hand")
+        with self.assertRaises(resolve_card_project.ProjectResolutionError) as context:
+            self.resolve(card)
+        self.assertIn("--prefer", str(context.exception))
+        self.assertEqual(self.resolve(card, prefer=str(other))["name"], "third_arm_wt")
 
 
 if __name__ == "__main__":
