@@ -439,6 +439,36 @@ class ResolveCardProjectTest(TempDirTest):
         self.assertEqual(result["memory_path"], str(self.memory / "meu_projeto.md"))
         self.assertTrue(result["same_as_cwd"])
 
+    def real_clone_with_worktree(self):
+        main = git_clone(self.root / "workspace" / "Third-Arm-Real", "git@github.com:leandrohorizon/third-hand.git")
+        git = ["git", "-C", str(main), "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "base"], check=True)
+        worktree = self.root / "workspace" / "third-arm-wt-card"
+        subprocess.run([*git, "worktree", "add", "-q", "-b", "feature/card", str(worktree)], check=True)
+        return main, worktree
+
+    def test_session_in_worktree_resolves_to_the_worktree(self):
+        main, worktree = self.real_clone_with_worktree()
+        result = self.resolve(self.card("repo: https://github.com/leandrohorizon/third-hand"), cwd=worktree)
+        self.assertEqual(result["project_path"], str(worktree))
+        self.assertTrue(result["same_as_cwd"])
+        self.assertEqual(result["name"], "third_arm_real")
+        self.assertEqual(result["memory_path"], str(self.memory / "third_arm_real.md"))
+
+    def test_subfolder_of_worktree_resolves_to_its_toplevel(self):
+        _, worktree = self.real_clone_with_worktree()
+        inside = worktree / "src"
+        inside.mkdir()
+        result = self.resolve(self.card("repo: git@github.com:leandrohorizon/third-hand.git"), cwd=inside)
+        self.assertEqual(result["project_path"], str(worktree))
+        self.assertTrue(result["same_as_cwd"])
+
+    def test_checkout_of_another_repo_goes_through_the_index(self):
+        other = git_clone(self.root / "vault-clone", "https://github.com/leandrohorizon/agent_obsidian.git")
+        result = self.resolve(self.card("repo: https://github.com/leandrohorizon/third-hand"), cwd=other)
+        self.assertEqual(result["project_path"], str(self.clone))
+        self.assertFalse(result["same_as_cwd"])
+
     def test_ambiguous_clones_require_prefer(self):
         other = self.root / "workspace" / "third-arm-wt"
         other.mkdir()
