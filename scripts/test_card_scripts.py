@@ -373,6 +373,25 @@ class ResolveCardProjectTest(TempDirTest):
         indexed = index_projects.read_index(self.vault / index_projects.INDEX_RELATIVE)
         self.assertIn("novo_projeto", [entry["name"] for entry in indexed])
 
+    def test_moved_clone_is_found_by_reindexing(self):
+        workspace = self.root / "workspace"
+        moved = workspace / "third-arm-novo"
+        self.clone.rename(moved)
+        subprocess.run(["git", "init", "-q", str(moved)], check=True)
+        subprocess.run(["git", "-C", str(moved), "remote", "add", "origin",
+                        "git@github.com:leandrohorizon/third-hand.git"], check=True)
+        write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({"roots": [str(workspace)]}))
+
+        result = self.resolve(self.card("repo: https://github.com/leandrohorizon/third-hand"))
+
+        self.assertEqual(result["project_path"], str(moved))
+        self.assertEqual(result["name"], "third_arm_novo")
+
+    def test_deleted_clone_without_plugin_is_not_returned(self):
+        self.clone.rmdir()
+        with self.assertRaises(resolve_card_project.ProjectResolutionError):
+            self.resolve(self.card("repo: https://github.com/leandrohorizon/third-hand"))
+
     def test_reindex_without_the_clone_still_fails(self):
         write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({"roots": [str(self.root / "workspace")]}))
         with self.assertRaises(resolve_card_project.ProjectResolutionError) as context:
@@ -390,6 +409,7 @@ class ResolveCardProjectTest(TempDirTest):
 
     def test_ambiguous_clones_require_prefer(self):
         other = self.root / "workspace" / "third-arm-wt"
+        other.mkdir()
         index_projects.write_index(self.vault / index_projects.INDEX_RELATIVE, [
             {"name": "third_arm", "path": str(self.clone), "repo": "github.com/leandrohorizon/third-hand"},
             {"name": "third_arm_wt", "path": str(other), "repo": "github.com/leandrohorizon/third-hand"},

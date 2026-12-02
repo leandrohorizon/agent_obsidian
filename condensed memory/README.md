@@ -96,7 +96,8 @@ são clones); arquivos soltos ficam de fora. O script reporta entradas novas,
 alteradas e removidas.
 
 **Reindexação automática:** quando o `repo:` do card não está no índice (projeto
-recém-clonado, ainda sem `.agent_obsidian` nem memória), o
+recém-clonado, ainda sem `.agent_obsidian` nem memória) ou o clone indexado não
+existe mais (movido, apagado), o
 `resolve_card_project.py` refaz o índice uma vez pelas raízes do plugin e tenta de
 novo. Rodar à mão só no setup, com `--root` (sem plugin configurado) ou quando o
 clone está fora das raízes.

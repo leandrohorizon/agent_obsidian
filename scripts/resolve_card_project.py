@@ -10,7 +10,8 @@ Procura o `repo:` normalizado em `condensed memory/projects/index.json`
 - `same_as_cwd`: o diretorio atual e o clone do card (ou esta dentro dele).
 
 Card sem `repo:` (experiment, epic, legado) cai no diretorio atual, como antes
-do indice. Repo fora do indice (projeto recem-clonado): reindexa uma vez pelas
+do indice. Repo fora do indice (projeto recem-clonado) ou com o clone indexado
+que nao existe mais (movido, apagado): reindexa uma vez pelas
 raizes do plugin e tenta de novo; so entao falha pedindo `index_projects.py
 --root`. Mais de um clone do mesmo repo: vale o que ja tem arquivo de memoria;
 sem escolha unica, erro listando os clones, resolvido com `--prefer PATH`.
@@ -70,7 +71,10 @@ def resolve_card_project(vault_path, card_path, cwd, prefer=None):
 
 
 def clones_of(repo, index_path):
-    return [entry for entry in read_index(index_path) if entry.get("repo") == repo]
+    return [
+        entry for entry in read_index(index_path)
+        if entry.get("repo") == repo and Path(entry.get("path", "")).is_dir()
+    ]
 
 
 def reindex(vault_path):
