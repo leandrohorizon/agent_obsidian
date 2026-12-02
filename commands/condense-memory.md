@@ -26,13 +26,19 @@ Processar cards em "4.done" (todos ou um específico), extrair conhecimento rele
      consolidado
      e encerrar sem acessar a memória
 
-2. **Detectar projeto atual:**
-   - Obter nome do diretório atual: `basename $(pwd) | tr '[:upper:]' '[:lower:]' | tr '-' '_'`
-   - Normalizar nome: lowercase, substituir espaços e hífens por underscore
-   - Este será o nome do arquivo de projeto em `condensed memory/projects/`
+2. **Rotear cada card para a memória do seu projeto:**
+   - Para cada card do passo 4, o destino vem do `repo:` dele, não do diretório atual:
+     `python "{vault}/scripts/resolve_card_project.py" --card "{card}" --vault "{vault}"`
+     → `memory_path` (`condensed memory/README.md` §Índice de projetos)
+   - Card sem `repo:`: o script cai no diretório atual — mesmo destino de antes
+   - Erro do script (repo fora do índice, clones ambíguos): **não consolidar
+     esse card** e reportar a mensagem; nunca gravar na memória do diretório atual
+     como substituto. Os demais cards seguem
+   - Em lote, agrupar os cards por `memory_path`: cada arquivo de projeto é lido
+     e escrito uma vez
 
 3. **Ler arquivos de memória (dois eixos):**
-   - **Memória de projeto:** se `.agent_obsidian` existe e tem `condensed_memory_path`, usar ele diretamente; senão, construir `$OBSIDIAN_VAULT_PATH/condensed memory/projects/{nome-do-projeto}.md`
+   - **Memória de projeto:** o `memory_path` do passo 2
    - **Memória de feature:** derivar do campo `feature:` do card via `get_feature_memory_path()` → `$OBSIDIAN_VAULT_PATH/condensed memory/features/{feature}.md`
    - Se não existirem, criar a estrutura de pastas (`projects/` e `features/`)
    - Entender estrutura e conteúdo existente de cada eixo

@@ -42,9 +42,17 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
    - Se `work_type` tiver valor inválido, interromper sem mover o card nem alterar o Git
    - `epic` é válido: move para `2.in_progress` como os tipos sem Git, sem branch
    - Mostrar resumo breve ao usuário
+   - **Resolver o projeto do card** (exceto `experiment` e `epic`):
+     `python "{vault_path}/scripts/resolve_card_project.py" --card "{card}"` →
+     `{repo, name, memory_path, project_path, same_as_cwd}`. Erro: parar antes de
+     mover o card ou tocar no Git; clones ambíguos → perguntar qual usar e
+     repetir com `--prefer`
+   - Com `same_as_cwd: false`, os passos 5 a 11 seguem `guidelines/conduct.md`
+     §Card de outro projeto: os comandos Git abaixo rodam com
+     `git -C "{project_path}"`
 
 5. **Detectar informações git:**
-   - Para `implementation`, obter URL (`git remote get-url origin` ou "Local (sem remote)"), branch atual e branch base do repositório (`main` ou `master`)
+   - Para `implementation`, obter URL (`git -C "{project_path}" remote get-url origin` ou "Local (sem remote)"), branch atual e branch base do repositório (`main` ou `master`)
      - Verificar qual existe: `git rev-parse --verify main` / `git rev-parse --verify master`
      - Se ambas existirem, preferir `main`
      - Se nenhuma existir, usar a branch atual como base e avisar
@@ -93,7 +101,7 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
 
 9. **Atualizar frontmatter do card:**
    - Adicionar ou atualizar campos:
-     - `repo: {url-do-repo}` para `implementation`, `report` e `investigation`; manter vazio para `experiment` e `epic`
+     - `repo: {url-do-repo}` para `implementation`, `report` e `investigation`, **só se estiver vazio** — `repo:` já preenchido não é sobrescrito; manter vazio para `experiment` e `epic`
      - `branch: feature/nome-do-card` para `implementation`; manter vazio para os demais tipos
      - Não alterar `work_type`
      - `status: In Progress`
@@ -116,6 +124,8 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
        "path": "{vault_path}/board/2.in_progress/card.md"
      }
      ```
+   - Com `same_as_cwd: false`, gravar nos dois `.agent_obsidian`
+     (`guidelines/conduct.md` §Card de outro projeto)
    - Escrever de volta
 
 12. **Confirmar:**
@@ -130,6 +140,7 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
    🔀 Movido: {pasta-origem} → 2.in_progress
    🌿 Branch base: {base} (atualizada com pull)
    🌿 Branch criada: feature/nome-do-card
+   📁 Projeto: {project_path} (só quando difere do diretório atual)
 
    **Resumo da tarefa:**
    [Mostrar breve resumo extraído da descrição e tarefas do card]

@@ -297,8 +297,13 @@ Ao carregar contexto de um card:
   não reler o card.
 - Antes de editar o card, reler **só a seção que vai ser editada** (faixa entre
   headings). Reler o arquivo inteiro não é leitura enxuta.
-- Carregar a memória de projeto pelo `condensed_memory_path` de `.agent_obsidian`;
-  se não estiver disponível, derivar
+- Carregar a memória de projeto **pelo card**: o `memory_path` de
+  `python "{vault}/scripts/resolve_card_project.py" --card "{card}"`, que procura
+  o `repo:` do card no índice (`condensed memory/README.md` §Índice de projetos).
+  Erro do script (repo fora do índice, clones ambíguos) para o comando sem efeito
+  colateral e mostra a mensagem.
+- Card sem `repo:` (o script cai no diretório atual) ou sem Python: usar o
+  `condensed_memory_path` de `.agent_obsidian`; se não estiver disponível, derivar
   `$OBSIDIAN_VAULT_PATH/condensed memory/projects/{projeto}.md`, normalizando o
   nome do projeto para lowercase e substituindo hífens por underscores.
 - Derivar a memória de feature do campo `feature:` usando
@@ -306,6 +311,22 @@ Ao carregar contexto de um card:
   existirem; caso contrário, seguir apenas com a memória de projeto.
 - Se uma memória já foi lida nesta sessão e não mudou, não relê-la.
 - Reportar quais arquivos de memória foram carregados.
+
+## Card de outro projeto
+
+Vale quando `resolve_card_project.py` devolve `same_as_cwd: false` — por exemplo,
+sessão aberta no vault com card de outro repositório. Com `true`, nada muda.
+
+- **Git no clone do card:** todo comando Git do card roda como
+  `git -C "{project_path}" …`, nunca no repositório do diretório atual. Avisar o
+  usuário em qual pasta o Git roda.
+- **`repo:` preenchido não é sobrescrito** pelo remote do diretório atual.
+- **Estado nos dois `.agent_obsidian`:** o do diretório atual grava
+  `current_card` com `project_path`; o do projeto, criado ou reparado com
+  `python "{vault}/scripts/init_agent_state.py" --dir "{project_path}"`, grava o
+  mesmo `current_card` sem `project_path`. Ao limpar `current_card`, limpar nos
+  dois — o `project_path` gravado diz onde está o segundo.
+- Card sem `repo:` não tem projeto para resolver: segue o diretório atual.
 
 ## Honestidade técnica
 

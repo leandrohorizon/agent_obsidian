@@ -37,7 +37,13 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe o fluxo com erro explícito
    - Para `report`, `investigation`, `experiment` e `epic`, não criar commit/push/PR nem mover para `3.in_review`; informar que esses tipos vão diretamente para `/complete-card`
    - Para `experiment` e `epic`, não executar nenhum comando Git
-   - Só após confirmar `implementation`, verificar o repositório Git e se há alterações para revisar
+   - Só após confirmar `implementation`, resolver o projeto do card
+     (`python "{vault}/scripts/resolve_card_project.py" --card "{card}"`; erro
+     interrompe o fluxo) e verificar o repositório Git de `{project_path}` e se há
+     alterações para revisar. Com `same_as_cwd: false`, todo comando Git e `gh`
+     deste comando roda nesse clone (`git -C "{project_path}"`, `gh` com
+     `--repo` ou a partir de `{project_path}`) — `guidelines/conduct.md`
+     §Card de outro projeto
    - Verificar se todas as tarefas `- [ ]` foram completadas `- [x]` — as tarefas
      concluídas são leitura sob demanda, então lê-las aqui é o caso de uso previsto.
      A seção `### Verificação Pós-Deploy` não entra nesta checagem: ela é executada

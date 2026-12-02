@@ -16,7 +16,8 @@ read that file instead of restating it here. On divergence, the source wins.
 | Code standards | `guidelines/code guidelines.md` |
 | Commit unit and message form (`{type}: {imperative subject}`) | `guidelines/commit guidelines.md` |
 | Context/tooling practices, lean card read, `model:` only with `context: fork` | `guidelines/IA best practices.md` |
-| Memory format, the four axes, routing and border between them | `condensed memory/README.md` |
+| Memory format, the four axes, routing and border between them, project index (card `repo:` → clone → memory) | `condensed memory/README.md` |
+| Card of another project (Git with `-C`, state in both `.agent_obsidian`) | `guidelines/conduct.md` §Card de outro projeto |
 | Card shapes, epic `## Ondas` (waves / PR groups), post-deploy task file | `templates/card/*.md`, `templates/tasks/verificacao-pos-deploy.md` |
 | What a command does | `commands/{command}.md` (shared shell helpers in `commands/lib/common.sh`) |
 | User-facing overview and setup | `README.md`, `SETUP.md` |

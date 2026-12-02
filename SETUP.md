@@ -69,7 +69,22 @@ ls ~/.claude/skills/
 Você deve ver uma pasta por comando (`board-status/`, `start-card/`,
 `work-on-card/`…), cada uma com um `SKILL.md`.
 
-### 3. Testar configuração
+### 3. Indexar os projetos locais
+
+Os comandos acham o clone e a memória de um card pelo `repo:` dele, por meio do
+índice `condensed memory/projects/index.json`. Gere o índice na raiz do vault:
+
+```bash
+python scripts/index_projects.py --root ~/workspace   # pasta onde ficam os clones
+python scripts/index_projects.py                      # ou: raízes do plugin dashboard-agent-obsidian
+```
+
+Projeto clonado depois numa das raízes do plugin entra sozinho: quando o `repo:`
+de um card não está no índice, os comandos reindexam e tentam de novo. Rode à mão
+quando usar `--root` sem o plugin ou quando o clone ficar fora das raízes. Formato
+e regras em `condensed memory/README.md` §Índice de projetos.
+
+### 4. Testar configuração
 
 Em qualquer projeto, execute:
 ```bash
@@ -83,7 +98,7 @@ Depois dentro do Claude Code:
 
 Se estiver configurado corretamente, você verá o status do seu board Obsidian.
 
-### 4. Migrar de uma instalação antiga
+### 5. Migrar de uma instalação antiga
 
 Versões anteriores do sync gravavam em `~/.claude/commands/`, em
 `~/.gemini/commands/*.toml` e em `~/.agent_obsidian/skills/`, e o `SETUP.md`

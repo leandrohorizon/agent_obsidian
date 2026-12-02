@@ -35,6 +35,10 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
      entram: o comando não escreve código nem histórico
      (`guidelines/conduct.md` §"Carregamento de `guidelines/` — seletivo")
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe sem mover o card ou alterar estado
+   - Para `implementation`, resolver o projeto do card:
+     `python "{vault}/scripts/resolve_card_project.py" --card "{card}"` →
+     `project_path` e `same_as_cwd`, usados nos passos 9 e 10. Erro do script
+     interrompe sem mover o card ou alterar estado
    - Verificar se o PR foi merged somente para `implementation`, se houver PR
    - **PR compartilhado por grupo:** um único PR pode cobrir vários cards
      (`**PR …**` no plano do épico). Cada card do grupo carrega o mesmo `pr_url`;
@@ -99,10 +103,14 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    - Ler `.agent_obsidian` do diretório atual (se existir)
    - Manter todos os campos existentes (version, vault_path, guidelines_path, condensed_memory_path)
    - Atualizar `current_card` para `null` somente se ele apontar para o card que está sendo concluído
+   - Card de outro projeto (`same_as_cwd: false` no passo 3): limpar também o
+     `.agent_obsidian` de `{project_path}`, com a mesma condição
+     (`guidelines/conduct.md` §Card de outro projeto)
    - Escrever de volta usando Write tool preservando estrutura completa
 
 10. **Voltar para a branch default e apagar a branch do card:**
    - Aplicável somente a `implementation`. Para `report`, `investigation`, `experiment` e `epic`, não executar nenhum comando Git.
+   - Card de outro projeto: todos os comandos Git deste passo rodam com `git -C "{project_path}"`
    - Detectar a branch default do repositório (`main`/`master`), preferindo `main` quando ambas existirem
    - Ler a branch do card no frontmatter (`branch:`)
    - Verificar alterações não commitadas: `git status --short`

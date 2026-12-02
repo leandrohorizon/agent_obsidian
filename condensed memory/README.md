@@ -58,7 +58,7 @@ forma de trabalhar (gatilhos em `guidelines/conduct.md` §Acordos de trabalho).
 
 ## Nomes de arquivo
 
-- Projeto: `basename` do repo, lowercase, hífen → underscore. `NotificationListener` → `notification_listener.md`
+- Projeto: `basename` da pasta do clone, lowercase, hífen e espaço → underscore (`detect_project.py`). `NotificationListener` → `notification_listener.md`. O `repo:` do card pode ter outro nome; quem liga os dois é o índice (§Índice de projetos)
 - Feature: slug lowercase com hífens, sem acento. `analise-pix-in` → `analise-pix-in.md`
 - Operacional: a **ferramenta concreta**, em inglês. `git.md`, `github.md`, `shell.md`, `vscode.md`
 - Acordo: o **tema** do acordo, em inglês e kebab-case. `commit-language.md`, `response-language.md`
@@ -69,6 +69,43 @@ intermediária. `ferramentas.md` (balde genérico) e `testes.md` (categoria) for
 rejeitados: o primeiro não diz onde a entrada entra, o segundo obriga a decidir
 "é teste ou é a ferramenta que roda o teste?". Área nova só nasce quando a
 entrada não couber em nenhuma existente — e nasce como ferramenta.
+
+## Índice de projetos
+
+`condensed memory/projects/index.json` liga o `repo:` do card ao clone local e à
+memória de projeto. Local como o resto da memória; é JSON, então não aparece como
+memória para quem lista `projects/*.md`.
+
+```json
+[
+  {"name": "third_arm", "path": "C:/.../workspace/third_arm", "repo": "github.com/leandrohorizon/third-hand"},
+  {"name": "sem_git", "path": "C:/.../workspace/sem_git", "repo": ""}
+]
+```
+
+- `name`: nome do arquivo de memória (`projects/{name}.md`), pela regra de §Nomes de arquivo
+- `path`: caminho absoluto da pasta
+- `repo`: `origin` normalizado para `host/owner/repo` (`normalize_repo_slug()`); vazio quando a pasta não é Git ou não tem remote
+
+**Gerado, nunca editado à mão:** `python scripts/index_projects.py [--root PATH ...]`.
+Sem `--root`, as raízes vêm do plugin `dashboard-agent-obsidian`
+(`.obsidian/plugins/dashboard-agent-obsidian/data.json`: `roots`, `extraProjects`,
+`excludedPaths`). Entram todas as pastas logo abaixo de cada raiz, menos as ocultas,
+`node_modules` e as `git worktree` (`.git` é arquivo — as do `/orchestrate-cards` não
+são clones); arquivos soltos ficam de fora. O script reporta entradas novas,
+alteradas e removidas.
+
+**Reindexação automática:** quando o `repo:` do card não está no índice (projeto
+recém-clonado, ainda sem `.agent_obsidian` nem memória) ou o clone indexado não
+existe mais (movido, apagado), o
+`resolve_card_project.py` refaz o índice uma vez pelas raízes do plugin e tenta de
+novo. Rodar à mão só no setup, com `--root` (sem plugin configurado) ou quando o
+clone está fora das raízes.
+
+**Consulta:** `python scripts/resolve_card_project.py --card {card}` devolve
+`{repo, name, memory_path, project_path, same_as_cwd}`. Card sem `repo:` cai no
+diretório atual. Mais de um clone do mesmo repo: vale o que já tem arquivo de
+memória; sem escolha única, o script lista os clones e pede `--prefer PATH`.
 
 ## Cabeçalho do arquivo de projeto
 
