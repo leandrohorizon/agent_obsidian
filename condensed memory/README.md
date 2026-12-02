@@ -90,8 +90,9 @@ memória para quem lista `projects/*.md`.
 **Gerado, nunca editado à mão:** `python scripts/index_projects.py [--root PATH ...]`.
 Sem `--root`, as raízes vêm do plugin `dashboard-agent-obsidian`
 (`.obsidian/plugins/dashboard-agent-obsidian/data.json`: `roots`, `extraProjects`,
-`excludedPaths`). Entram todas as pastas logo abaixo de cada raiz, menos as ocultas
-e `node_modules`; arquivos soltos ficam de fora. O script reporta entradas novas,
+`excludedPaths`). Entram todas as pastas logo abaixo de cada raiz, menos as ocultas,
+`node_modules` e as `git worktree` (`.git` é arquivo — as do `/orchestrate-cards` não
+são clones); arquivos soltos ficam de fora. O script reporta entradas novas,
 alteradas e removidas.
 
 **Reindexação automática:** quando o `repo:` do card não está no índice (projeto

@@ -239,6 +239,15 @@ class ProjectIndexTest(TempDirTest):
 
         self.assertEqual(set(self.entries_by_name(sources)), {"fica", "extra_projeto"})
 
+    def test_worktree_next_to_the_clone_is_not_indexed(self):
+        git_clone(self.workspace / "coffer", "git@github.com:o/coffer.git")
+        worktree = self.workspace / "coffer-wt-card"
+        write(worktree / ".git", f"gitdir: {self.workspace / 'coffer' / '.git' / 'worktrees' / 'card'}\n")
+
+        entries = self.entries_by_name({"roots": [str(self.workspace)]})
+
+        self.assertEqual(set(entries), {"coffer"})
+
     def test_root_argument_ignores_plugin_settings(self):
         write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({"roots": ["/outra"]}))
         sources = index_projects.read_sources(self.vault, [str(self.workspace)])

@@ -14,7 +14,8 @@ Raizes: `--root` (uma ou mais) ou, sem argumento, `roots`, `extraProjects` e
 `excludedPaths` do plugin `dashboard-agent-obsidian`
 (`{vault}/.obsidian/plugins/dashboard-agent-obsidian/data.json`). Todas as
 pastas diretamente abaixo de cada raiz entram, menos as ocultas (`.x`) e
-`node_modules`, como no plugin; arquivos soltos ficam de fora.
+`node_modules`, como no plugin, e as `git worktree` (`.git` e arquivo), que nao
+sao clones; arquivos soltos ficam de fora.
 
 Uso:
   python scripts/index_projects.py [--root PATH ...] [--vault PATH]
@@ -63,7 +64,14 @@ def project_directories(sources):
         directory = expand(extra)
         if directory.is_dir():
             found.setdefault(path_key(directory), directory)
-    return [directory for key, directory in found.items() if key not in excluded]
+    return [
+        directory for key, directory in found.items()
+        if key not in excluded and not is_worktree(directory)
+    ]
+
+
+def is_worktree(directory):
+    return (directory / ".git").is_file()
 
 
 def child_directories(root):
