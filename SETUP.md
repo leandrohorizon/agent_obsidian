@@ -194,7 +194,7 @@ Revisa um PR recebido usando as guidelines do vault e as memórias do projeto, c
 **O que faz:**
 - Lê o PR com `gh pr view` e recorta o diff com `gh pr diff --name-only`, lendo arquivo por arquivo
 - Carrega a memória do repositório, quando existir, e o conjunto de diretrizes da etapa (não a pasta `guidelines/` inteira)
-- Garante um card para o PR: localiza pelo `pr_url` ou cria (`work_type: implementation`), registrando `pr_author` (autor) e `feature:`
+- Garante um card para o PR: localiza pelo `pr_url` ou cria (`work_type: implementation`), registrando `pr_author` (autor), `owner:` (o autor, só se o card ainda não tem dono) e `feature:`
 - Entrega achados com arquivo, linha, severidade e a regra citada; sugestão sem regra fica em seção separada
 - Declara convenção desconhecida quando o repositório não tem memória e revisa só pela API quando não há clone
 - Sincroniza o card com o estado do PR: aberto → `3.in_review`; draft não move; fechado sem merge → `5.archived`; mergeado → encaminha para `/complete-card`

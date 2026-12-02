@@ -245,6 +245,7 @@ branch: feature/card-name
 status: In Progress
 feature: feature-x
 started: 2026-01-15
+owner: seu-login-github
 depends_on:
   - "[[outro-card]]"
 dependents:
@@ -275,6 +276,12 @@ Dependências ficam no frontmatter (`depends_on` e `dependents`), não em seçã
 o Obsidian as trata como links nativos e o plugin consegue lê-las sem parsear
 markdown. Cards criados antes dessa convenção usam as seções `### Dependências` /
 `### Dependentes` e continuam funcionando por fallback.
+
+`owner:` é o login do GitHub do dono do card. O `/create-card` grava quem cria
+(`gh api user`; sem `gh` autenticado, o `user.name` do Git); o `/review-pr` grava
+o autor do PR e, em card existente, só preenche o campo se estiver vazio. Vazio é
+válido — cards antigos não são migrados. `pr_author` continua existindo e é sempre
+o autor do PR, não o dono do card.
 
 ### Verificação pós-deploy
 
