@@ -41,7 +41,7 @@ porque pergunta ao usuário e tem efeito colateral (checkout, pull,
 3. **Tratar o resumo:**
    - `erros:` preenchido (card não encontrado, `work_type` inválido, vault não
      configurado) → apresentar o erro e parar, **sem efeito colateral**.
-   - `erros:` com "Card sem repo:" → perguntar o repositório
+   - `erros:` com `código 3` (card sem `repo:`) → perguntar o repositório
      (`guidelines/conduct.md` §"Carregamento de contexto do card") e rodar o
      `/load-context-read` de novo.
    - `modo: projeto` → seguir "Modo sem card".
