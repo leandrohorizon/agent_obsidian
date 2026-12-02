@@ -17,8 +17,8 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
 
 2. **Determinar qual card completar:**
    - Se `<nome-do-card>` foi fornecido como argumento, usar ele: caminho de card é lido direto (passo 3); nome é buscado
-   - Se não foi fornecido:
-     - No vault (diretório atual = `vault_path`), pedir ao usuário o card, sem ler o `current_card` (`guidelines/conduct.md` §Sessões paralelas)
+   - Sem argumento **no vault** (diretório atual = `vault_path`): pedir ao usuário o card, sem ler o `.agent_obsidian` (`guidelines/conduct.md` §Sessões paralelas)
+   - Sem argumento **fora do vault**:
      - Tentar ler `.agent_obsidian` no diretório atual
      - Se arquivo existe e tem `current_card` não-null, usar `current_card.path` diretamente (não precisa buscar!)
      - Se não existe ou `current_card` é null, pedir ao usuário o nome do card
