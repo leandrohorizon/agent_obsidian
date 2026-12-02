@@ -46,7 +46,8 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
      `python "{vault_path}/scripts/resolve_card_project.py" --card "{card}"` →
      `{repo, name, memory_path, project_path, same_as_cwd}`. Erro: parar antes de
      mover o card ou tocar no Git; clones ambíguos → perguntar qual usar e
-     repetir com `--prefer`
+     repetir com `--prefer`; card sem `repo:` (código 3) → perguntar o
+     repositório (`guidelines/conduct.md` §"Carregamento de contexto do card")
    - Com `same_as_cwd: false`, os passos 5 a 11 seguem `guidelines/conduct.md`
      §Card de outro projeto: os comandos Git abaixo rodam com
      `git -C "{project_path}"`
@@ -101,7 +102,7 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
 
 9. **Atualizar frontmatter do card:**
    - Adicionar ou atualizar campos:
-     - `repo: {url-do-repo}` para `implementation`, `report` e `investigation`, **só se estiver vazio** — `repo:` já preenchido não é sobrescrito; manter vazio para `experiment` e `epic`
+     - `repo:` **não é preenchido aqui**: vem do card ou da resposta do passo 4. Nunca gravar o remote do diretório atual; manter vazio para `experiment` e `epic`
      - `branch: feature/nome-do-card` para `implementation`; manter vazio para os demais tipos
      - Não alterar `work_type`
      - `status: In Progress`

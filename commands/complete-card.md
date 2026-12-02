@@ -39,7 +39,7 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    - Para `implementation`, resolver o projeto do card:
      `python "{vault}/scripts/resolve_card_project.py" --card "{card}"` →
      `project_path` e `same_as_cwd`, usados nos passos 9 e 10. Erro do script
-     interrompe sem mover o card ou alterar estado
+     interrompe sem mover o card ou alterar estado; card sem `repo:` (código 3) pergunta o repositório — `guidelines/conduct.md` §"Carregamento de contexto do card"
    - Verificar se o PR foi merged somente para `implementation`, se houver PR
    - **PR compartilhado por grupo:** um único PR pode cobrir vários cards
      (`**PR …**` no plano do épico). Cada card do grupo carrega o mesmo `pr_url`;

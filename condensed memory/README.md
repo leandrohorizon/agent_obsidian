@@ -103,7 +103,8 @@ novo. Rodar à mão só no setup, com `--root` (sem plugin configurado) ou quand
 clone está fora das raízes.
 
 **Consulta:** `python scripts/resolve_card_project.py --card {card}` devolve
-`{repo, name, memory_path, project_path, same_as_cwd}`. Card sem `repo:` cai no
+`{repo, name, memory_path, project_path, same_as_cwd}`. Card sem `repo:` sai com
+código 3 e a lista de projetos, para o comando perguntar o repositório; nunca cai no
 diretório atual. Mais de um clone do mesmo repo: vale o que já tem arquivo de
 memória; sem escolha única, o script lista os clones e pede `--prefer PATH`.
 

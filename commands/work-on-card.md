@@ -35,7 +35,7 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe o trabalho explicitamente
    - Resolver o projeto do card (exceto `experiment` e `epic`):
      `python "{vault}/scripts/resolve_card_project.py" --card "{card}"` — dá a
-     memória de projeto do passo 4b e o `project_path`. Com
+     memória de projeto do passo 4b e o `project_path`; card sem `repo:` (código 3) pergunta o repositório — `guidelines/conduct.md` §"Carregamento de contexto do card". Com
      `same_as_cwd: false`, seguir `guidelines/conduct.md` §Card de outro projeto:
      todo comando Git deste comando (branch, commit, arquivos alterados do passo 9)
      roda com `git -C "{project_path}"`, e código, testes e lint são os de

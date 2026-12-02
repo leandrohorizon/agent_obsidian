@@ -302,7 +302,15 @@ Ao carregar contexto de um card:
   o `repo:` do card no índice (`condensed memory/README.md` §Índice de projetos).
   Erro do script (repo fora do índice, clones ambíguos) para o comando sem efeito
   colateral e mostra a mensagem.
-- Card sem `repo:` (o script cai no diretório atual) ou sem Python: usar o
+- **Card sem `repo:` para e pergunta** (o script sai com código 3 e lista os
+  projetos indexados); não cair no diretório atual. Perguntar ao usuário de qual
+  repositório é o card:
+  - escolheu um projeto → gravar no frontmatter `repo:` com o `origin` do clone
+    dele (`git -C {path} remote get-url origin`) e resolver de novo;
+  - "nenhum" → `report` e `investigation` seguem sem Git e sem memória de
+    projeto; `implementation` para, sem efeito colateral.
+  - `experiment` e `epic` não resolvem projeto e não passam por aqui.
+- Sem Python: usar o
   `condensed_memory_path` de `.agent_obsidian`; se não estiver disponível, derivar
   `$OBSIDIAN_VAULT_PATH/condensed memory/projects/{projeto}.md`, normalizando o
   nome do projeto para lowercase e substituindo hífens por underscores.
@@ -326,7 +334,8 @@ sessão aberta no vault com card de outro repositório. Com `true`, nada muda.
   `python "{vault}/scripts/init_agent_state.py" --dir "{project_path}"`, grava o
   mesmo `current_card` sem `project_path`. Ao limpar `current_card`, limpar nos
   dois — o `project_path` gravado diz onde está o segundo.
-- Card sem `repo:` não tem projeto para resolver: segue o diretório atual.
+- Card sem `repo:` não chega aqui: antes, o comando pergunta o repositório
+  (§"Carregamento de contexto do card").
 
 ## Sessões paralelas
 

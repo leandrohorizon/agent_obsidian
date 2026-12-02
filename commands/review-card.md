@@ -40,7 +40,7 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
    - Para `experiment` e `epic`, não executar nenhum comando Git
    - Só após confirmar `implementation`, resolver o projeto do card
      (`python "{vault}/scripts/resolve_card_project.py" --card "{card}"`; erro
-     interrompe o fluxo) e verificar o repositório Git de `{project_path}` e se há
+     interrompe o fluxo, e card sem `repo:` (código 3) pergunta o repositório — `guidelines/conduct.md` §"Carregamento de contexto do card") e verificar o repositório Git de `{project_path}` e se há
      alterações para revisar. Com `same_as_cwd: false`, todo comando Git e `gh`
      deste comando roda nesse clone (`git -C "{project_path}"`, `gh` com
      `--repo` ou a partir de `{project_path}`) — `guidelines/conduct.md`
