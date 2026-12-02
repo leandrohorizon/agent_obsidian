@@ -11,6 +11,7 @@ caminhos de erro.
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,6 +26,8 @@ import index_projects  # noqa: E402
 import init_agent_state  # noqa: E402
 import resolve_card  # noqa: E402
 import resolve_card_project  # noqa: E402
+
+COMMANDS_LIB = Path(__file__).resolve().parent.parent / "commands" / "lib"
 
 
 def write(path, content):
@@ -269,6 +272,35 @@ class ProjectIndexTest(TempDirTest):
             self.assertEqual(index_projects.normalize_repo_slug(url), expected, url)
         self.assertIsNone(index_projects.normalize_repo_slug(""))
         self.assertIsNone(index_projects.normalize_repo_slug("Local (sem remote configurado)"))
+
+    def test_python_and_bash_normalize_repo_slug_agree(self):
+        bash = shutil.which("bash")
+        if bash is None:
+            self.skipTest("bash não encontrado no PATH")
+        urls = [
+            "git@github.com:leandrohorizon/third-hand.git",
+            "https://github.com/leandrohorizon/third-hand",
+            "https://token@github.com/LeandroHorizon/third-hand/",
+            "https://github.com/o/r.git/",
+            "ssh://git@github.com/o/r.git",
+            "git+ssh://git@gitlab.com/grupo/sub/r.git",
+            "http://host:8080/o/r",
+            "git://github.com/o/r",
+            "  https://github.com/o/r  ",
+            "",
+            "Local (sem remote configurado)",
+            "github.com/r",
+        ]
+        library = (COMMANDS_LIB / "common.sh").read_text(encoding="utf-8")
+        loop = 'for url in "$@"; do normalize_repo_slug "$url" || echo "<nenhum>"; done'
+        result = subprocess.run(
+            [bash, "-s", "--", *urls], input=f"{library}\n{loop}\n",
+            capture_output=True, text=True, encoding="utf-8", check=True,
+        )
+        from_bash = result.stdout.splitlines()
+        from_python = [index_projects.normalize_repo_slug(url) or "<nenhum>" for url in urls]
+        self.assertEqual(len(from_bash), len(urls), result.stderr)
+        self.assertEqual(dict(zip(urls, from_python)), dict(zip(urls, from_bash)))
 
     def test_diff_reports_added_changed_and_removed(self):
         previous = [
