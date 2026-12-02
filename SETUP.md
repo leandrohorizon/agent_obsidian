@@ -79,9 +79,10 @@ python scripts/index_projects.py --root ~/workspace   # pasta onde ficam os clon
 python scripts/index_projects.py                      # ou: raízes do plugin dashboard-agent-obsidian
 ```
 
-Rode de novo **ao clonar ou renomear um projeto** e quando um comando avisar que
-o `repo:` do card não está no índice. Formato e regras em
-`condensed memory/README.md` §Índice de projetos.
+Projeto clonado depois numa das raízes do plugin entra sozinho: quando o `repo:`
+de um card não está no índice, os comandos reindexam e tentam de novo. Rode à mão
+quando usar `--root` sem o plugin ou quando o clone ficar fora das raízes. Formato
+e regras em `condensed memory/README.md` §Índice de projetos.
 
 ### 4. Testar configuração
 

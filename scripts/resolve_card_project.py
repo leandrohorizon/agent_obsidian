@@ -10,14 +10,15 @@ Procura o `repo:` normalizado em `condensed memory/projects/index.json`
 - `same_as_cwd`: o diretorio atual e o clone do card (ou esta dentro dele).
 
 Card sem `repo:` (experiment, epic, legado) cai no diretorio atual, como antes
-do indice. Repo fora do indice: erro pedindo para rodar `index_projects.py`.
-Mais de um clone do mesmo repo: vale o que ja tem arquivo de memoria; sem
-escolha unica, erro listando os clones, resolvido com `--prefer PATH`.
+do indice. Repo fora do indice (projeto recem-clonado): reindexa uma vez pelas
+raizes do plugin e tenta de novo; so entao falha pedindo `index_projects.py
+--root`. Mais de um clone do mesmo repo: vale o que ja tem arquivo de memoria;
+sem escolha unica, erro listando os clones, resolvido com `--prefer PATH`.
 
 Uso:
   python scripts/resolve_card_project.py --card CAMINHO [--prefer PATH] [--vault PATH]
 
-Somente leitura: nao cria nem altera arquivo.
+Escreve somente o indice, e so quando o repo nao esta nele.
 """
 
 import argparse
@@ -29,7 +30,15 @@ from pathlib import Path
 
 from detect_project import detect_project
 from get_vault_path import MISSING_MESSAGE, resolve_vault_path
-from index_projects import INDEX_RELATIVE, choose_clone, normalize_repo_slug, path_key, read_index
+from index_projects import (
+    INDEX_RELATIVE,
+    ProjectIndexError,
+    choose_clone,
+    normalize_repo_slug,
+    path_key,
+    read_index,
+    refresh_index,
+)
 
 FRONTMATTER_PATTERN = re.compile(r"\A---\r?\n(.*?)\r?\n---", re.DOTALL)
 REPO_LINE_PATTERN = re.compile(r"^repo:[ \t]*(.*)$", re.MULTILINE)
@@ -46,14 +55,31 @@ def resolve_card_project(vault_path, card_path, cwd, prefer=None):
         return project_result("", detect_project(cwd), Path(cwd), memory_dir, cwd)
 
     index_path = Path(vault_path) / INDEX_RELATIVE
-    clones = [entry for entry in read_index(index_path) if entry.get("repo") == repo]
+    clones = clones_of(repo, index_path)
+    reindexed = False
     if not clones:
-        raise ProjectResolutionError(not_indexed_message(repo, index_path))
+        reindexed = reindex(vault_path)
+        clones = clones_of(repo, index_path)
+    if not clones:
+        raise ProjectResolutionError(not_indexed_message(repo, index_path, reindexed))
 
     chosen, ambiguous = choose_clone(clones, memory_dir, prefer)
     if chosen is None:
         raise ProjectResolutionError(ambiguous_message(repo, ambiguous, prefer))
     return project_result(repo, chosen["name"], Path(chosen["path"]), memory_dir, cwd)
+
+
+def clones_of(repo, index_path):
+    return [entry for entry in read_index(index_path) if entry.get("repo") == repo]
+
+
+def reindex(vault_path):
+    try:
+        index_path, _, (added, changed, _) = refresh_index(vault_path, [])
+    except ProjectIndexError:
+        return False
+    print(f"🔄 {index_path} reindexado: {len(added)} novas, {len(changed)} alteradas", file=sys.stderr)
+    return True
 
 
 def card_repo(card_path):
@@ -81,11 +107,16 @@ def is_same_or_inside(path, folder):
     return child == parent or child.startswith(parent.rstrip("\\/") + os.sep)
 
 
-def not_indexed_message(repo, index_path):
+def not_indexed_message(repo, index_path, reindexed):
+    cause = (
+        "O índice foi refeito pelas raízes do plugin e o clone não está nelas."
+        if reindexed else
+        "Sem raízes no plugin dashboard-agent-obsidian, o índice não pôde ser refeito."
+    )
     return (
-        f"❌ {repo} não está no índice de projetos ({index_path})\n\n"
-        "Clone o repositório numa pasta raiz e reindexe:\n"
-        "  python scripts/index_projects.py"
+        f"❌ {repo} não está no índice de projetos ({index_path})\n\n{cause}\n"
+        "Clone o repositório numa pasta raiz, ou indexe a pasta onde ele está:\n"
+        "  python scripts/index_projects.py --root /caminho/da/raiz"
     )
 
 

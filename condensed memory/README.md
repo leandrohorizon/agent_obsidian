@@ -94,8 +94,11 @@ Sem `--root`, as raízes vêm do plugin `dashboard-agent-obsidian`
 e `node_modules`; arquivos soltos ficam de fora. O script reporta entradas novas,
 alteradas e removidas.
 
-**Reindexar** no setup, ao clonar ou renomear um projeto e quando o
-`resolve_card_project.py` disser que o `repo:` não está no índice.
+**Reindexação automática:** quando o `repo:` do card não está no índice (projeto
+recém-clonado, ainda sem `.agent_obsidian` nem memória), o
+`resolve_card_project.py` refaz o índice uma vez pelas raízes do plugin e tenta de
+novo. Rodar à mão só no setup, com `--root` (sem plugin configurado) ou quando o
+clone está fora das raízes.
 
 **Consulta:** `python scripts/resolve_card_project.py --card {card}` devolve
 `{repo, name, memory_path, project_path, same_as_cwd}`. Card sem `repo:` cai no

@@ -204,17 +204,22 @@ def main():
         return 1
 
     try:
-        sources = read_sources(vault_path, args.root)
+        index_path, entries, diff = refresh_index(vault_path, args.root)
     except ProjectIndexError as error:
         print(error, file=sys.stderr)
         return 1
 
+    report(index_path, entries, diff, ambiguous_repos(entries, index_path.parent))
+    return 0
+
+
+def refresh_index(vault_path, roots):
+    sources = read_sources(vault_path, roots)
     index_path = Path(vault_path) / INDEX_RELATIVE
     previous = read_index(index_path)
     entries = build_index(sources)
     write_index(index_path, entries)
-    report(index_path, entries, diff_index(previous, entries), ambiguous_repos(entries, index_path.parent))
-    return 0
+    return index_path, entries, diff_index(previous, entries)
 
 
 def report(index_path, entries, diff, ambiguous):

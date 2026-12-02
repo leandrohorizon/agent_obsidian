@@ -344,10 +344,31 @@ class ResolveCardProjectTest(TempDirTest):
         result = self.resolve(self.card("repo: git@github.com:leandrohorizon/third-hand.git"), cwd=inside)
         self.assertTrue(result["same_as_cwd"])
 
-    def test_repo_outside_index_asks_to_reindex(self):
+    def test_repo_outside_index_without_plugin_asks_to_reindex(self):
         with self.assertRaises(resolve_card_project.ProjectResolutionError) as context:
             self.resolve(self.card("repo: https://github.com/outro/desconhecido"))
-        self.assertIn("index_projects.py", str(context.exception))
+        self.assertIn("index_projects.py --root", str(context.exception))
+        self.assertIn("não pôde ser refeito", str(context.exception))
+
+    def test_fresh_clone_without_state_or_memory_is_found_by_reindexing(self):
+        workspace = self.root / "workspace"
+        git_clone(workspace / "Novo-Projeto", "git@github.com:leandrohorizon/novo-projeto.git")
+        write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({"roots": [str(workspace)]}))
+
+        result = self.resolve(self.card("repo: https://github.com/leandrohorizon/novo-projeto"))
+
+        self.assertEqual(result["name"], "novo_projeto")
+        self.assertEqual(result["project_path"], str(workspace / "Novo-Projeto"))
+        self.assertFalse(Path(result["memory_path"]).exists())
+        self.assertFalse((workspace / "Novo-Projeto" / ".agent_obsidian").exists())
+        indexed = index_projects.read_index(self.vault / index_projects.INDEX_RELATIVE)
+        self.assertIn("novo_projeto", [entry["name"] for entry in indexed])
+
+    def test_reindex_without_the_clone_still_fails(self):
+        write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({"roots": [str(self.root / "workspace")]}))
+        with self.assertRaises(resolve_card_project.ProjectResolutionError) as context:
+            self.resolve(self.card("repo: https://github.com/outro/desconhecido"))
+        self.assertIn("foi refeito", str(context.exception))
 
     def test_card_without_repo_falls_back_to_cwd(self):
         cwd = self.root / "Meu-Projeto"
