@@ -345,11 +345,8 @@ Várias sessões podem estar abertas na mesma pasta; o `.agent_obsidian` dela te
   escolhe card: comando de card sem argumento **pergunta qual card**, e o
   `/load-context` sem argumento roda no modo projeto. O `/start-card` continua
   gravando o `current_card` — ele só deixa de ser lido para escolher.
-- **Dois cards do mesmo repositório em paralelo** pedem uma `git worktree` (ou
-  clone) por card, com a sessão aberta dentro dela. A worktree tem o próprio
-  `.agent_obsidian`, cujo `vault_path` aponta para o vault principal, onde ficam
-  board, memória e scripts; o `resolve_card_project.py` reconhece a worktree como
-  checkout do card e o Git roda nela.
+- **Dois cards do mesmo repositório não rodam em paralelo:** os dois resolvem
+  para o mesmo clone e disputam a branch. Um de cada vez.
 
 ## Honestidade técnica
 

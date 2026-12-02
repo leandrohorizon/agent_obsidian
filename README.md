@@ -109,13 +109,8 @@ da sessão.
 - Cards de repositórios diferentes rodam em paralelo de qualquer pasta, inclusive
   várias sessões no vault — passe o caminho do card (o dashboard copia): no vault,
   comando sem argumento pergunta qual card.
-- Dois cards do **mesmo** repositório pedem uma worktree por card, com a sessão
-  aberta dentro dela:
-  ```bash
-  git -C ~/workspace/projeto worktree add ../projeto-wt-meu-card -b feature/meu-card
-  ```
-  A worktree tem o próprio `.agent_obsidian` e o Git do card roda nela. Regras em
-  `guidelines/conduct.md` §Sessões paralelas.
+- Dois cards do **mesmo** repositório não rodam em paralelo: dividem o clone e a
+  branch. Regras em `guidelines/conduct.md` §Sessões paralelas.
 
 ### 🤖 IA Que Não Esquece
 Diferente de conversas tradicionais do Claude que perdem contexto, o Agent Obsidian:
