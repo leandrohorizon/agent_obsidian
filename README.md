@@ -104,6 +104,18 @@ Memória, Git e estado seguem o **card**, não a pasta onde a sessão está: o
 `scripts/index_projects.py`. Card de outro projeto aberto a partir do vault roda o
 Git no clone dele (`git -C`) e grava `current_card` nos dois `.agent_obsidian`.
 
+**Vários cards ao mesmo tempo:**
+- Cards de repositórios diferentes rodam em paralelo de qualquer pasta, inclusive
+  várias sessões no vault — passe o caminho do card (o dashboard copia): no vault,
+  comando sem argumento pergunta qual card.
+- Dois cards do **mesmo** repositório pedem uma worktree por card, com a sessão
+  aberta dentro dela:
+  ```bash
+  git -C ~/workspace/projeto worktree add ../projeto-wt-meu-card -b feature/meu-card
+  ```
+  A worktree tem o próprio `.agent_obsidian` e o Git do card roda nela. Regras em
+  `guidelines/conduct.md` §Sessões paralelas.
+
 ### 🤖 IA Que Não Esquece
 Diferente de conversas tradicionais do Claude que perdem contexto, o Agent Obsidian:
 - Salva aprendizados de cada tarefa em formato estruturado
