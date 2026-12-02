@@ -17,7 +17,8 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
 
 2. **Determinar qual card revisar:**
    - Se `<nome-do-card>` foi fornecido como argumento, usar ele: caminho de card é lido direto (passo 3); nome é buscado
-   - Se não foi fornecido:
+   - Sem argumento **no vault** (diretório atual = `vault_path`): pedir ao usuário o card, sem ler o `.agent_obsidian` (`guidelines/conduct.md` §Sessões paralelas)
+   - Sem argumento **fora do vault**:
      - Tentar ler `.agent_obsidian` no diretório atual
      - Se arquivo existe e tem `current_card` não-null, usar `current_card.path` diretamente (não precisa buscar!)
      - Se não existe ou `current_card` é null, pedir ao usuário o nome do card
@@ -39,7 +40,7 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
    - Para `experiment` e `epic`, não executar nenhum comando Git
    - Só após confirmar `implementation`, resolver o projeto do card
      (`python "{vault}/scripts/resolve_card_project.py" --card "{card}"`; erro
-     interrompe o fluxo) e verificar o repositório Git de `{project_path}` e se há
+     interrompe o fluxo, e card sem `repo:` (código 3) pergunta o repositório — `guidelines/conduct.md` §"Carregamento de contexto do card") e verificar o repositório Git de `{project_path}` e se há
      alterações para revisar. Com `same_as_cwd: false`, todo comando Git e `gh`
      deste comando roda nesse clone (`git -C "{project_path}"`, `gh` com
      `--repo` ou a partir de `{project_path}`) — `guidelines/conduct.md`

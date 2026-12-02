@@ -108,7 +108,8 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      `python "{vault}/scripts/resolve_card_project.py" --card "{card}"` →
      `project_path`, que é o `{repo}` dos passos seguintes
    - Card com `repo:` vazio → **bloqueado**: o repositório ainda não existe e não
-     há onde criar a worktree. Não usar o fallback do script para o diretório atual
+     há onde criar a worktree (o script sai com código 3). Sem pergunta no lote:
+     o card fica fora da onda e entra no relatório
    - Erro do script → **bloqueado**, com a mensagem: repo fora do índice (clone
      local não encontrado ou índice desatualizado — `index_projects.py`) ou
      clones ambíguos (perguntar qual usar e repetir com `--prefer`)

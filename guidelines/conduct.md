@@ -302,7 +302,15 @@ Ao carregar contexto de um card:
   o `repo:` do card no índice (`condensed memory/README.md` §Índice de projetos).
   Erro do script (repo fora do índice, clones ambíguos) para o comando sem efeito
   colateral e mostra a mensagem.
-- Card sem `repo:` (o script cai no diretório atual) ou sem Python: usar o
+- **Card sem `repo:` para e pergunta** (o script sai com código 3 e lista os
+  projetos indexados); não cair no diretório atual. Perguntar ao usuário de qual
+  repositório é o card:
+  - escolheu um projeto → gravar no frontmatter `repo:` com o `origin` do clone
+    dele (`git -C {path} remote get-url origin`) e resolver de novo;
+  - "nenhum" → `report` e `investigation` seguem sem Git e sem memória de
+    projeto; `implementation` para, sem efeito colateral.
+  - `experiment` e `epic` não resolvem projeto e não passam por aqui.
+- Sem Python: usar o
   `condensed_memory_path` de `.agent_obsidian`; se não estiver disponível, derivar
   `$OBSIDIAN_VAULT_PATH/condensed memory/projects/{projeto}.md`, normalizando o
   nome do projeto para lowercase e substituindo hífens por underscores.
@@ -321,12 +329,24 @@ sessão aberta no vault com card de outro repositório. Com `true`, nada muda.
   `git -C "{project_path}" …`, nunca no repositório do diretório atual. Avisar o
   usuário em qual pasta o Git roda.
 - **`repo:` preenchido não é sobrescrito** pelo remote do diretório atual.
-- **Estado nos dois `.agent_obsidian`:** o do diretório atual grava
-  `current_card` com `project_path`; o do projeto, criado ou reparado com
-  `python "{vault}/scripts/init_agent_state.py" --dir "{project_path}"`, grava o
-  mesmo `current_card` sem `project_path`. Ao limpar `current_card`, limpar nos
-  dois — o `project_path` gravado diz onde está o segundo.
-- Card sem `repo:` não tem projeto para resolver: segue o diretório atual.
+- **Estado só no diretório atual:** o `current_card` (`name`, `path`) é gravado
+  e limpo apenas no `.agent_obsidian` do diretório atual. Nada é criado nem
+  escrito na pasta do projeto, e o `project_path` não vai para o estado — ele é
+  resolvido a cada comando.
+- Card sem `repo:` não chega aqui: antes, o comando pergunta o repositório
+  (§"Carregamento de contexto do card").
+
+## Sessões paralelas
+
+Várias sessões podem estar abertas na mesma pasta; o `.agent_obsidian` dela tem um
+`current_card` só.
+
+- **No vault** (diretório atual = `vault_path`), o `current_card` do vault não
+  escolhe card: comando de card sem argumento **pergunta qual card**, e o
+  `/load-context` sem argumento roda no modo projeto. O `/start-card` continua
+  gravando o `current_card` — ele só deixa de ser lido para escolher.
+- **Dois cards do mesmo repositório não rodam em paralelo:** os dois resolvem
+  para o mesmo clone e disputam a branch. Um de cada vez.
 
 ## Honestidade técnica
 

@@ -18,7 +18,8 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
 
 2. **Determinar qual card trabalhar:**
    - Se `<nome-do-card>` foi fornecido como argumento, usar ele: caminho de card é lido direto (passo 3); nome é buscado
-   - Se não foi fornecido:
+   - Sem argumento **no vault** (diretório atual = `vault_path`): pedir ao usuário o card, sem ler o `.agent_obsidian` (`guidelines/conduct.md` §Sessões paralelas)
+   - Sem argumento **fora do vault**:
      - Tentar ler `.agent_obsidian` no diretório atual
      - Se arquivo existe e tem `current_card` não-null, usar `current_card.path` diretamente (não precisa buscar!)
      - Se não existe ou `current_card` é null, pedir ao usuário o nome do card
@@ -34,7 +35,7 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - Card sem `work_type` é `implementation`; valor desconhecido interrompe o trabalho explicitamente
    - Resolver o projeto do card (exceto `experiment` e `epic`):
      `python "{vault}/scripts/resolve_card_project.py" --card "{card}"` — dá a
-     memória de projeto do passo 4b e o `project_path`. Com
+     memória de projeto do passo 4b e o `project_path`; card sem `repo:` (código 3) pergunta o repositório — `guidelines/conduct.md` §"Carregamento de contexto do card". Com
      `same_as_cwd: false`, seguir `guidelines/conduct.md` §Card de outro projeto:
      todo comando Git deste comando (branch, commit, arquivos alterados do passo 9)
      roda com `git -C "{project_path}"`, e código, testes e lint são os de

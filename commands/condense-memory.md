@@ -30,7 +30,9 @@ Processar cards em "4.done" (todos ou um específico), extrair conhecimento rele
    - Para cada card do passo 4, o destino vem do `repo:` dele, não do diretório atual:
      `python "{vault}/scripts/resolve_card_project.py" --card "{card}" --vault "{vault}"`
      → `memory_path` (`condensed memory/README.md` §Índice de projetos)
-   - Card sem `repo:`: o script cai no diretório atual — mesmo destino de antes
+   - Card sem `repo:` (código 3): card nomeado → perguntar o repositório
+     (`guidelines/conduct.md` §"Carregamento de contexto do card"); em lote → não
+     consolidar e listar no resumo os cards sem `repo:`
    - Erro do script (repo fora do índice, clones ambíguos): **não consolidar
      esse card** e reportar a mensagem; nunca gravar na memória do diretório atual
      como substituto. Os demais cards seguem

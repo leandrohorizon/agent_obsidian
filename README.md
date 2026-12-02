@@ -102,7 +102,15 @@ Um vault centralizado, estado independente por projeto:
 Memória, Git e estado seguem o **card**, não a pasta onde a sessão está: o
 `repo:` do card é procurado em `condensed memory/projects/index.json`, gerado por
 `scripts/index_projects.py`. Card de outro projeto aberto a partir do vault roda o
-Git no clone dele (`git -C`) e grava `current_card` nos dois `.agent_obsidian`.
+Git no clone dele (`git -C`); o `current_card` fica só no `.agent_obsidian` da pasta
+da sessão.
+
+**Vários cards ao mesmo tempo:**
+- Cards de repositórios diferentes rodam em paralelo de qualquer pasta, inclusive
+  várias sessões no vault — passe o caminho do card (o dashboard copia): no vault,
+  comando sem argumento pergunta qual card.
+- Dois cards do **mesmo** repositório não rodam em paralelo: dividem o clone e a
+  branch. Regras em `guidelines/conduct.md` §Sessões paralelas.
 
 ### 🤖 IA Que Não Esquece
 Diferente de conversas tradicionais do Claude que perdem contexto, o Agent Obsidian:
