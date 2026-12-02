@@ -63,6 +63,11 @@ Criar um card com template e estado apropriados ao `work_type`; consultar Git so
    - Para `experiment`, não consultar o remote ou qualquer dado Git; deixar `repo:` e `branch:` vazios
    - Para `epic`, não consultar o remote nem dados Git; deixar `repo:` e `branch:` vazios — o épico não altera repositório
    - Data atual: `date +%Y-%m-%d`
+   - Dono do card, em **todo** `work_type` (inclusive `experiment` e `epic`):
+     `gh api user --jq .login 2>/dev/null || git config user.name 2>/dev/null || true`.
+     O login do GitHub vem primeiro; sem `gh` autenticado, o nome do Git; sem
+     nenhum, `owner:` fica vazio e o card é criado mesmo assim. Ler a config do
+     Git não é comando de repositório: não consulta remote, branch nem estado
 
 6. **Criar conteúdo do card usando template:**
    - Selecionar o template pelo tipo:
@@ -84,6 +89,7 @@ Criar um card com template e estado apropriados ao `work_type`; consultar Git so
      started: {YYYY-MM-DD se in_progress}
      reviewed: {YYYY-MM-DD se in_review}
      completed: {YYYY-MM-DD se done}
+     owner: {login do GitHub de quem cria, do passo 5; vazio se não houver}
      ---
      ```
    - Para `implementation`, `report`, `investigation` e `epic`, **sugerir a feature:** listar os arquivos `.md` existentes em
