@@ -26,7 +26,8 @@ Ler card, diretrizes da etapa, memórias, cards relacionados e estado do Git, e 
 
 2. **Modo:**
    - Com `$ARGUMENTS`: modo card. `python "{vault}/scripts/resolve_card.py" "$ARGUMENTS" --vault "{vault}" --json` devolve `path` e `state` (caminho é lido direto; nome é buscado recursivamente — `guidelines/conduct.md` §Movimentação de cards no board). Card não encontrado: `erros:` com a mensagem do script.
-   - Sem argumento: ler `.agent_obsidian` do diretório atual. `current_card` preenchido → modo card com `current_card.path` (se o arquivo não existir mais, resolver pelo `name`). `current_card` nulo, arquivo ausente ou JSON inválido → **modo projeto**.
+   - Sem argumento no vault (diretório atual = `{vault}`): **modo projeto**, sem ler o `current_card` (`guidelines/conduct.md` §Sessões paralelas).
+   - Sem argumento fora do vault: ler `.agent_obsidian` do diretório atual. `current_card` preenchido → modo card com `current_card.path` (se o arquivo não existir mais, resolver pelo `name`). `current_card` nulo, arquivo ausente ou JSON inválido → **modo projeto**.
 
 3. **Card (modo card):** leitura enxuta, uma vez —
    `python "{vault}/scripts/measure-context.py" view --path "{card}"`.
