@@ -104,9 +104,6 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    - Ler `.agent_obsidian` do diretório atual (se existir)
    - Manter todos os campos existentes (version, vault_path, guidelines_path, condensed_memory_path)
    - Atualizar `current_card` para `null` somente se ele apontar para o card que está sendo concluído
-   - Card de outro projeto (`same_as_cwd: false` no passo 3): limpar também o
-     `.agent_obsidian` de `{project_path}`, com a mesma condição
-     (`guidelines/conduct.md` §Card de outro projeto)
    - Escrever de volta usando Write tool preservando estrutura completa
 
 10. **Voltar para a branch default e apagar a branch do card:**

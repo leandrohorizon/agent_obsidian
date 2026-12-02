@@ -125,8 +125,6 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
        "path": "{vault_path}/board/2.in_progress/card.md"
      }
      ```
-   - Com `same_as_cwd: false`, gravar nos dois `.agent_obsidian`
-     (`guidelines/conduct.md` §Card de outro projeto)
    - Escrever de volta
 
 12. **Confirmar:**

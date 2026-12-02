@@ -329,11 +329,10 @@ sessão aberta no vault com card de outro repositório. Com `true`, nada muda.
   `git -C "{project_path}" …`, nunca no repositório do diretório atual. Avisar o
   usuário em qual pasta o Git roda.
 - **`repo:` preenchido não é sobrescrito** pelo remote do diretório atual.
-- **Estado nos dois `.agent_obsidian`:** o do diretório atual grava
-  `current_card` com `project_path`; o do projeto, criado ou reparado com
-  `python "{vault}/scripts/init_agent_state.py" --dir "{project_path}"`, grava o
-  mesmo `current_card` sem `project_path`. Ao limpar `current_card`, limpar nos
-  dois — o `project_path` gravado diz onde está o segundo.
+- **Estado só no diretório atual:** o `current_card` (`name`, `path`) é gravado
+  e limpo apenas no `.agent_obsidian` do diretório atual. Nada é criado nem
+  escrito na pasta do projeto, e o `project_path` não vai para o estado — ele é
+  resolvido a cada comando.
 - Card sem `repo:` não chega aqui: antes, o comando pergunta o repositório
   (§"Carregamento de contexto do card").
 
