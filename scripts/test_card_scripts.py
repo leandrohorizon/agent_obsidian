@@ -349,7 +349,16 @@ class ProjectIndexTest(TempDirTest):
         entries = [{"name": "a", "path": "/w/a", "repo": ""}]
         index_projects.write_index(index_path, entries)
         self.assertEqual(index_projects.read_index(index_path), entries)
-        self.assertFalse(index_path.with_name("index.json.tmp").exists())
+        self.assertEqual([path.name for path in index_path.parent.iterdir()], ["index.json"])
+
+    def test_failed_index_write_leaves_no_temporary_and_keeps_old_index(self):
+        index_path = self.vault / index_projects.INDEX_RELATIVE
+        entries = [{"name": "a", "path": "/w/a", "repo": ""}]
+        index_projects.write_index(index_path, entries)
+        with self.assertRaises(TypeError):
+            index_projects.write_index(index_path, [{"name": object()}])
+        self.assertEqual(index_projects.read_index(index_path), entries)
+        self.assertEqual([path.name for path in index_path.parent.iterdir()], ["index.json"])
 
 
 class ResolveCardProjectTest(TempDirTest):
