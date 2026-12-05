@@ -45,6 +45,46 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - Para `experiment`, não executar nenhum comando Git; a pasta atual é o espaço de trabalho do experimento
    - Para `epic`, não exigir Git, não trocar branch e não fazer pull: o trabalho é manter os cards filhos e a seção `## Ondas` do próprio épico
 
+3.1. **Modelo do card (`model:`):**
+   - Campo vazio → seguir no passo 4, nesta sessão, sem perguntar
+   - Valor fora de `haiku | sonnet | opus` → avisar numa linha e seguir nesta sessão
+   - Ferramenta de subagente sem escolha de modelo (ex.: Copilot, Gemini) →
+     avisar numa linha que o campo não pode ser aplicado e seguir nesta sessão
+   - Recebido com a instrução "modelo já decidido" (é o subagente disparado
+     abaixo) → não perguntar de novo; seguir no passo 4
+   - Senão, **perguntar antes de carregar o contexto** — a sessão não troca o
+     próprio modelo (`guidelines/IA best practices.md` §1.5):
+     ```
+     O card pede o modelo `{model}`. Onde executar as tarefas?
+
+       1. Num subagente com `{model}` — trabalha sozinho e devolve um resumo;
+          dúvida que travar o trabalho volta para esta conversa
+       2. Aqui, nesta conversa, com o modelo atual
+     ```
+   - **Aguardar a resposta.** A escolha vale para esta execução do comando
+   - **Opção 2:** seguir no passo 4
+   - **Opção 1:** não carregar diretrizes nem memórias nesta sessão — o
+     subagente carrega. Disparar um subagente com `model: {model}` e o prompt:
+     ```
+     Execute o /work-on-card "{caminho absoluto do card}" — modelo já decidido:
+     execute nesta sessão, sem perguntar sobre o modelo. Diretório de trabalho:
+     {diretório atual}.
+
+     Você não fala com o usuário. Diante de decisão que só ele pode tomar,
+     pare antes de agir, registre a dúvida em "### Discussões" do card e
+     devolva-a.
+
+     Ao final, retorne: tarefas concluídas vs pendentes, commits feitos
+     (hash e assunto), dúvidas que pararam o trabalho, bloqueios e a linha
+     `📥 Contexto: {n} arquivos, {KB} KB`. Não devolva diff, log, conteúdo de
+     arquivo nem saída de comando (`guidelines/IA best practices.md` §1.2).
+     ```
+     - Com dúvida no retorno: perguntar ao usuário, registrar a resposta em
+       "### Discussões" e disparar o subagente de novo, com o mesmo modelo e
+       sem repetir a pergunta do modelo
+     - Sem dúvida: pular os passos 4 a 9 e apresentar o passo 10 a partir do
+       resumo, sem reler o card
+
 4. **Carregar contexto da etapa (seletivo):**
 
    a) **Diretrizes:** seguir a seção "Carregamento de `guidelines/` — seletivo"
