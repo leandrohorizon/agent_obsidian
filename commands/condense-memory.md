@@ -91,6 +91,16 @@ Processar cards em "4.done" (todos ou um específico), extrair conhecimento rele
      Em caso de dúvida, perguntar: "este conhecimento é útil para quem trabalha
      em outro repositório desta mesma feature?" Se sim → feature; se não → projeto.
 
+   **Conferir a feature de cada item (card com vários assuntos):** o `feature:`
+   do card é o ponto de partida, não destino obrigatório. Para cada item de
+   feature, perguntar "este item descreve o fluxo desta feature?". Se não:
+   - casa com outra feature existente em `condensed memory/features/` → propor esse destino;
+   - não casa com nenhuma → propor feature nova (slug pela regra de §Nomes de arquivo de `condensed memory/README.md`).
+
+   Mostrar a divisão (item → feature) ao usuário e só escrever depois da
+   confirmação. Confirmada, gravar a lista final em `feature:` do card
+   (`feature: [a, b]`), para o passo 7 e as próximas leituras acharem cada recorte.
+
    **Categorias de projeto (5):**
 
    a) **🏗️ Arquitetura**
