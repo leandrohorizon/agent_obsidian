@@ -80,9 +80,10 @@ resumo do §1.2, e só o resumo entra na sessão cara.
 - O resumo do leitor tem formato fixo, com os campos que a sessão principal
   usa para decidir (`work_type`, `branch:`, `path`) copiados literalmente: se a
   sessão precisa reler o card para agir, a delegação não economizou nada.
-- **Limitação:** `model:` no card escolhe o modelo dos subagentes que o
-  `/orchestrate-cards` dispara. Não muda o modelo de uma sessão interativa do
-  `/work-on-card` — essa é escolha de quem abre a sessão.
+- **`model:` no card** escolhe o modelo do subagente que executa o card: o
+  `/orchestrate-cards` usa direto; o `/work-on-card` pergunta se executa num
+  subagente com esse modelo ou na própria sessão, com o modelo dela. A sessão
+  nunca troca o próprio modelo — o campo só vale onde há subagente.
 
 ## 2. Uso eficiente de ferramentas
 
