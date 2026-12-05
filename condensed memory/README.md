@@ -20,6 +20,10 @@ redefinem o formato.
 negócio que atravessa serviços? → feature. Descreve estrutura, convenção ou
 setup do repo? → projeto.
 
+**Card com vários assuntos:** o `feature:` do card não obriga tudo a ir para uma
+feature só. Cada item vai para a feature cujo fluxo ele descreve; o card passa a
+listar todas (`feature: [a, b]`).
+
 **Desempate projeto × operacional:** o item continua verdadeiro num repositório
 que não tem nenhum arquivo deste vault? → operacional. Depende de uma decisão
 ou da estrutura do agent_obsidian? → projeto.

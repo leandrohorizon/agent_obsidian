@@ -80,7 +80,7 @@ Implementações concluídas e mergeadas, além de investigações concluídas c
 - **Memória de projeto** (`condensed memory/projects/{projeto}.md`) — o que é estável e transversal ao repositório: arquitetura, convenções de código, ferramentas, setup, gotchas do stack. **Sem conhecimento de feature.**
 - **Memória de feature** (`condensed memory/features/{feature}.md`) — regra de negócio, fluxo ponta a ponta, contratos entre serviços, decisões e edge cases daquela feature, **atravessando repositórios**.
 
-O card declara sua feature no frontmatter (`feature: feature-x`) e o `/condense-memory` **roteia** cada pedaço de conhecimento para o eixo correto, em vez de despejar tudo num arquivo só. Isso resolve o caso em que uma feature (ex: feature-x) atravessa três repositórios — o conhecimento do fluxo completo fica num único arquivo de feature, acessível de qualquer projeto.
+O card declara sua feature no frontmatter (`feature: feature-x`) e o `/condense-memory` **roteia** cada pedaço de conhecimento para o eixo correto, em vez de despejar tudo num arquivo só. Isso resolve o caso em que uma feature (ex: feature-x) atravessa três repositórios — o conhecimento do fluxo completo fica num único arquivo de feature, acessível de qualquer projeto. Card que trata vários assuntos não força tudo numa feature: o comando propõe a divisão item → feature, confirma com você e grava a lista em `feature: [a, b]`.
 
 ### 🔄 Suporte Multi-Projetos
 Um vault centralizado, estado independente por projeto:
