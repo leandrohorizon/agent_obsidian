@@ -246,6 +246,7 @@ status: In Progress
 feature: feature-x
 started: 2026-01-15
 owner: seu-login-github
+origin: user
 depends_on:
   - "[[outro-card]]"
 dependents:
@@ -282,6 +283,14 @@ markdown. Cards criados antes dessa convenção usam as seções `### Dependênc
 o autor do PR e, em card existente, só preenche o campo se estiver vazio. Vazio é
 válido — cards antigos não são migrados. `pr_author` continua existindo e é sempre
 o autor do PR, não o dono do card.
+
+`origin:` registra de quem foi a **ideia** do card: `user` (uma pessoa: o usuário
+ou o autor de um PR) ou `ai` (veio da análise da IA). Vale o conteúdo, não quem
+rodou o comando: card que a IA propõe e o usuário aprova continua `ai`. O
+`/create-card` grava `user` no pedido do usuário e `ai` quando outro comando o
+chama com conteúdo proposto pela IA; o `/review-pr` grava `user`; filhos de épico
+herdam o `origin:` do épico. Vazio é válido (origem desconhecida) — cards antigos
+não são migrados.
 
 ### Verificação pós-deploy
 

@@ -134,6 +134,24 @@ class ResolveCardTest(TempDirTest):
         self.assertEqual(resolve_card.state_of(self.board, card), "1.not_started")
 
 
+class CardTemplatesTest(unittest.TestCase):
+    def test_origin_vem_logo_depois_de_owner_nos_5_templates(self):
+        pasta = Path(__file__).resolve().parent.parent / "templates" / "card"
+        templates = sorted(pasta.glob("*.md"))
+        self.assertEqual(len(templates), 5)
+        for template in templates:
+            chaves = []
+            for linha in template.read_text(encoding="utf-8").splitlines()[1:]:
+                if linha.strip() == "---":
+                    break
+                if linha and linha[0] not in " -":
+                    chaves.append(linha.split(":", 1)[0])
+            self.assertIn("owner", chaves, template.name)
+            self.assertEqual(
+                chaves[chaves.index("owner") + 1], "origin", template.name
+            )
+
+
 class InitAgentStateTest(TempDirTest):
     def setUp(self):
         super().setUp()
