@@ -252,7 +252,9 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
         - Se o comando perguntar qualquer coisa, PARE e retorne o bloqueio: não
           há usuário neste fluxo
 
-     b) /work-on-card "{card}"
+     b) /work-on-card "{card}" — modelo já decidido: execute nesta sessão
+        - O modelo deste subagente já é o do card: o comando não pergunta
+          sobre `model:`
         - Carrega o contexto da etapa conforme `guidelines/conduct.md`
           §"Carregamento de `guidelines/` — seletivo": `code guidelines.md` antes
           de escrever código, `commit guidelines.md` antes de commitar. **Não**
@@ -306,8 +308,8 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      vale o **maior** entre os cards (`haiku` < `sonnet` < `opus`), porque um
      subagente executa todos. Nenhum card com o campo → modelo da sessão (não
      passar modelo). Valor fora da lista → apontar no plano do passo 7 e usar o
-     modelo da sessão. O campo só vale aqui: não muda o modelo de uma sessão
-     interativa do `/work-on-card`
+     modelo da sessão. Fora do lote, o `/work-on-card` pergunta se executa
+     num subagente com esse modelo (passo 3.1 dele)
    - Disparar os subagentes **em paralelo** — um por grupo. Grupos de
      repositórios diferentes não se cruzam, e no mesmo repositório cards que
      disputam arquivo estão no mesmo grupo, em ondas diferentes ou numa colisão

@@ -89,13 +89,13 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
      usuário durante a conversa (passo 7)
    - Após a resposta, preencher `feature:` no frontmatter do card
    - **`model:` (opcional, só `implementation`):** sugerir `haiku`, `sonnet` ou
-     `opus` para o subagente que o `/orchestrate-cards` dispara, com uma linha de
+     `opus` para o subagente que executa o card — no `/orchestrate-cards` e, com
+     a confirmação do usuário, no `/work-on-card` —, com uma linha de
      justificativa na dúvida da Discussão — `haiku` para mudança mecânica e bem
      especificada (renomear, ajustar texto, seguir um padrão já existente),
      `sonnet` para implementação com julgamento local, `opus` para desenho que
      atravessa arquivos ou decisões em aberto. Preencher só depois da resposta;
-     sem resposta, deixar vazio (modelo da sessão). O campo não muda o modelo de
-     uma sessão interativa do `/work-on-card`
+     sem resposta, deixar vazio (modelo da sessão)
 
 5. **Analisar clareza do card:**
 
