@@ -135,6 +135,10 @@ Cards começam vagos? Use `/refine-card` para:
 
 ### Setup (2 minutos)
 
+0. **Atalho:** `./install.sh` (ou `.\install.ps1` no Windows) faz tudo abaixo e ainda
+   instala o plugin do dashboard; `--dry-run` mostra o plano antes. Detalhes em
+   [SETUP.md](SETUP.md). Os passos seguintes são a instalação manual.
+
 1. **Definir variável de ambiente:**
    ```bash
    # Adicione ao ~/.zshrc ou ~/.bashrc
@@ -502,6 +506,7 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 │   └── sync_skills.py          # Publica commands/ como Agent Skills
 ├── sync-commands.sh            # Wrapper do sync_skills.py (Linux/macOS)
 ├── sync-commands.ps1           # Wrapper do sync_skills.py (Windows)
+├── install.sh / install.ps1    # Instalador: vault, skills e plugin do dashboard (scripts/install.py)
 ├── SETUP.md                    # Guia de setup detalhado
 ├── CLAUDE.md                   # Documentação da arquitetura
 └── README.md                   # Este arquivo

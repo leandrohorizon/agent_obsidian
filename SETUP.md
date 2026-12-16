@@ -11,7 +11,29 @@ Este documento explica como configurar a integração entre seu vault Obsidian e
 
 ## Instalação
 
-### 1. Configurar variável de ambiente
+Rode o instalador na raiz do vault, com Git, Python e Node 20+ no PATH:
+
+```bash
+./install.sh --dry-run   # Linux/macOS: só mostra o plano
+./install.sh             # instala ou atualiza
+.\install.ps1            # Windows
+```
+
+`--yes` aceita a gravação de `OBSIDIAN_VAULT_PATH` sem perguntar. Numa só
+execução (`scripts/install.py`), em ordem:
+
+1. atualiza o vault com `git pull --ff-only`, só na branch default e com a árvore limpa (senão pula com aviso);
+2. confere `OBSIDIAN_VAULT_PATH` e, se faltar ou divergir, grava de forma permanente depois de confirmar (`setx` ou registro do usuário no Windows, `.bashrc`/`.zshrc` no POSIX);
+3. instala as skills (passo 2 abaixo);
+4. clona `dashboard-agent-obsidian` ao lado do vault se faltar, compila **sempre `origin/main`** numa worktree temporária (sem tocar no clone nem na branch dele) e copia só `main.js`, `manifest.json` e `styles.css` para `.obsidian/plugins/dashboard-agent-obsidian/` (o `data.json` fica intacto);
+5. habilita o plugin em `.obsidian/community-plugins.json`, sem apagar os outros;
+6. indexa os projetos (passo 3 abaixo).
+
+No fim há um resumo (feito, pulado, falhou) e o aviso para recarregar o Obsidian.
+Cada passo pode ser repetido sem efeito colateral. Os passos manuais a seguir
+ficam como referência e para quem quer instalar só uma parte.
+
+### 1. Configurar variável de ambiente (manual)
 
 Adicione a seguinte linha ao seu arquivo de configuração do shell:
 
