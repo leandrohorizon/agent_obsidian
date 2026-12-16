@@ -171,8 +171,8 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
      - `report`: não alterar código do projeto; produzir o documento solicitado em `docs/{projeto}/reports/` dentro do vault e registrar o caminho no card
      - `investigation`: tratar o código do projeto como somente leitura; registrar evidências, conclusões, incertezas e referências no card; documento opcional em `docs/{projeto}/investigations/` dentro do vault
      - `experiment`: criar ferramentas pequenas somente na pasta de trabalho atual; não executar Git, alterar outro projeto ou escrever na condensed memory; testes são opcionais e, quando úteis, devem ser locais e seguros; registrar caminho relativo, instruções de uso e resultado observado no card
-     - `epic`: criar e atualizar os cards filhos (escopo, tarefas, `depends_on`/`dependents`) e manter `## Ondas` coerente com eles; não alterar código de projeto, não executar Git e não escrever em memória
-     - Se uma investigação identificar trabalho de implementação, criar um card relacionado com `work_type: implementation`; não converter este card nem alterar código
+     - `epic`: criar e atualizar os cards filhos (escopo, tarefas, `depends_on`/`dependents`) e manter `## Ondas` coerente com eles; cada filho herda o `origin:` do épico (épico sem `origin:`, filho sem `origin:`); não alterar código de projeto, não executar Git e não escrever em memória
+     - Se uma investigação identificar trabalho de implementação, criar um card relacionado com `work_type: implementation` e `origin: ai` (a ideia veio da investigação); não converter este card nem alterar código
      - Marcar checkbox como completo `- [x]` no card
      - Atualizar seção "Discussões" com decisões tomadas
      - Somente para `implementation`, commitar cada unidade lógica conforme `guidelines/commit guidelines.md` — ler a diretriz **antes do primeiro commit**, ela não vem no carregamento inicial

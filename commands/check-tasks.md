@@ -49,7 +49,7 @@ Listar as verificações pós-deploy gravadas em `tasks/` com vencimento até ho
 
 7. **Falha → sugerir card de correção:**
    - Propor título, repositório e escopo do card de correção, com base no critério de falha violado
-   - Criar com `/create-card` somente se o usuário confirmar
+   - Criar com `/create-card` somente se o usuário confirmar, gravando `origin: ai` (a ideia do card veio da análise da IA)
    - A sugestão não altera o resultado já registrado no arquivo
 
 8. **Confirmar:**

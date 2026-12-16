@@ -42,11 +42,11 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
    - Se houver card: ler pela leitura enxuta (`guidelines/IA best practices.md` §6) e usar `repo:`, `feature:`, `pr_author` e `### Descrição` como fonte de intenção do autor; derivar a memória de feature do `feature:` com `get_feature_memory_path()` (`commands/lib/common.sh`), carregando-a só se o campo e o arquivo existirem
    - Se não houver card, **criar um card** `work_type: implementation` a partir de `templates/card/implementation.md`, mesmo que a revisão não encontre problema:
      - preencher `repo:` com a URL do repositório do PR e `work_type: implementation`
-     - preencher `pr_url:` com a URL do PR, e `pr_author:` e `owner:` com `author.login` do `gh pr view` — o dono do card é o autor do PR
+     - preencher `pr_url:` com a URL do PR, e `pr_author:` e `owner:` com `author.login` do `gh pr view` — o dono do card é o autor do PR — e `origin: user` (a ideia é do autor do PR)
      - preencher `feature:` — listar os `.md` existentes em `condensed memory/features/` (ignorar `.gitkeep`) e sugerir a feature mais próxima, aceitando feature nova quando não houver correspondência
      - montar `### Tarefas` conforme `guidelines/IA best practices.md` §7: registrar comportamento e teste a **escrever**, não passo já garantido pelo fluxo
      - destino: `0.backlog/` quando não houver clone em `~/workspace/{repo}`; `1.not_started/` quando houver clone (o estado é sincronizado no passo 8)
-   - Se o card existir, atualizá-lo em vez de criar outro: registrar/atualizar `pr_author` (fonte: `author.login`), preencher `owner:` com `author.login` **só quando estiver vazio** — card que já tem dono não troca de dono — e preservar os demais campos e o estado atual
+   - Se o card existir, atualizá-lo em vez de criar outro: registrar/atualizar `pr_author` (fonte: `author.login`), preencher `owner:` com `author.login` **só quando estiver vazio** — card que já tem dono não troca de dono — e preservar os demais campos (inclusive `origin:`, que nunca muda em card existente) e o estado atual
 
 4. **Classificar o caso do repositório:**
 
@@ -206,7 +206,7 @@ O achado só é válido com a citação da seção — "comentário desnecessár
 Entrada: URL de PR de repositório que não está clonado e não tem card no board.
 
 Saída esperada:
-- card criado em `0.backlog/` com `repo:`, `pr_url:`, `pr_author:` e `owner:` (= `author.login`) preenchidos, `work_type: implementation`
+- card criado em `0.backlog/` com `repo:`, `pr_url:`, `pr_author:` e `owner:` (= `author.login`) e `origin: user` preenchidos, `work_type: implementation`
 - caso `repo não clonado`, com achados restritos ao diff e às guidelines do vault; todo achado com `Convenção do repositório: desconhecida`
 - nenhum clone executado; card não movido para `3.in_review/` nem `5.archived/` (sem repositório Git local)
 - resultado entregue com a limitação declarada

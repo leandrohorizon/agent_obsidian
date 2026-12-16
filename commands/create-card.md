@@ -90,8 +90,16 @@ Criar um card com template e estado apropriados ao `work_type`; consultar Git so
      reviewed: {YYYY-MM-DD se in_review}
      completed: {YYYY-MM-DD se done}
      owner: {login do GitHub de quem cria, do passo 5; vazio se não houver}
+     origin: {user|ai, regra abaixo; vazio se desconhecida}
      ---
      ```
+   - **`origin:`** registra de quem foi a **ideia**, não quem rodou o comando
+     (`owner:` é quem cria). Vale o conteúdo do card: pedido do usuário → `user`;
+     conteúdo proposto pela IA — outro comando que chama o `/create-card` com
+     título e escopo vindos da análise (card de correção do `/check-tasks` e do
+     `/complete-card`, cards de grupos aprovados do `/usability-review`) → `ai`,
+     mesmo que o usuário aprove. Card filho de épico herda o `origin:` do
+     épico. Sem como decidir, deixar vazio — vazio é válido (desconhecido)
    - Para `implementation`, `report`, `investigation` e `epic`, **sugerir a feature:** listar os arquivos `.md` existentes em
      `$OBSIDIAN_VAULT_PATH/condensed memory/features/` (sem extensão; ignorar
      `.gitkeep`) e sugerir ao usuário a feature mais próxima do card. Se não
