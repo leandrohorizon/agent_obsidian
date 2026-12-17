@@ -1,11 +1,11 @@
 ---
-description: Executa cards de implementation em lote, um subagente por card em git worktree própria, com PRs em draft; com um épico, roda uma onda de cada vez. Use para despachar vários cards prontos de 1.not_started ou as ondas de um épico.
+description: Executa cards de implementation em lote, um subagente por card em git worktree própria, com PRs em draft (ou só commits locais em repositório ainda não publicado); com um épico, roda uma onda de cada vez, esperando o merge ou empilhando sobre a onda anterior. Use para despachar vários cards prontos de 1.not_started ou as ondas de um épico.
 ---
 
 Você é um orquestrador que coordena subagentes para trabalhar nos cards do board em lotes isolados — um subagente por card, cada um na sua própria `git worktree`.
 
 ## Tarefa
-Executar cards de implementação em lote. Com um **épico** indicado, executar **uma onda de cada vez**, na ordem que o épico declara. Sem épico, executar todos os cards de implementação de `1.not_started/` numa onda só, como antes. Em ambos os casos os PRs são abertos **em draft**.
+Executar cards de implementação em lote. Com um **épico** indicado, executar **uma onda de cada vez**, na ordem que o épico declara. Sem épico, executar todos os cards de implementação de `1.not_started/` numa onda só, como antes. Em ambos os casos os PRs são abertos **em draft** — exceto em repositório ainda não publicado (`guidelines/conduct.md` §Repositório ainda não publicado), onde nada sai do computador. No épico, o usuário escolhe se cada onda espera o merge da anterior ou **empilha** sobre ela.
 
 ## Argumentos
 - `[épico ou filtro]`:
@@ -57,6 +57,8 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      - card sem bloco `**PR …**` acima é um grupo de um card — um PR por card
      - `**Colisão aceita:**` dentro da onda lista, entre backticks, os arquivos
        que o usuário aceitou disputar em paralelo naquela onda
+     - `**Empilhar:** sim|não`, antes da primeira onda, é a escolha de empilhar
+       (passo 7); ausente → perguntar
      - só `- [[card]]` conta como card; prosa, linha de blockquote (`>`) e bloco
        cercado por ``` são ignorados
      - a **ordem é a ordem de aparição**; número fora de sequência é divergência
@@ -106,7 +108,11 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    - O clone de cada card vem do índice de projetos
      (`condensed memory/README.md` §Índice de projetos):
      `python "{vault}/scripts/resolve_card_project.py" --card "{card}"` →
-     `project_path`, que é o `{repo}` dos passos seguintes
+     `project_path`, que é o `{repo}` dos passos seguintes, e `unpublished`
+   - `unpublished: true` → repositório ainda não publicado
+     (`guidelines/conduct.md` §Repositório ainda não publicado): os passos 6 a 11
+     seguem o **modo local** nesse repositório. Repositórios publicados e não
+     publicados podem conviver no mesmo épico; o modo é por repositório
    - Card com `repo:` vazio → **bloqueado**: o repositório ainda não existe e não
      há onde criar a worktree (o script sai com código 3). Sem pergunta no lote:
      o card fica fora da onda e entra no relatório
@@ -119,17 +125,48 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    - Nunca usar o diretório atual para um card de outro repositório: commitar no
      repositório errado é pior do que bloquear
 
-6. **Escolher a onda:**
-   - Modo épico: a **primeira** onda que não tem todos os cards em `4.done`
+6. **Decidir o empilhamento e escolher a onda:**
+   - **Empilhar, por repositório** (só modo épico):
+     - repositório não publicado → **sempre empilha**, sem perguntar: não há
+       merge até a publicação
+     - repositório publicado → vale o `**Empilhar:**` de `## Ondas`. Linha
+       ausente → perguntar uma vez, antes de classificar a onda:
+       ```
+       Como as ondas do épico "{nome}" seguem?
+
+          1. Esperar o merge — cada onda nasce da branch default, depois do
+             merge da anterior
+          2. Empilhar — cada onda nasce da branch do card anterior do mesmo
+             repositório; o PR em draft aponta para essa branch e o merge segue
+             a ordem da pilha
+       ```
+       Gravar `**Empilhar:** sim|não` em `## Ondas`, antes da primeira onda
+       (formato em `templates/card/epic.md`), e registrar em "Discussões" do
+       épico a escolha e a data. Não perguntar de novo nas execuções seguintes
+     - Modo lote não empilha: cada grupo nasce da branch default (a local, no
+       repositório não publicado)
+   - **Card assentado:** em `4.done`, ou em `3.in_review` num repositório que
+     empilha — já está na pilha e é base para os seguintes
+   - Modo épico: a **primeira** onda com algum card não assentado
    - Modo lote: a lista do passo 4, com um grupo por card
    - Classificar cada card da onda pela pasta em que está no board:
      - `4.done` → já concluído, sai do grupo
      - `1.not_started` → pronto para executar
-     - `3.in_review` → **parar**: há PR em draft esperando merge, e a onda
-       seguinte depende desse código na base. Pedir merge e `/complete-card` do
-       card antes de continuar
+     - `3.in_review` num repositório que empilha → já está na pilha, sai do grupo
+     - `3.in_review` num repositório que não empilha → **parar**: há PR em
+       draft esperando merge, e a onda seguinte depende desse código na base.
+       Pedir merge e `/complete-card` do card antes de continuar
      - `2.in_progress` → **parar**: card já iniciado fora do lote. Pedir
        `/review-card` (ou `/complete-card`) dele antes de continuar
+   - **Base da pilha**, para cada repositório que empilha: o `branch:` do card
+     em `3.in_review` desse repositório que aparece **por último** em `## Ondas`.
+     Nenhum card desse repositório em revisão → branch default. Os repositórios
+     alternam entre ondas, então a base é sempre a do **mesmo** repositório,
+     mesmo que a onda anterior seja de outro
+   - **Duas bases possíveis param a onda:** se a última onda com cards em
+     revisão de um repositório tiver **dois ou mais grupos** dele, empilhar
+     sobre um perderia o código do outro. Parar e pedir ao usuário que junte as
+     branches (ou faça o merge, no repositório publicado) antes de continuar
    - Grupo cujos cards estão todos em `4.done` → sai da onda. Onda sem nenhum
      grupo restante → avançar para a próxima; todas as ondas concluídas →
      informar que o épico está pronto para `/complete-card`
@@ -193,7 +230,11 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    Colisões aceitas (conflito esperado no merge)
    - {nenhuma | {grupo-a} × {grupo-b}: {arquivos}}
 
-   Cada grupo: worktree própria, cards em sequência, um PR em draft.
+   Ponto de partida por repositório
+   - {repo}: {branch default | empilhado sobre feature/{anterior}}{, não publicado — sem envio nem PR}
+
+   Cada grupo: worktree própria, cards em sequência, um PR em draft
+   (no repositório não publicado: commits locais, sem PR).
    Grupos de repositórios diferentes rodam em paralelo.
    Confirma? (1. Sim  2. Não)
    ```
@@ -202,9 +243,9 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    - **Esta confirmação é a autorização de commit/push/PR** exigida por
      `guidelines/conduct.md`: incluir essa autorização no prompt do subagente
    - A autorização vale **só para os grupos desta onda** e só para commit, push e
-     PR **em draft**. Não cobre merge, promoção do draft para "ready for review",
-     apagar branch, nem os cards das ondas seguintes — cada onda é confirmada de
-     novo
+     PR **em draft** — no repositório não publicado, **só commit**. Não cobre
+     merge, promoção do draft para "ready for review", apagar branch, nem os
+     cards das ondas seguintes — cada onda é confirmada de novo
 
 8. **Preparar uma worktree e uma branch por grupo:**
    - Só quando há grupos prontos para executar. O diretório atual **não** precisa
@@ -217,13 +258,20 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
        `feature/{slug-do-card}`
    - `branch` = `feature/{slug-do-grupo}`. Se a branch já existir, **bloquear o
      grupo** e reportar: ela pode conter trabalho anterior
-   - `git -C {repo} fetch origin --prune`
-   - `git -C {repo} worktree add -b feature/{slug-do-grupo} {pai-do-repo}/{nome-do-repo}-wt-{slug-do-grupo} origin/{base}`,
-     com `{base}` na branch default do repositório (`main`, preferindo-a a
-     `master`). A worktree nasce da base atualizada sem mexer no working tree
-     principal
-   - Sem remote configurado: avisar e criar a worktree a partir de `{base}`
-       local, reportando que a base pode estar desatualizada
+   - `{ponto-de-partida}`: a base da pilha do passo 6 quando o repositório
+     empilha; senão a branch default (`main`, preferindo-a a `master`)
+   - Repositório publicado:
+     - `git -C {repo} fetch origin --prune`
+     - `git -C {repo} worktree add -b feature/{slug-do-grupo} {pai-do-repo}/{nome-do-repo}-wt-{slug-do-grupo} origin/{ponto-de-partida}`.
+       A worktree nasce da base atualizada sem mexer no working tree principal
+     - Empilhando, `origin/{ponto-de-partida}` precisa existir: a branch
+       anterior já foi enviada com o PR dela. Ausente → bloquear o grupo
+     - Sem remote configurado: avisar e criar a worktree a partir de
+       `{ponto-de-partida}` local, reportando que a base pode estar
+       desatualizada
+   - Repositório não publicado: **sem `fetch`**. Criar a worktree a partir de
+     `{ponto-de-partida}` local
+     (`git -C {repo} worktree add -b feature/{slug-do-grupo} {caminho} {ponto-de-partida}`)
    - Falha ao criar a worktree → o grupo fica bloqueado e a onda não roda
    - **Uma worktree por grupo**: os cards do grupo rodam em sequência nela; grupos
      diferentes nunca compartilham working tree nem branch
@@ -237,7 +285,9 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
 
      Diretório de trabalho: {path-da-worktree}   ← worktree do grupo
      Repositório principal: {path-do-repo}
-     Branch: feature/{slug-do-grupo} — já criada a partir de origin/{base}. NÃO crie outra.
+     Branch: feature/{slug-do-grupo} — já criada a partir de {ponto-de-partida}. NÃO crie outra.
+     Empilhado sobre: {feature/{anterior} | nada — nasce da branch default}
+     Repositório não publicado: {sim | não}
 
      Cards deste grupo, NESTA ORDEM (um commit set por card, na mesma branch):
        1. {card-a}
@@ -270,14 +320,28 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
 
      Depois do ÚLTIMO card do grupo:
 
-     c) /review-card "{último-card}"
+     c) Repositório publicado → /review-card "{último-card}"
         - Valida o grupo todo, faz push da branch e cria **UM** Pull Request
         - O título e o corpo do PR cobrem todos os cards do grupo, agrupados por
           assunto; citar cada card pelo nome
         - O PR DEVE ser draft: `gh pr create --draft ...`
+        - Empilhado sobre feature/{anterior}: o PR usa `--base feature/{anterior}`
+          e o corpo diz sobre qual PR está empilhado e que, depois do merge
+          dele, esta branch é refeita sobre a branch default e a base do PR
+          volta para ela
         - Move o último card para 3.in_review e grava pr_url e reviewed
 
-     d) Para os DEMAIS cards do grupo (os que não foram o último):
+        Repositório não publicado → NÃO rode /review-card (ele recusa:
+        `guidelines/conduct.md` §Repositório ainda não publicado)
+        - Ler `git log {ponto-de-partida}..HEAD` pelo critério de
+          `guidelines/commit guidelines.md` §Verificação; histórico que reprova
+          vira bloqueio no retorno, sem reescrever commits
+        - Nenhum envio, nenhum PR
+        - Mover TODOS os cards do grupo para 3.in_review com `status: In Review`
+          e `reviewed: {hoje}`, sem `pr_url`
+
+     d) Repositório publicado, para os DEMAIS cards do grupo (os que não foram
+        o último):
         - Atualizar o frontmatter: `status: In Review`, `reviewed: {hoje}` e o
           mesmo `pr_url` do grupo
         - Mover cada um para 3.in_review preservando a subpasta de projeto
@@ -291,10 +355,11 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
 
      REGRA CRÍTICA — PR em draft:
      - Um único PR por grupo, sempre draft
+     - Repositório não publicado: nenhum fetch, pull, envio ou PR
      - Merge, promoção para "ready for review" e remoção de branch não fazem
        parte deste fluxo
 
-     Ao final, retorne: status do grupo, branch, URL do PR, cards concluídos vs
+     Ao final, retorne: status do grupo, branch, URL do PR (ou "não publicado"), cards concluídos vs
      pendentes, bloqueios encontrados, se a worktree foi removida e a carga de
      contexto (`📥 Contexto: {n} arquivos, {KB} KB`).
 
@@ -349,11 +414,19 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      - Em 3.in_review: {n}
      - Não executados nesta chamada: Onda {N+1}: {cards}
 
+     ## Pilha por repositório (só quando empilha)
+     - {repo}{, não publicado}: {branch default} → feature/{onda-1} → feature/{onda-3} → …
+
      ## Próximos passos
      - Revise os PRs em draft e marque como "ready for review" quando apropriado
      - Após o merge de CADA PR, use /complete-card nos cards daquele grupo — o
        mesmo PR cobre mais de um card
-     - Rode /orchestrate-cards "{épico}" de novo para a próxima onda
+     - Empilhando: merge na ordem da pilha; depois de cada merge, refazer a
+       branch seguinte sobre a branch default e trocar a base do PR dela
+     - Repositório não publicado: nada a revisar no GitHub ainda; publicar segue
+       `guidelines/conduct.md` §Repositório ainda não publicado
+     - Rode /orchestrate-cards "{épico}" de novo para a próxima onda — empilhando,
+       ela já pode rodar sem esperar o merge
      ```
 
 12. **Verificar a limpeza:**
@@ -373,6 +446,10 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
 - Card com `repo:` vazio é bloqueante de propósito. É o caso do card que **cria**
   o repositório: rode esse card fora do lote (`/start-card` + `/work-on-card` +
   `/review-card`), preencha `repo:` ao concluir e volte a orquestrar
+- **Empilhar é escolha do usuário, gravada no épico.** Esperar o merge é o
+  caminho seguro quando o review muda o código; empilhar evita parar entre
+  ondas, ao custo de refazer as branches seguintes depois de cada merge.
+  Repositório não publicado sempre empilha
 - Duas fontes de ordem convivem: `## Ondas` no épico manda quando existe; os
   `depends_on` dos filhos são o fallback e o contrapeso da validação
 - O link do filho para o épico é parentesco, não dependência: contá-lo como
