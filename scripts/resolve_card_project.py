@@ -7,10 +7,12 @@ principal (`--git-common-dir`), nao do nome da worktree. Senao, procura o
 `repo:` normalizado em `condensed memory/projects/index.json` (gerado por
 `index_projects.py`). Imprime JSON:
 
-  {repo, name, memory_path, project_path, same_as_cwd}
+  {repo, name, memory_path, project_path, same_as_cwd, unpublished}
 
 - `memory_path`: `{vault}/condensed memory/projects/{name}.md`;
-- `same_as_cwd`: o diretorio atual e o clone do card (ou esta dentro dele).
+- `same_as_cwd`: o diretorio atual e o clone do card (ou esta dentro dele);
+- `unpublished`: o clone tem a marca de repositorio ainda nao publicado
+  (`git config agent-obsidian.publish pending`), lida sem acessar a rede.
 
 Card sem `repo:` nao cai no diretorio atual: sai com codigo 3 e a lista de
 projetos indexados, para o comando perguntar ao usuario de qual repositorio e o
@@ -50,6 +52,8 @@ from index_projects import (
 
 FRONTMATTER_PATTERN = re.compile(r"\A---\r?\n(.*?)\r?\n---", re.DOTALL)
 REPO_LINE_PATTERN = re.compile(r"^repo:[ \t]*(.*)$", re.MULTILINE)
+PUBLISH_MARKER_KEY = "agent-obsidian.publish"
+PUBLISH_PENDING = "pending"
 
 
 class ProjectResolutionError(Exception):
@@ -138,7 +142,12 @@ def project_result(repo, name, project_path, memory_dir, cwd):
         "memory_path": str(memory_dir / f"{name}.md"),
         "project_path": str(project_path),
         "same_as_cwd": is_same_or_inside(cwd, project_path),
+        "unpublished": is_unpublished(project_path),
     }
+
+
+def is_unpublished(project_path):
+    return git_output(project_path, "config", "--get", PUBLISH_MARKER_KEY) == PUBLISH_PENDING
 
 
 def is_same_or_inside(path, folder):
