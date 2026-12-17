@@ -113,7 +113,7 @@ com aprovação explícita do usuário (nunca em silêncio).
 
 | Opção | Roda onde | Situação |
 |---|---|---|
-| Automation local do VS Code (`chat.automations.enabled` ligado e Agents window) | na máquina, com o VS Code aberto e a máquina acordada | registrada na memória do projeto; vale para o Copilot no VS Code |
+| Automation local do VS Code (`chat.automations.enabled` ligado e Agents window) | na máquina, com o VS Code aberto e a máquina acordada | recurso do VS Code registrado na memória do projeto; qual ferramenta de IA o usa: não confirmado |
 | Claude Code, Gemini CLI, Codex CLI | não confirmado | não confirmado: usar o fallback |
 | **Fallback, qualquer ferramenta:** cron (Linux/macOS) ou Agendador de Tarefas (Windows) chamando a ferramenta com o `/check-tasks` | na máquina | sempre disponível; disparo manual do `/check-tasks` também vale |
 
