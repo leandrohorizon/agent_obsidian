@@ -104,7 +104,7 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    - Ler `.agent_obsidian` do diretório atual (se existir)
    - Manter todos os campos existentes (version, vault_path, guidelines_path, condensed_memory_path)
    - Atualizar `current_card` para `null` somente se ele apontar para o card que está sendo concluído
-   - Escrever de volta usando Write tool preservando estrutura completa
+   - Gravar o arquivo de volta preservando a estrutura completa
 
 10. **Voltar para a branch default e apagar a branch do card:**
    - Aplicável somente a `implementation`. Para `report`, `investigation`, `experiment` e `epic`, não executar nenhum comando Git.
