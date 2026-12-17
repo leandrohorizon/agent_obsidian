@@ -32,7 +32,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from detect_project import detect_project
+from detect_project import detect_project, is_worktree
 from get_vault_path import MISSING_MESSAGE, read_state, resolve_vault_path
 
 INDEX_RELATIVE = Path("condensed memory") / "projects" / "index.json"
@@ -69,10 +69,6 @@ def project_directories(sources):
         directory for key, directory in found.items()
         if key not in excluded and not is_worktree(directory)
     ]
-
-
-def is_worktree(directory):
-    return (directory / ".git").is_file()
 
 
 def child_directories(root):

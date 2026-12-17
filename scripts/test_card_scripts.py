@@ -107,6 +107,11 @@ class DetectProjectWorktreeTest(TempDirTest):
         plain.mkdir()
         self.assertEqual(detect_project.detect_project(plain), "sem_git")
 
+    def test_index_skips_worktree_by_the_same_check(self):
+        self.assertIs(index_projects.is_worktree, detect_project.is_worktree)
+        self.assertTrue(detect_project.is_worktree(self.worktree))
+        self.assertFalse(detect_project.is_worktree(self.main))
+
 
 class ResolveCardTest(TempDirTest):
     def setUp(self):

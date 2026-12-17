@@ -24,8 +24,12 @@ def detect_project(directory):
     return normalize_project_name(main_clone_of(folder).name)
 
 
+def is_worktree(folder):
+    return (Path(folder) / ".git").is_file()
+
+
 def main_clone_of(folder):
-    if not (folder / ".git").is_file():
+    if not is_worktree(folder):
         return folder
     common = git_common_dir(folder)
     if common is None or common.name != ".git":
