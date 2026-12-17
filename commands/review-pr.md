@@ -154,9 +154,7 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
    - O card sempre existe (passo 3); não há mais o caso "sem card"
    - Se o card estiver em `4.done/` ou `5.archived/` e o PR for reaberto, não editá-lo: registrar os achados só no resultado e avisar o usuário
 
-12. **Entregar o resultado, sem publicar nada:**
-
-    **Proibido publicar no GitHub:** nada de `gh pr review`, `gh pr comment`, `gh pr edit`, nem `gh api` em `.../reviews` ou `.../comments`. Consultar o PR é leitura; os achados vão para o usuário e para o card.
+12. **Entregar o resultado** — nada vai para o PR antes do passo 13:
 
     ```markdown
     ## Revisão do PR #{n} — {título}
@@ -190,8 +188,22 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
     - {card criado/atualizado, sincronização de estado aplicada, correções esperadas do autor, /complete-card pendente após merge}
     ```
 
-13. **Confirmar o que não foi feito:**
-    - Nada foi publicado no PR — a leitura do estado (`gh pr view`/`gh pr diff`/`gh api`) não emite review, comentário nem mudança
+13. **Perguntar se comenta no PR:**
+    - Sem achado, sugestão nem promessa `parcial`/`ausente`, não perguntar: dizer que não há o que comentar. Senão, perguntar sempre:
+      ```
+      O que fazer com esta revisão no PR #{n}?
+        1. Não comentar — fica só aqui e no card
+        2. Comentar como rascunho — revisão pendente, visível só para você, para conferir e enviar pelo GitHub
+        3. Comentar no PR — publica agora, visível para todos
+      ```
+    - **Aguardar a resposta**; resposta ambígua é a opção 1
+    - Conteúdo: cada achado vira comentário de linha (`path`, `line` no head, `side: RIGHT`) com título, severidade, regra e por que procede; linha fora do diff vai para o corpo. Corpo: contagem de achados, aderência `parcial`/`ausente`, mudanças não descritas e sugestões
+    - Envio: `gh api "repos/{owner}/{repo}/pulls/<n>/reviews" --method POST --input {json}` com `commit_id: {headRefOid}`, `body` e `comments`. Opção 2 **sem `event`** (fica `PENDING`); opção 3 com `event: COMMENT`. Nunca `APPROVE` nem `REQUEST_CHANGES`
+    - O GitHub aceita uma revisão pendente por pessoa por PR: se já houver, avisar e não sobrescrever. Erro no envio: reportar e não repetir
+    - Registrar a opção e o `html_url` da revisão na entrada de `### Discussões` do passo 11 e no resultado
+
+14. **Confirmar o que não foi feito:**
+    - Nada foi enviado ao PR além da revisão da opção escolhida no passo 13 — sem aprovação, pedido de mudança, edição, fechamento ou merge
     - Nenhuma condensed memory foi escrita antes do merge — a consolidação é do `/complete-card`, depois do merge (`guidelines/conduct.md` §Condensed memory)
     - O card foi movido/arquivado apenas conforme o estado do PR (passo 9); nenhum outro card foi tocado
 
@@ -201,7 +213,7 @@ Casos que o comando precisa acertar. Servem como roteiro de conferência após e
 
 ### Caso 1 — achado cita a guideline violada
 
-Entrada: PR com card no board, repositório clonado com memória, diff que adiciona `# valida o input` em um método novo.
+Entrada: repo clonado com memória, diff que adiciona `# valida o input` em um método novo.
 
 Saída esperada:
 ```markdown
@@ -220,48 +232,15 @@ O achado só é válido com a citação da seção — "comentário desnecessár
 
 ### Caso 2 — PR sem card e sem clone cria card no backlog
 
-Entrada: URL de PR de repositório que não está clonado e não tem card no board.
+Entrada: URL de PR sem clone nem card. Saída: card `implementation` em `0.backlog/` com `repo:`, `pr_url:`, `pr_author:`/`owner:` (= `author.login`) e `origin: user`; achados só do diff e das guidelines, todos com convenção `desconhecida`; nenhum clone; card não movido; limitação declarada.
 
-Saída esperada:
-- card criado em `0.backlog/` com `repo:`, `pr_url:`, `pr_author:` e `owner:` (= `author.login`) e `origin: user` preenchidos, `work_type: implementation`
-- caso `repo não clonado`, com achados restritos ao diff e às guidelines do vault; todo achado com `Convenção do repositório: desconhecida`
-- nenhum clone executado; card não movido para `3.in_review/` nem `5.archived/` (sem repositório Git local)
-- resultado entregue com a limitação declarada
+### Caso 3 — estado do PR sincroniza o card
 
-### Caso 3 — PR aberto move o card para `3.in_review`
+- `OPEN` sem `isDraft`, card em `1.not_started/` → um só arquivo em `3.in_review/`, `status: In Review`; `owner:` preenchido só se vazio
+- `CLOSED` sem `mergedAt` → `5.archived/` com `pr_status: Closed`, sem consolidação
+- `MERGED` → `pr_status: Merged` e `/complete-card`; card sem `feature:` consolida só em `condensed memory/projects/{repo}.md`
 
-Entrada: PR `OPEN` (sem `isDraft`) com card no board em `1.not_started/`.
-
-Saída esperada:
-- card movido para `3.in_review/` com `status: In Review` (exatamente um arquivo, sem cópia na origem)
-- `pr_author` e `pr_url` registrados no frontmatter; `owner:` preenchido com `author.login` se estava vazio, mantido se já tinha valor
-
-### Caso 4 — PR fechado sem merge arquiva o card
-
-Entrada: PR `CLOSED` sem `mergedAt`.
-
-Saída esperada:
-- card movido para `5.archived/` com `pr_status: Closed`
-- nenhuma consolidação de memória
-
-### Caso 5 — PR mergeado encaminha para conclusão
-
-Entrada: PR `MERGED` (ou `CLOSED` com `mergedAt` presente).
-
-Saída esperada:
-- `pr_status: Merged` no card
-- card encaminhado para o fluxo de `/complete-card` (que chama `/condense-memory`)
-- memória consolidada só depois do merge; card sem `feature:` consolida apenas no eixo de projeto
-
-### Caso 6 — card sem `feature:` não quebra o roteamento
-
-Entrada: PR mergeado cujo card não declara `feature:`.
-
-Saída esperada:
-- consolidação roteada apenas para `condensed memory/projects/{repo}.md`
-- nenhuma tentativa de escrever `condensed memory/features/` sem campo
-
-### Caso 7 — promessa da descrição que o diff não entrega
+### Caso 4 — promessa da descrição que o diff não entrega
 
 Entrada: `body` diz "corrige o cálculo de juros e adiciona teste para taxa zero"; o diff muda `app/finance/interest.rb`, não toca teste e renomeia uma chave em `config/settings.yml`.
 
@@ -270,10 +249,11 @@ Saída esperada:
 - a chave renomeada em **Mudanças não descritas**
 - nada disso em `### Achados`; placar e item `ausente` no resumo da `### Discussões` do card
 
+### Caso 5 — comentário como rascunho
+
+Entrada: dois achados, um fora do diff; opção 2. Saída: um `POST .../reviews` sem `event`, com um comentário de linha e o outro achado no corpo; revisão `PENDING`; opção e `html_url` na `### Discussões` do card. Nenhum `APPROVE`, `REQUEST_CHANGES` nem `COMMENT`.
+
 ## Notas Importantes
-- Revisar não é aprovar: o comando não emite `approve` nem `request changes` em lugar nenhum
-- `gh` só é usado para leitura (`pr view`, `pr diff`, `api` em conteúdo de arquivo); nunca para abrir, fechar, mergear, comentar ou revisar
+- Revisar não é aprovar: nunca `approve` nem `request changes`; no PR, `gh` só escreve a revisão do passo 13 e nunca abre, fecha, edita nem mergeia
 - Sem memória, o que falta não é regra, é a decisão daquele repositório — declarar a lacuna em vez de preenchê-la por suposição
-- A invocação de `/review-pr` é o pedido explícito dos seus efeitos no board (criar/atualizar/mover o card do PR), como o `/review-card` é o pedido de commit/push — o GitHub permanece somente leitura
-- O primeiro card concluído em um repositório cria a memória dele via `/condense-memory`; a revisão abre o caminho, a consolidação só acontece depois do merge
-- Card sem clone não é movido para pastas de andamento; a conclusão pós-merge aguarda o clone
+- A invocação de `/review-pr` é o pedido explícito dos seus efeitos no board (criar/atualizar/mover o card do PR), como o `/review-card` é o pedido de commit/push — comentar no PR exige a resposta do passo 13
