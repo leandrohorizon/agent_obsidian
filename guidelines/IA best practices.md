@@ -83,7 +83,8 @@ resumo do §1.2, e só o resumo entra na sessão cara.
 - O resumo do leitor tem formato fixo, com os campos que a sessão principal
   usa para decidir (`work_type`, `branch:`, `path`) copiados literalmente: se a
   sessão precisa reler o card para agir, a delegação não economizou nada.
-- **`model:` no card** escolhe o modelo do subagente que executa o card: o
+- **`complexity:` no card** diz o quanto o trabalho é difícil, e a ferramenta
+  traduz em modelo do subagente que executa o card (§1.7): o
   `/orchestrate-cards` usa direto; o `/work-on-card` pergunta se executa num
   subagente com esse modelo ou na própria sessão, com o modelo dela. A sessão
   nunca troca o próprio modelo — o campo só vale onde há subagente.
@@ -95,8 +96,8 @@ toda ferramenta tem os mesmos recursos. Três capacidades mudam o fluxo:
 
 | Capacidade | Usada em | Sem ela |
 |---|---|---|
-| Subagente (sessão separada que executa e devolve um resumo) | exploração (§1.2), `/orchestrate-cards`, `/work-on-card` com `model:` | executar na própria sessão |
-| Subagente com modelo próprio | `model:` do card (§1.5) | executar com o modelo da sessão |
+| Subagente (sessão separada que executa e devolve um resumo) | exploração (§1.2), `/orchestrate-cards`, `/work-on-card` com `complexity:` | executar na própria sessão |
+| Subagente com modelo próprio | `complexity:` do card (§1.7) | executar com o modelo da sessão |
 | Leitura isolada (`context: fork` no frontmatter do comando) | `/load-context-read`, `/board-status` | o comando roda na própria sessão e devolve o mesmo resumo |
 
 **Capacidade ausente = executar na própria sessão**, avisando numa linha
@@ -109,6 +110,30 @@ Qual ferramenta tem qual capacidade: matriz em
 `docs/agent_obsidian/investigations/universal-agent-skills.md` §2, no vault. O
 que muda de uma ferramenta para outra no formato dos comandos fica no adapter
 (`scripts/sync_skills.py`), não nos `commands/*.md`.
+
+### 1.7 Complexidade do card e modelo
+
+O card diz o quanto o trabalho é difícil, não qual modelo usar. Cada ferramenta
+traduz a complexidade no modelo do subagente que executa o card.
+
+| `complexity:` | Quando | Claude Code | Copilot, Gemini CLI, Codex CLI |
+|---|---|---|---|
+| `low` | mudança mecânica e bem especificada (renomear, ajustar texto, seguir um padrão já existente) | `haiku` | modelo da sessão |
+| `medium` | implementação com julgamento local | `sonnet` | modelo da sessão |
+| `high` | desenho que atravessa arquivos ou decisões em aberto | `opus` | modelo da sessão |
+
+- Ordem: `low` < `medium` < `high`. Num grupo de PR do `/orchestrate-cards`,
+  vale a maior do grupo, porque um subagente executa todos.
+- Campo legado: `model: haiku | sonnet | opus` é lido como `low | medium | high`.
+  Com os dois campos, vale `complexity:`. Os cards antigos não são migrados.
+- Campo vazio → modelo da sessão. Valor fora da lista → avisar numa linha e usar
+  o modelo da sessão.
+- "Modelo da sessão" é o fallback do §1.6: a matriz da investigação não
+  confirma escolha de modelo por subagente nessas ferramentas. Ao confirmar,
+  preencher a coluna.
+- A tradução do Claude Code também está nos comandos que leem o campo
+  (`/work-on-card`, `/orchestrate-cards`): a escolha do modelo não depende de
+  esta diretriz estar carregada na etapa.
 
 ## 2. Uso eficiente de ferramentas
 
