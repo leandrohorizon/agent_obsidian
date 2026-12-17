@@ -24,7 +24,7 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
      - Se não existe ou `current_card` é null, pedir ao usuário o nome do card
 
 3. **Ler e validar o card:**
-   - Se veio do `.agent_obsidian`, usar o path direto: Read `current_card.path`
+   - Se veio do `.agent_obsidian`, usar o path direto: ler `current_card.path`
    - Se o argumento é caminho de card (`guidelines/conduct.md` §Movimentação de cards no board), ler esse arquivo direto — sem busca e sem pedir o nome
    - Se foi passado nome, procurar **recursivamente** em
      `$OBSIDIAN_VAULT_PATH/board/3.in_review/` e `2.in_progress/`
