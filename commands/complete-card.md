@@ -58,10 +58,10 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
 
 5. **Verificar pós-deploy (antes de mover para `4.done`):**
    - Aplicável somente a `implementation`. `report`, `investigation`, `experiment` e `epic` pulam este passo
-   - **Dois testes combinados** decidem se a seção vale. Os dois precisam ser verdadeiros:
-     - **Teste 1 — o projeto tem deploy:** existe evidência no repositório (`.github/workflows/*deploy*.yml`, `docker-compose*.yml`, `Procfile`, hook `post-receive`) ou na memória (`condensed memory/projects/{projeto}.md` e `condensed memory/features/{feature}.md` descrevendo deploy)
-     - **Teste 2 — a mudança é observável em execução:** algo muda em log, resposta de endpoint, estado de banco, agendamento ou consumo de recurso. Refactor sem mudança de comportamento, documentação e typo **não** passam
-     - Falhou qualquer um dos dois → a verificação não se aplica. Informar o motivo no resumo final, **não** escrever nada em "Conhecimento Adquirido pela IA" e seguir para o passo 6
+   - **A avaliação já vem do refinamento** (`guidelines/IA best practices.md` §7, que guarda os dois testes):
+     - Linha `**Não se aplica:** …` → aceitar sem reavaliar do zero; reavaliar só se o card mudou de escopo desde então. Informar o motivo no resumo final, **não** escrever nada em "Conhecimento Adquirido pela IA" e seguir para o passo 6
+     - Tabela preenchida → seguir abaixo
+     - **Seção vazia (card antigo, nunca avaliado)** → avaliar agora pelos dois testes; falhou algum → mesmo caminho da linha "Não se aplica"
    - **Ler a seção `### Verificação Pós-Deploy` do card.** Cada item precisa de onde olhar, o que se espera ver, janela e critério de falha. Item sem "onde olhar" ou sem critério de falha **não é executado**: perguntar ao usuário em vez de inferir (`conduct.md` §Honestidade técnica)
    - **A consulta mora na memória, não no card.** Seguir o ponteiro que o card faz (ex: `condensed memory/features/deploy-n8n.md`, §"Validação de memória pós-deploy (três sinais)" e §"Retenção de imagens e rollback"). Não duplicar a consulta no card nem inventar caminho novo
    - **Esperar o deploy, com janela limitada:**

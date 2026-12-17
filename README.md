@@ -304,6 +304,11 @@ execução ganha a seção `### Verificação Pós-Deploy`, **fora** de `### Tar
 declara onde olhar, o que se espera ver, a janela de observação e o critério de
 falha — e aponta para a memória que já registra a consulta, em vez de duplicá-la.
 
+A avaliação acontece no `/refine-card`: passando os dois testes a tabela é preenchida;
+falhando algum, grava-se `**Não se aplica:** {motivo}`. Seção vazia significa "ainda não
+avaliado". O `/work-on-card` atualiza a seção se o trabalho revelar algo novo, e o
+`/review-card` confere antes do PR.
+
 A verificação tem dois tempos:
 
 - **Imediata** (log depois do deploy, uptime, healthcheck, estado no banco) roda

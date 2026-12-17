@@ -129,6 +129,12 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
       - Existem trade-offs ou alternativas a considerar?
       - Há pontos ambíguos que precisam ser esclarecidos?
 
+   e) **Verificação Pós-Deploy (somente `implementation`):**
+      - Aplicar os dois testes de `guidelines/IA best practices.md` §7, lendo a memória de projeto/feature já carregada e procurando evidência de deploy no repositório
+      - Passaram os dois → preencher a tabela da seção, apontando para a memória que guarda as consultas; falhou algum → gravar `**Não se aplica:** {teste e motivo}`
+      - Perguntar ao usuário só quando o teste 1 não puder ser decidido pela memória nem pelo repositório
+      - Seção já avaliada (tabela ou linha "Não se aplica") não é reavaliada, salvo se o escopo mudou
+
 6. **Identificar pontos nebulosos e gerar dúvidas:**
 
    Para cada ponto identificado, formular dúvidas específicas:

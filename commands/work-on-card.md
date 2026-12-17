@@ -165,7 +165,10 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
 5. **Analisar tarefas:**
    - Identificar todos os checkboxes `- [ ]` na seção `### Tarefas` do card
      (a seção `### Verificação Pós-Deploy` é executada pelo `/complete-card`,
-     depois do deploy — não é tarefa deste comando)
+     depois do deploy — não é tarefa deste comando, mas, se o trabalho revelar
+     comportamento observável em execução que ela não cobre, ou tornar um item
+     obsoleto, atualizar a seção e registrar o motivo em Discussões, sem pedir
+     licença — `guidelines/IA best practices.md` §7)
    - Listar as tarefas pendentes
    - Priorizar tarefas não completadas
 

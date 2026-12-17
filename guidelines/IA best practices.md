@@ -247,6 +247,20 @@ devolve 36,4 KB (42%). **Faixas contíguas não são leitura enxuta** — `[1,18
 - Tarefa cujo efeito é verificar o que o fluxo já verifica é removida, não mantida.
 - Vale ao criar card, ao refinar card e ao ajustar as tarefas de um card em andamento.
 
+### `### Verificação Pós-Deploy` — avaliada no refinamento
+
+A seção **nunca fica ambígua**: vazia significa "ainda não avaliado". Quem avalia
+é o `/refine-card` (e, se o card nasceu sem refino, o `/review-card` antes do PR).
+**Dois testes**, os dois verdadeiros para a seção valer:
+
+1. **O projeto tem deploy:** evidência no repositório (`.github/workflows/*deploy*.yml`, `docker-compose*.yml`, `Procfile`, hook `post-receive`) ou na memória (`condensed memory/projects/{projeto}.md` e `condensed memory/features/{feature}.md`).
+2. **A mudança é observável em execução:** algo muda em log, resposta de endpoint, estado de banco, agendamento ou consumo de recurso. Refactor sem mudança de comportamento, documentação e typo **não** passam.
+
+- Os dois passam → preencher a tabela do template (`templates/card/implementation.md`), com o ponteiro para a memória que guarda as consultas.
+- Algum falha → uma linha: `**Não se aplica:** {teste 1 ou 2 e por quê}`.
+- Durante o `/work-on-card`, se o trabalho revelar comportamento observável que a seção não cobre, ou tornar um item obsoleto, atualizar a seção e registrar o motivo em Discussões — é documentação do próprio card.
+- Card antigo com a seção vazia: o `/complete-card` avalia os dois testes ali.
+
 ### `### Discussões` é log, e log tem teto
 
 `### Discussões` acumula uma entrada por sessão e cresce sem limite. Medição no
