@@ -73,7 +73,10 @@ porque pergunta ao usuário e tem efeito colateral (checkout, pull,
      - Atualizar a branch com o remoto: executar `git pull` na branch do card.
        Se falhar (conflito, sem upstream ou sem remote), parar e reportar; não
        seguir com contexto de uma branch desatualizada ou em conflito. Se não
-       houver remote configurado, avisar e seguir (não há o que puxar).
+       houver remote configurado, avisar e seguir (não há o que puxar). No
+       repositório ainda não publicado (`unpublished: true` em
+       `projeto:` do resumo), não fazer pull: avisar e seguir
+       (`guidelines/conduct.md` §Repositório ainda não publicado).
    - Atualizar `.agent_obsidian.current_card` com `name` e `path` do resumo — o
      `path` já é a localização real, inclusive de card movido. Preservar os
      outros campos (`version`, `vault_path`, `guidelines_path`,
@@ -92,7 +95,7 @@ porque pergunta ao usuário e tem efeito colateral (checkout, pull,
    **Estado:** {Not Started|In Progress|In Review|Done}
    **Localização:** board/{pasta}/
    **Branch:** {branch-atual} {✅ sincronizada com o card | ⚠️ divergente (card: {branch-do-card})}
-   **Pull:** {✅ atualizada com o remoto | ⚠️ falhou: {motivo} | — sem remote}
+   **Pull:** {✅ atualizada com o remoto | ⚠️ falhou: {motivo} | — sem remote | — não publicado}
    **Estado (.agent_obsidian):** {✅ atualizado | ✅ já estava correto}
 
    ## Resumo da Tarefa
