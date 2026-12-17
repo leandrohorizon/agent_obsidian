@@ -171,7 +171,8 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
    - Remover `<worktree>/.agent_obsidian`, criado pelo `/start-card` dentro da
      worktree: é untracked e impede a remoção limpa
    - Executar, **do repositório principal** (o caminho vem no prompt do
-     subagente): `git -C {repo-principal} worktree remove {worktree}`
+     subagente ou, sem subagente, do passo 8 do `/orchestrate-cards`):
+     `git -C {repo-principal} worktree remove {worktree}`
      - Recusa por arquivo não commitado → **não forçar** com `--force`: reportar
        o que sobrou e deixar a decisão com o usuário (`guidelines/conduct.md`)
    - A branch `feature/{nome-do-card}` **não** é apagada aqui: o `/complete-card`

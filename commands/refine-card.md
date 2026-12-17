@@ -71,7 +71,8 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
       - Quando a exploração atravessa vários arquivos — fluxo entre camadas, todos
         os usos de um símbolo, comparação de alternativas —, delegar ao subagente
         de exploração com o contrato de `guidelines/IA best practices.md` §1.2:
-        volta conclusão e `arquivo:linha`, não o conteúdo dos arquivos
+        volta conclusão e `arquivo:linha`, não o conteúdo dos arquivos; sem
+        subagente, na própria sessão (§1.6)
 
 4. **Validar/preencher `feature:` no frontmatter:**
    - Para `experiment`, manter `feature:` vazio e não sugerir arquivos de

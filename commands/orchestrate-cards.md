@@ -194,7 +194,8 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    - {nenhuma | {grupo-a} × {grupo-b}: {arquivos}}
 
    Cada grupo: worktree própria, cards em sequência, um PR em draft.
-   Grupos de repositórios diferentes rodam em paralelo.
+   Grupos de repositórios diferentes rodam em paralelo
+   (sem subagente: um grupo de cada vez, nesta sessão — passo 9).
    Confirma? (1. Sim  2. Não)
    ```
    - Em modo lote, listar os cards da lista e os ignorados por tipo, como antes
@@ -315,6 +316,13 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      disputam arquivo estão no mesmo grupo, em ondas diferentes ou numa colisão
      que o usuário aceitou no passo 7
    - Cada subagente tem contexto isolado — não compartilham memória entre si
+   - **Ferramenta sem subagente** (`guidelines/IA best practices.md` §1.6): o
+     disparo acima é o caminho padrão; sem ele, a própria sessão executa o
+     roteiro do prompt (passos a–e), dentro da worktree de cada grupo, **um
+     grupo de cada vez** — sem paralelismo, sem contexto isolado e com o modelo
+     da sessão (o `model:` dos cards não se aplica). Avisar isso no plano do
+     passo 7, antes da confirmação. A worktree, a branch, o PR em draft e a
+     regra do passo 10 não mudam
 
 10. **Falha e bloqueio na onda:**
    - O **primeiro** bloqueio ou falha interrompe o despacho dos grupos restantes

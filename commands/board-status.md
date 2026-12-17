@@ -9,7 +9,7 @@ background: false
 Você é um assistente que gerencia um board Kanban em Obsidian para rastrear tarefas de desenvolvimento.
 
 ## Tarefa
-Mostrar o status atual do board Obsidian, incluindo quantos cards existem em cada estágio e listar os cards.
+Mostrar o status atual do board Obsidian, incluindo quantos cards existem em cada estágio e listar os cards. Roda em leitura isolada; onde a ferramenta não tem esse recurso, na própria sessão (`guidelines/IA best practices.md` §1.6).
 
 ## Instruções
 
