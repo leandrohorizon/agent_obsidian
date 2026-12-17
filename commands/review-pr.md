@@ -45,7 +45,7 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
      - preencher `pr_url:` com a URL do PR, e `pr_author:` e `owner:` com `author.login` do `gh pr view` — o dono do card é o autor do PR — e `origin: user` (a ideia é do autor do PR)
      - preencher `feature:` — listar os `.md` existentes em `condensed memory/features/` (ignorar `.gitkeep`) e sugerir a feature mais próxima, aceitando feature nova quando não houver correspondência
      - montar `### Tarefas` conforme `guidelines/IA best practices.md` §7: registrar comportamento e teste a **escrever**, não passo já garantido pelo fluxo
-     - destino: `0.backlog/` quando não houver clone em `~/workspace/{repo}`; `1.not_started/` quando houver clone (o estado é sincronizado no passo 9)
+     - destino: `1.not_started/`, com ou sem clone — o passo 9 move pelo estado do PR
    - Se o card existir, atualizá-lo em vez de criar outro: registrar/atualizar `pr_author` (fonte: `author.login`), preencher `owner:` com `author.login` **só quando estiver vazio** — card que já tem dono não troca de dono — e preservar os demais campos (inclusive `origin:`, que nunca muda em card existente) e o estado atual
 
 4. **Classificar o caso do repositório:**
@@ -140,7 +140,7 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
    - `CLOSED` sem `mergedAt` (fechado sem merge): mover o card para `5.archived/` e registrar `pr_status: Closed`
    - `MERGED` (`state: MERGED` ou `mergedAt` presente): registrar `pr_status: Merged` e encaminhar para o fluxo de conclusão (passo 10)
    - PR reaberto após fechado: reavaliar pelo estado atual; se o card estava em `5.archived/`, devolvê-lo à pasta correspondente ao novo `state`
-   - Card em `0.backlog/` sem clone: atualizar `pr_url`, `pr_author`, `owner` (só se vazio), `pr_status` e o registro da revisão, mas **não** mover para `3.in_review/` nem `5.archived/` — pastas de andamento exigem repositório Git local; registrar a limitação no resultado
+   - Sem clone, o card segue o estado do PR do mesmo jeito — a pasta reflete o PR, não o repositório local; card antigo em `0.backlog/` também é movido. Só a conclusão (passo 10) espera o clone
    - Se o card movido for o `current_card` ativo de outro projeto, corrigir o `current_card.path` do `.agent_obsidian` do projeto dono após mover
 
 10. **PR mergeado — alimentar a memória:**
@@ -185,7 +185,7 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
     - {arquivo da memória} › {item} → {o que passa a valer} (`{caminho}:{linha}`), ou "nenhuma"
 
     ### Limitações desta revisão
-    - {convenção do repositório desconhecida, arquivo ignorado, hunk não lido, card sem clone não movido, PR sem descrição, ...}
+    - {convenção do repositório desconhecida, arquivo ignorado, hunk não lido, PR sem descrição, ...}
 
     ### Próximos passos
     - {card criado/atualizado, sincronização de estado aplicada, correções esperadas do autor, /complete-card pendente após merge}
@@ -218,9 +218,9 @@ Casos que o comando precisa acertar. Servem como roteiro de conferência após e
 
 Entrada: repo clonado com memória; diff adiciona `# valida o input` num método novo. Saída: achado Média em `{caminho}:{linha}`, regra `guidelines/code guidelines.md` §Comentários, classe guideline do vault, com evidência, por que procede e como verificar. Sem a seção citada seria sugestão, não achado.
 
-### Caso 2 — PR sem card e sem clone cria card no backlog
+### Caso 2 — PR sem card e sem clone vai para revisão
 
-Entrada: URL de PR sem clone nem card. Saída: card `implementation` em `0.backlog/` com `repo:`, `pr_url:`, `pr_author:`/`owner:` (= `author.login`) e `origin: user`; achados só do diff e das guidelines, todos com convenção `desconhecida`; nenhum clone; card não movido; limitação declarada.
+Entrada: URL de PR sem clone nem card. Saída: card `implementation` em `3.in_review/` (PR `OPEN`) com `repo:`, `pr_url:`, `pr_author:`/`owner:` (= `author.login`) e `origin: user`; achados só do diff e das guidelines, todos com convenção `desconhecida`; nenhum clone; limitação da convenção declarada.
 
 ### Caso 3 — estado do PR sincroniza o card
 
