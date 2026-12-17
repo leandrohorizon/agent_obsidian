@@ -49,7 +49,14 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    - Para `experiment` e `epic`, não executar nenhum comando Git
 
 4. **Validar completude:**
-   - Para `implementation`: todas as tarefas **da seção `### Tarefas`** (a seção `### Verificação Pós-Deploy` não entra nesta validação — verificação pode falhar sem que o card deixe de estar concluído), "Descrição Técnica do que Foi Feito", "Conhecimento Adquirido pela IA" e PR (`pr_url`) conforme o fluxo existente
+   - Para `implementation`: **PR (`pr_url`) merged é o único bloqueio** — PR ausente ou não mergeado interrompe o comando (o trabalho não acabou). Com o PR mergeado, **o card vai para `4.done` sempre**: pendência ou problema não segura o card, vira trabalho novo:
+     - **Tarefa pendente** (`- [ ]` de `### Tarefas`; a seção `### Verificação Pós-Deploy` não entra) → **criar direto, sem pedir confirmação,** um card de continuação (formato abaixo)
+     - **"Descrição Técnica do que Foi Feito" ou "Conhecimento Adquirido pela IA" vazios** → preencher a partir do PR (`gh pr view --json title,body`) e dos commits da branch, sem perguntar (passo 6)
+   - **Card de continuação** (somente `implementation` com PR mergeado):
+     - Título `{título original} — continuação`; antes de criar, procurar no board (recursivo, todas as pastas de estado) card com esse título — se existir, reaproveitá-lo em vez de duplicar (o comando pode rodar duas vezes)
+     - Criar em `board/1.not_started/{mesma subpasta de projeto}/` a partir de `templates/card/implementation.md`: `repo:` e `feature:` herdados, `origin: ai`, `created:` de hoje, `depends_on: ["[[{card original}]]"]`; o card original ganha o link em `dependents`
+     - `### Descrição` aponta o card de origem e o PR (`pr_url`) e diz por que o trabalho passou adiante; `### Tarefas` leva só as tarefas que faltaram, e `### Verificação Pós-Deploy` fica vazia para o `/refine-card` avaliar
+     - No card original, cada tarefa pendente ganha o marcador ` → [[{título original} — continuação]]` (continua `- [ ]`: o histórico preserva o que não foi feito aqui)
    - Para `report`: todas as tarefas concluídas, documento presente em `docs/{projeto}/reports/` no vault e caminho registrado em "Documento Produzido"
    - Para `investigation`: todas as tarefas concluídas; descobertas, conclusões e referências registradas em "Descobertas e Conclusões" e "Referências"; documento em `docs/{projeto}/investigations/` é opcional
    - Para `experiment`: todas as tarefas concluídas; ferramenta e resultado presentes na pasta atual; caminho relativo e instruções de uso registrados em "Ferramenta e Resultado"
@@ -67,20 +74,21 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    - **Esperar o deploy, com janela limitada:**
      - Antes de verificar, confirmar que o deploy já rodou, pelo sinal que o card declara (ex: uptime do container, `gh run list`/`gh run watch` do workflow, hora do último deploy). Não presumir pelo horário do merge: deploy e merge são eventos diferentes
      - Polling com janela explícita e curta — alguns minutos, nunca mais que um turno. Esperar em silêncio por horas não é opção
-     - **Janela fechada sem deploy → NÃO concluir.** Parar o `/complete-card` aqui: sem atualizar `status`/`completed`, sem mover o card, sem limpar `.agent_obsidian`, sem Git, sem memória. Informar o que foi tentado e pedir ao usuário que chame o `/complete-card` de novo quando o deploy tiver rodado
+     - **Janela fechada sem deploy → concluir mesmo assim.** Todos os itens viram arquivo em `tasks/` (com prazo, `templates/tasks/verificacao-pos-deploy.md`), registrados como `pendente (arquivo em tasks/)`, e o comando segue para o passo 6. O `/check-tasks` verifica depois; o card não fica esperando em `3.in_review`
    - **Classificar cada item em imediato ou com prazo:**
      - **Imediato** — observável na sessão (log recém-escrito, healthcheck, uptime, estado no banco). Executar agora e registrar o desfecho na própria linha: `verificado` ou `falhou`
      - **Com prazo** — só faz sentido depois de um intervalo ("até as próximas 24h"). Não executar agora: gravar o arquivo em `tasks/` seguindo `templates/tasks/verificacao-pos-deploy.md`, com data de vencimento, e registrar a linha como `pendente (arquivo em tasks/)`
    - **Leitura de ambiente — decisão registrada.** Invocar o `/complete-card` **é** o pedido explícito de leitura do ambiente exigido por `conduct.md` §Ambientes, com três limites: (a) somente consultas de leitura; (b) somente as declaradas na seção do card; (c) comando fora da lista ou que escreva em qualquer ambiente → **parar e perguntar**. Anunciar cada leitura antes de executar, para a origem do dado ficar rastreável
    - **Desfecho por item:**
      - `verificado` → registrar o que foi observado, na linha e em "Conhecimento Adquirido pela IA"
-     - `falhou` → **sugerir** o card de correção antes de continuar (propor título, repositório e escopo; criar com `/create-card` somente se o usuário confirmar, gravando `origin: ai`) e **seguir** com a conclusão independentemente da resposta. A falha **não bloqueia** o `4.done` nem a consolidação
+     - `falhou` → **criar direto** o card de correção, sem pedir confirmação (`implementation` em `1.not_started/{mesma subpasta}`, título `{título original} — correção`, `repo:`/`feature:` herdados, `origin: ai`, `depends_on` no card original, com o item que falhou e o que foi observado; mesma checagem de duplicidade do card de continuação) e **seguir** com a conclusão. A falha **não bloqueia** o `4.done` nem a consolidação
      - `pendente com prazo` → arquivo em `tasks/`, e o card segue concluindo
    - **Escrever o resultado em "Conhecimento Adquirido pela IA":** uma entrada curta por desfecho imediato, com o que foi observado, onde e quando. É o que a consolidação lê — verificação não registrada aqui não chega à memória
    - **Oferecer o agendador (nunca silencioso):** para cada arquivo gravado em `tasks/`, oferecer o **agendador da ferramenta em uso** (tabela de `guidelines/IA best practices.md` §1.6) que chama o `/check-tasks` na data de vencimento, e cron/Agendador de Tarefas do sistema como opção que vale para qualquer ferramenta. Criar somente com aprovação explícita. Sem agendador disponível ou não confirmado para a ferramenta, **não** criar nada: informar que o disparo ficou a cargo do usuário (chamada manual do `/check-tasks` ou cron/Agendador de Tarefas apontando para ele)
 
 6. **Completar documentação:**
-   - Se algo estiver faltando, perguntar ao usuário ou completar automaticamente
+   - `implementation` com PR mergeado: preencher "Descrição Técnica do que Foi Feito" e "Conhecimento Adquirido pela IA" vazias a partir do PR e dos commits, **sem perguntar**
+   - Demais tipos: se algo estiver faltando, perguntar ao usuário ou completar automaticamente
 
 7. **Atualizar frontmatter do card:**
    - Atualizar campos no frontmatter YAML:
@@ -146,6 +154,8 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    📊 Resumo:
    - Tarefas completadas: X
    - PRs merged: Y
+   - Cards criados: {continuação/correção com link, ou nenhum}
+   - Itens enviados para tasks/: {arquivos, ou nenhum}
    - Conhecimento documentado: ✅
    - Verificação pós-deploy: {não se aplica (motivo) | N imediata verificada | N falhou | N com prazo em tasks/}
 
@@ -154,7 +164,8 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    - Aprendizados disponíveis para futuras tarefas
    ```
    - Usar o resumo de branch e memória acima somente para `implementation`
-   - Sempre informar o desfecho da verificação pós-deploy para `implementation`: quando não se aplica, dizer qual dos dois testes falhou; quando tem item falhando, repetir a sugestão de card de correção; quando a janela de deploy fechou, dizer que o card **não** foi concluído e que a chamada deve ser repetida
+   - Sempre informar o desfecho da verificação pós-deploy para `implementation`: quando não se aplica, dizer qual dos dois testes falhou; quando tem item falhando, citar o card de correção criado; quando a janela de deploy fechou, dizer que os itens foram para `tasks/` e o card foi concluído mesmo assim
+   - Sempre listar os cards de continuação/correção criados e as tarefas pendentes que foram passadas adiante
    - Para `report` e `investigation`, informar o caminho dos documentos no vault e que nenhum Git foi executado; memória de relatório: não aplicável; investigação: indicar se o usuário confirmou ou recusou a consolidação
    - Para `experiment`, informar que o card foi concluído sem Git ou consolidação de memória e que os artefatos continuam na pasta atual até limpeza manual
    - Para `epic`, informar quantos cards filhos foram concluídos, que nenhum Git foi executado e que a coordenação terminou
@@ -162,6 +173,7 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
 ## Notas Importantes
 - Não delete informações ao mover o card, preserve todo o histórico
 - A verificação pós-deploy é o passo 5: ela roda **antes** do movimento para `4.done`, porque depois dele o card está concluído e a memória já foi escrita. Nenhum estado novo no board representa "aguardando verificação" — o que não é imediato vira arquivo em `tasks/`
+- Em `implementation`, PR mergeado = card em `4.done`, sempre; só o PR não mergeado bloqueia. Pendências e falhas viram card novo (`origin: ai`), criado sem confirmação e citado no resumo
 - Não criar o agendamento em silêncio: sem aprovação do usuário, só gravar em `tasks/` e informar que o disparo ficou com ele
 - Para relatórios e investigações, informar que os documentos no vault são alterações locais e não foram commitados
 - Para experimentos, não apagar os artefatos ao concluir; a limpeza é manual
