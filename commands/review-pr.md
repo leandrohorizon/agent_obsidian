@@ -1,11 +1,11 @@
 ---
-description: Revisa um Pull Request, próprio ou de terceiro, com as guidelines e a memória do projeto, devolvendo achados com arquivo, linha, severidade e regra citada, e mantém o card do PR sincronizado. Use quando receber um número ou URL de PR para revisar.
+description: Revisa um Pull Request, próprio ou de terceiro, com as guidelines e a memória do projeto, devolvendo achados com arquivo, linha, severidade e regra citada, confere se o código entrega o que a descrição do PR promete e mantém o card do PR sincronizado. Use quando receber um número ou URL de PR para revisar.
 ---
 
 Você é um assistente que revisa Pull Requests usando as guidelines do vault e as memórias do projeto.
 
 ## Tarefa
-Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver achados com arquivo, linha, severidade e a **regra citada** que sustenta cada um e manter o card do PR sincronizado com o ciclo de vida dele: todo PR tem um card no board, atualizado automaticamente e roteado para a memória quando mergeado.
+Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver achados com arquivo, linha, severidade e a **regra citada** que sustenta cada um, conferir se o diff entrega o que a descrição do PR promete e manter o card do PR sincronizado com o ciclo de vida dele: todo PR tem um card no board, atualizado automaticamente e roteado para a memória quando mergeado.
 
 ## Argumentos
 - `<pr>`: (Obrigatório) Número ou URL do PR a revisar
@@ -39,13 +39,13 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
 3. **Localizar ou criar o card do PR (todo PR tem um card):**
    - Procurar no board o card cujo frontmatter `pr_url` aponta para este PR: `grep -rl "pull/<n>" "{vault}/board"` e confirmar o campo `pr_url` completo — `pull/<n>` pode casar PR de outro repositório, então validar a URL inteira. Procurar também na seção legada de PRs do corpo quando o frontmatter não tiver `pr_url`
    - Se mais de um card apontar para o mesmo PR, **parar e perguntar** qual vale
-   - Se houver card: ler pela leitura enxuta (`guidelines/IA best practices.md` §6) e usar `repo:`, `feature:`, `pr_author` e `### Descrição` como fonte de intenção do autor; derivar a memória de feature do `feature:` com `get_feature_memory_path()` (`commands/lib/common.sh`), carregando-a só se o campo e o arquivo existirem
+   - Se houver card: ler pela leitura enxuta (`guidelines/IA best practices.md` §6) e usar `repo:`, `feature:`, `pr_author` e `### Descrição` como fonte de intenção do autor (usada no passo 8); derivar a memória de feature do `feature:` com `get_feature_memory_path()` (`commands/lib/common.sh`), carregando-a só se o campo e o arquivo existirem
    - Se não houver card, **criar um card** `work_type: implementation` a partir de `templates/card/implementation.md`, mesmo que a revisão não encontre problema:
      - preencher `repo:` com a URL do repositório do PR e `work_type: implementation`
      - preencher `pr_url:` com a URL do PR, e `pr_author:` e `owner:` com `author.login` do `gh pr view` — o dono do card é o autor do PR — e `origin: user` (a ideia é do autor do PR)
      - preencher `feature:` — listar os `.md` existentes em `condensed memory/features/` (ignorar `.gitkeep`) e sugerir a feature mais próxima, aceitando feature nova quando não houver correspondência
      - montar `### Tarefas` conforme `guidelines/IA best practices.md` §7: registrar comportamento e teste a **escrever**, não passo já garantido pelo fluxo
-     - destino: `0.backlog/` quando não houver clone em `~/workspace/{repo}`; `1.not_started/` quando houver clone (o estado é sincronizado no passo 8)
+     - destino: `0.backlog/` quando não houver clone em `~/workspace/{repo}`; `1.not_started/` quando houver clone (o estado é sincronizado no passo 9)
    - Se o card existir, atualizá-lo em vez de criar outro: registrar/atualizar `pr_author` (fonte: `author.login`), preencher `owner:` com `author.login` **só quando estiver vazio** — card que já tem dono não troca de dono — e preservar os demais campos (inclusive `origin:`, que nunca muda em card existente) e o estado atual
 
 4. **Classificar o caso do repositório:**
@@ -124,27 +124,37 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
    - Máximo de 5 sugestões, ordenadas por impacto; o que não couber é descartado, não resumido
    - Item sem alternativa concreta ou sem teste possível é descartado em silêncio
 
-8. **Sincronizar o card com o estado do PR:**
+8. **Conferir a aderência do diff à descrição:**
+
+   Os passos 6 e 7 dizem se o código segue as regras; este, se faz o que o PR afirma. Promessa não cumprida não tem regra citável: não é achado nem sugestão e não recebe severidade.
+
+   - **Fontes:** o `body` do PR e a `### Descrição` do card **só se o card já existia** — card criado no passo 3 nasceu do próprio PR
+   - **Promessa** é cada afirmação verificável do que o PR faz (comportamento, correção, componente, teste, migração, documentação); checklist só quando marcado (`- [x]`). Motivação, links e template vazio não contam. `body` e card divergindo no escopo viram um item próprio
+   - **Desfecho** de cada promessa: `entregue` / `parcial` (com `{caminho}:{linha}` no head do PR e, no parcial, o que falta), `ausente` (onde se procurou) ou `não verificável` (depende de execução ou arquivo sem `patch`; dizer o motivo)
+   - **Mudanças não descritas:** o que o diff altera de forma relevante sem promessa que cubra, por assunto, com `{caminho}:{linha}`; ignorados do passo 5 não entram
+   - Sem `body` nem card prévio com `### Descrição`: aderência `não avaliada`, também em `### Limitações desta revisão` — não inferir a intenção do diff
+
+9. **Sincronizar o card com o estado do PR:**
    - `OPEN` (sem `isDraft`): mover o card para `3.in_review/` e registrar `status: In Review` — vale para PRs próprios e recebidos. Seguir `guidelines/conduct.md` §Movimentação de cards: exatamente um arquivo no destino, nenhuma cópia na origem, frontmatter atualizado
    - `DRAFT` (`isDraft: true`): não mover para `3.in_review/`; registrar no card que o PR está em draft e aguardar
    - `CLOSED` sem `mergedAt` (fechado sem merge): mover o card para `5.archived/` e registrar `pr_status: Closed`
-   - `MERGED` (`state: MERGED` ou `mergedAt` presente): registrar `pr_status: Merged` e encaminhar para o fluxo de conclusão (passo 9)
+   - `MERGED` (`state: MERGED` ou `mergedAt` presente): registrar `pr_status: Merged` e encaminhar para o fluxo de conclusão (passo 10)
    - PR reaberto após fechado: reavaliar pelo estado atual; se o card estava em `5.archived/`, devolvê-lo à pasta correspondente ao novo `state`
    - Card em `0.backlog/` sem clone: atualizar `pr_url`, `pr_author`, `owner` (só se vazio), `pr_status` e o registro da revisão, mas **não** mover para `3.in_review/` nem `5.archived/` — pastas de andamento exigem repositório Git local; registrar a limitação no resultado
    - Se o card movido for o `current_card` ativo de outro projeto, corrigir o `current_card.path` do `.agent_obsidian` do projeto dono após mover
 
-9. **PR mergeado — alimentar a memória:**
+10. **PR mergeado — alimentar a memória:**
    - Após confirmar o merge (`mergedAt` presente), seguir o fluxo de `/complete-card` para o card do PR: ele valida, move para `4.done/`, limpa `current_card` (só se apontar para este card), volta à branch default, apaga a branch do card e chama `/condense-memory`
    - A consolidação roteia para a memória de projeto (`condensed memory/projects/{repo}.md`) e, quando o card declarar `feature:`, para a memória de feature; card sem `feature:` consolida só no eixo de projeto — pular o eixo de feature quando vazio
    - Consolidar apenas conhecimento duradouro e reutilizável, sem duplicações; nunca registrar conclusão ou aprendizado como definitivo antes do merge
    - `/complete-card` roda no diretório do clone; sem clone, registrar o resultado no card e informar que a conclusão aguarda o clone
 
-10. **Documentar a revisão no card do PR:**
-   - Acrescentar entrada em `### Discussões` com data, o caso do repositório, `pr_author`, o estado do PR e a contagem de achados por severidade, com o resumo de cada achado e a regra citada
+11. **Documentar a revisão no card do PR:**
+   - Acrescentar entrada em `### Discussões` com data, o caso do repositório, `pr_author`, o estado do PR e a contagem de achados por severidade, com o resumo de cada achado e a regra citada, e o placar da aderência (passo 8) com as promessas `parcial`/`ausente` e as divergências
    - O card sempre existe (passo 3); não há mais o caso "sem card"
    - Se o card estiver em `4.done/` ou `5.archived/` e o PR for reaberto, não editá-lo: registrar os achados só no resultado e avisar o usuário
 
-11. **Entregar o resultado, sem publicar nada:**
+12. **Entregar o resultado, sem publicar nada:**
 
     **Proibido publicar no GitHub:** nada de `gh pr review`, `gh pr comment`, `gh pr edit`, nem `gh api` em `.../reviews` ou `.../comments`. Consultar o PR é leitura; os achados vão para o usuário e para o card.
 
@@ -166,17 +176,24 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
     ### Sugestões sem regra ({quantidade})
     {sugestões no formato do passo 7, ou "nenhuma"}
 
+    ### Aderência à descrição ({entregues} de {total} entregues)
+    | Promessa | Fonte | Desfecho | Evidência |
+    |---|---|---|---|
+    | {afirmação} | PR / card | {desfecho do passo 8} | `{caminho}:{linha}` ou motivo |
+
+    **Mudanças não descritas:** {assunto — `{caminho}:{linha}`, ou "nenhuma"}
+
     ### Limitações desta revisão
-    - {convenção do repositório desconhecida, arquivo ignorado, hunk não lido, card sem clone não movido, ...}
+    - {convenção do repositório desconhecida, arquivo ignorado, hunk não lido, card sem clone não movido, PR sem descrição, ...}
 
     ### Próximos passos
     - {card criado/atualizado, sincronização de estado aplicada, correções esperadas do autor, /complete-card pendente após merge}
     ```
 
-12. **Confirmar o que não foi feito:**
+13. **Confirmar o que não foi feito:**
     - Nada foi publicado no PR — a leitura do estado (`gh pr view`/`gh pr diff`/`gh api`) não emite review, comentário nem mudança
     - Nenhuma condensed memory foi escrita antes do merge — a consolidação é do `/complete-card`, depois do merge (`guidelines/conduct.md` §Condensed memory)
-    - O card foi movido/arquivado apenas conforme o estado do PR (passo 8); nenhum outro card foi tocado
+    - O card foi movido/arquivado apenas conforme o estado do PR (passo 9); nenhum outro card foi tocado
 
 ## Casos de verificação
 
@@ -243,6 +260,15 @@ Entrada: PR mergeado cujo card não declara `feature:`.
 Saída esperada:
 - consolidação roteada apenas para `condensed memory/projects/{repo}.md`
 - nenhuma tentativa de escrever `condensed memory/features/` sem campo
+
+### Caso 7 — promessa da descrição que o diff não entrega
+
+Entrada: `body` diz "corrige o cálculo de juros e adiciona teste para taxa zero"; o diff muda `app/finance/interest.rb`, não toca teste e renomeia uma chave em `config/settings.yml`.
+
+Saída esperada:
+- cálculo → `entregue` com `app/finance/interest.rb:{linha}`; teste → `ausente`
+- a chave renomeada em **Mudanças não descritas**
+- nada disso em `### Achados`; placar e item `ausente` no resumo da `### Discussões` do card
 
 ## Notas Importantes
 - Revisar não é aprovar: o comando não emite `approve` nem `request changes` em lugar nenhum
