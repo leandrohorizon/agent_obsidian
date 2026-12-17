@@ -145,13 +145,12 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
 
 10. **PR mergeado — alimentar a memória:**
    - Após confirmar o merge (`mergedAt` presente), seguir o fluxo de `/complete-card` para o card do PR: ele valida, move para `4.done/`, limpa `current_card` (só se apontar para este card), volta à branch default, apaga a branch do card e chama `/condense-memory`
-   - A consolidação roteia para a memória de projeto (`condensed memory/projects/{repo}.md`) e, quando o card declarar `feature:`, para a memória de feature; card sem `feature:` consolida só no eixo de projeto — pular o eixo de feature quando vazio
-   - Consolidar apenas conhecimento duradouro e reutilizável, sem duplicações; nunca registrar conclusão ou aprendizado como definitivo antes do merge
    - `/complete-card` roda no diretório do clone; sem clone, registrar o resultado no card e informar que a conclusão aguarda o clone
 
 11. **Documentar a revisão no card do PR:**
    - Acrescentar entrada em `### Discussões` com data, o caso do repositório, `pr_author`, o estado do PR e a contagem de achados por severidade, com o resumo de cada achado e a regra citada, e o placar da aderência (passo 8) com as promessas `parcial`/`ausente` e as divergências
    - Cada item de **Memória a atualizar** vai também para `### Conhecimento Adquirido pela IA`, como `Substitui na memória: {arquivo} › {item} — {o que passa a valer}`: é a seção que o `/condense-memory` lê para trocar a entrada antiga
+   - Cada achado e cada promessa `parcial`/`ausente` vira tarefa em `### Tarefas`: `- [ ] {o que corrigir} — {caminho}:{linha}, {regra ou promessa} (review-pr #{n})`. Tarefa aberta com o mesmo caminho e assunto não é repetida; sugestão sem regra não vira tarefa
    - O card sempre existe (passo 3); não há mais o caso "sem card"
    - Se o card estiver em `4.done/` ou `5.archived/` e o PR for reaberto, não editá-lo: registrar os achados só no resultado e avisar o usuário
 
