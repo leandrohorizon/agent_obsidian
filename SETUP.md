@@ -1,10 +1,10 @@
-# Setup - Integração Obsidian + Claude Code
+# Setup - Integração Obsidian + ferramenta de agente de IA
 
-Este documento explica como configurar a integração entre seu vault Obsidian e Claude Code para gerenciar tarefas através de slash commands globais.
+Este documento explica como configurar a integração entre seu vault Obsidian e a ferramenta de agente de IA que você usa (qualquer uma compatível com Agent Skills: Claude Code, Copilot, Gemini CLI, Codex…) para gerenciar tarefas através de comandos globais.
 
 ## Pré-requisitos
 
-- Claude Code instalado
+- Uma ferramenta de agente compatível com Agent Skills instalada (Claude Code, Copilot, Gemini CLI, Codex…)
 - Git instalado
 - GitHub CLI (`gh`) instalado (opcional, para criar PRs automaticamente)
 - Shell: bash, zsh ou PowerShell (Windows)
@@ -108,15 +108,14 @@ e regras em `condensed memory/README.md` §Índice de projetos.
 
 ### 4. Testar configuração
 
-Em qualquer projeto, execute:
-```bash
-claude
-```
+Em qualquer projeto, abra a sua ferramenta e rode o comando `board-status`:
 
-Depois dentro do Claude Code:
-```
-/board-status
-```
+| Ferramenta | Como abrir e invocar | Documentação |
+|---|---|---|
+| Claude Code | `claude`, depois `/board-status` | https://docs.claude.com/en/docs/claude-code/skills |
+| Copilot (VS Code) | chat do agente, depois `/board-status` | https://code.visualstudio.com/docs/copilot/customization/agent-skills |
+| Gemini CLI | `gemini`, depois `/board-status` | https://geminicli.com/docs/cli/skills/ |
+| Codex | `codex`, depois `$board-status` (ou `/skills`) | https://developers.openai.com/codex/skills |
 
 Se estiver configurado corretamente, você verá o status do seu board Obsidian.
 
@@ -458,4 +457,4 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 
 ---
 
-Para mais informações sobre Claude Code, visite: https://docs.claude.com/
+Para mais informações, veja a documentação de skills da sua ferramenta (links na seção de teste da configuração).
