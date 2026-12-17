@@ -64,7 +64,7 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
    | Repo não clonado | nenhum clone encontrado | `gh pr view`, `gh pr diff`, `gh api` — só o que a API oferece | achado restrito ao diff e às guidelines do vault; convenção **desconhecida** |
 
    - Declarar o caso escolhido no resultado, nomeando os arquivos de memória carregados (ou a ausência deles)
-   - **Nunca clonar neste passo.** O clone só é criado quando o usuário confirmar trabalho de código, em `~/workspace/{repo}`, para que `/start-card` e a memória de projeto funcionem
+   - **Nunca clonar neste passo** — só com trabalho de código confirmado pelo usuário, em `~/workspace/{repo}`
 
 5. **Recortar o contexto do diff:**
    - Executar: `gh pr diff <n> --name-only`
@@ -73,8 +73,7 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
    - Ler **por arquivo**, não o diff inteiro: `gh api "repos/{owner}/{repo}/pulls/<n>/files" --paginate` devolve cada arquivo com o campo `patch`; alternativa é `gh pr diff <n> --patch` recortado pelos cabeçalhos `diff --git a/<caminho>`
    - Quando o hunk não bastar para julgar, ler o arquivo inteiro no head do PR: `gh api "repos/{owner}/{repo}/contents/<caminho>?ref=<headRefOid>" -H "Accept: application/vnd.github.raw"`
    - `patch` ausente no retorno da API significa arquivo binário ou diff grande demais; nesse caso declarar no resultado em vez de supor o conteúdo
-   - Arquivo com diff muito extenso: ler apenas os hunks que tocam a área da guideline aplicável
-   - Aplicar a cada trecho **somente** a guideline pertinente; não reler arquivo já lido (`guidelines/conduct.md` §Leitura de arquivos)
+   - Diff extenso: ler só os hunks da área da guideline aplicável; não reler arquivo já lido (`guidelines/conduct.md` §Leitura de arquivos)
    - Registrar no resultado os arquivos lidos e os ignorados com o motivo
 
 6. **Levantar achados com regra citada:**
@@ -82,7 +81,7 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
    Cada achado usa este formato:
    ```markdown
    #### {n}. {título curto}
-   - **Arquivo:** `{caminho}:{linha}` (linha do arquivo no head do PR)
+   - **Arquivo:** `{caminho}:{linha}` (linha no head do PR)
    - **Severidade:** Bloqueio | Alta | Média | Baixa
    - **Regra violada:** `{arquivo da guideline} §{seção}` ou `condensed memory/projects/{projeto}.md › {categoria} › {item}`
    - **Classe:** guideline do vault | padrão do repositório | decisão anterior
@@ -103,6 +102,7 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
    - Achado sem `Como verificar` também não entra: sem forma de derrubar a afirmação, é opinião
    - Nos casos "repo clonado, sem memória" e "repo não clonado", marcar `Convenção do repositório: desconhecida` e escrever essa limitação no achado. Não inventar padrão do repositório: `guidelines/conduct.md` §Honestidade técnica proíbe apresentar como verificado o que não foi lido
    - Não repetir o mesmo achado por ocorrência: agrupar as linhas afetadas no mesmo item
+   - Diff que contraria decisão da memória (projeto ou feature): mudança declarada como intencional no `body` ou no card **não é achado** — vai para **Memória a atualizar** (item da memória → o que passa a valer, com `{caminho}:{linha}`); sem declaração, é achado `Alta` da classe `decisão anterior`
    - Não citar caminho, linha ou número de PR que não foi lido de fato
 
 7. **Separar sugestões sem regra:**
@@ -151,6 +151,7 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
 
 11. **Documentar a revisão no card do PR:**
    - Acrescentar entrada em `### Discussões` com data, o caso do repositório, `pr_author`, o estado do PR e a contagem de achados por severidade, com o resumo de cada achado e a regra citada, e o placar da aderência (passo 8) com as promessas `parcial`/`ausente` e as divergências
+   - Cada item de **Memória a atualizar** vai também para `### Conhecimento Adquirido pela IA`, como `Substitui na memória: {arquivo} › {item} — {o que passa a valer}`: é a seção que o `/condense-memory` lê para trocar a entrada antiga
    - O card sempre existe (passo 3); não há mais o caso "sem card"
    - Se o card estiver em `4.done/` ou `5.archived/` e o PR for reaberto, não editá-lo: registrar os achados só no resultado e avisar o usuário
 
@@ -180,6 +181,9 @@ Revisar um PR recebido — de trabalho próprio ou de terceiro — devolver acha
     | {afirmação} | PR / card | {desfecho do passo 8} | `{caminho}:{linha}` ou motivo |
 
     **Mudanças não descritas:** {assunto — `{caminho}:{linha}`, ou "nenhuma"}
+
+    ### Memória a atualizar ({quantidade})
+    - {arquivo da memória} › {item} → {o que passa a valer} (`{caminho}:{linha}`), ou "nenhuma"
 
     ### Limitações desta revisão
     - {convenção do repositório desconhecida, arquivo ignorado, hunk não lido, card sem clone não movido, PR sem descrição, ...}
@@ -213,22 +217,7 @@ Casos que o comando precisa acertar. Servem como roteiro de conferência após e
 
 ### Caso 1 — achado cita a guideline violada
 
-Entrada: repo clonado com memória, diff que adiciona `# valida o input` em um método novo.
-
-Saída esperada:
-```markdown
-#### 1. Comentário narrativo em método novo
-- **Arquivo:** `app/services/parser.rb:42`
-- **Severidade:** Média
-- **Regra violada:** `guidelines/code guidelines.md` §Comentários
-- **Classe:** guideline do vault
-- **Evidência:** `# valida o input`
-- **Por que procede:** a regra proíbe comentário que repete o código e manda refatorar para nome descritivo
-- **Como verificar:** ler o método; se o nome já expressa a validação, o comentário é redundante
-- **Convenção do repositório:** conhecida
-```
-
-O achado só é válido com a citação da seção — "comentário desnecessário" sem `§Comentários` seria sugestão, não achado.
+Entrada: repo clonado com memória; diff adiciona `# valida o input` num método novo. Saída: achado Média em `{caminho}:{linha}`, regra `guidelines/code guidelines.md` §Comentários, classe guideline do vault, com evidência, por que procede e como verificar. Sem a seção citada seria sugestão, não achado.
 
 ### Caso 2 — PR sem card e sem clone cria card no backlog
 
@@ -245,9 +234,8 @@ Entrada: URL de PR sem clone nem card. Saída: card `implementation` em `0.backl
 Entrada: `body` diz "corrige o cálculo de juros e adiciona teste para taxa zero"; o diff muda `app/finance/interest.rb`, não toca teste e renomeia uma chave em `config/settings.yml`.
 
 Saída esperada:
-- cálculo → `entregue` com `app/finance/interest.rb:{linha}`; teste → `ausente`
-- a chave renomeada em **Mudanças não descritas**
-- nada disso em `### Achados`; placar e item `ausente` no resumo da `### Discussões` do card
+- cálculo → `entregue` com `app/finance/interest.rb:{linha}`; teste → `ausente`; a chave renomeada em **Mudanças não descritas**
+- nada disso em `### Achados`
 
 ### Caso 5 — comentário como rascunho
 
