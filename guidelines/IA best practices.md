@@ -92,19 +92,33 @@ resumo do §1.2, e só o resumo entra na sessão cara.
 ### 1.6 Capacidades da ferramenta e fallback
 
 Os comandos descrevem a ação; quem executa é a ferramenta de IA em uso, e nem
-toda ferramenta tem os mesmos recursos. Três capacidades mudam o fluxo:
+toda ferramenta tem os mesmos recursos. Quatro capacidades mudam o fluxo:
 
 | Capacidade | Usada em | Sem ela |
 |---|---|---|
 | Subagente (sessão separada que executa e devolve um resumo) | exploração (§1.2), `/orchestrate-cards`, `/work-on-card` com `complexity:` | executar na própria sessão |
 | Subagente com modelo próprio | `complexity:` do card (§1.7) | executar com o modelo da sessão |
 | Leitura isolada (`context: fork` no frontmatter do comando) | `/load-context-read`, `/board-status` | o comando roda na própria sessão e devolve o mesmo resumo |
+| Agendar uma chamada futura do `/check-tasks` | `/complete-card` (passo 5), `/check-tasks` | gravar em `tasks/` e deixar o disparo com o usuário (abaixo) |
 
 **Capacidade ausente = executar na própria sessão**, avisando numa linha
 (`sem subagente nesta ferramenta: executando aqui`). O caminho com a capacidade
 vem sempre primeiro; o fallback só vale onde ela falta. O resultado é o mesmo —
 perde-se a economia de contexto ou o modelo escolhido —, e o resto do contrato
 continua: formato do resumo, não alterar nada num comando de leitura.
+
+**Agendador.** O agente não tem timer próprio: o que ele garante é a fila em
+`tasks/`; "agendar" só existe como recurso da ferramenta ou do sistema, sempre
+com aprovação explícita do usuário (nunca em silêncio).
+
+| Opção | Roda onde | Situação |
+|---|---|---|
+| Automation local do VS Code (`chat.automations.enabled` ligado e Agents window) | na máquina, com o VS Code aberto e a máquina acordada | registrada na memória do projeto; vale para o Copilot no VS Code |
+| Claude Code, Gemini CLI, Codex CLI | não confirmado | não confirmado: usar o fallback |
+| **Fallback, qualquer ferramenta:** cron (Linux/macOS) ou Agendador de Tarefas (Windows) chamando a ferramenta com o `/check-tasks` | na máquina | sempre disponível; disparo manual do `/check-tasks` também vale |
+
+Sem opção disponível: gravar em `tasks/`, avisar que o disparo ficou com o
+usuário e seguir. Recurso confirmado de outra ferramenta entra na tabela.
 
 Qual ferramenta tem qual capacidade: matriz em
 `docs/agent_obsidian/investigations/universal-agent-skills.md` §2, no vault. O

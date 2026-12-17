@@ -314,7 +314,8 @@ A verificação tem dois tempos:
 - **Imediata** (log depois do deploy, uptime, healthcheck, estado no banco) roda
   dentro do `/complete-card`, antes do `4.done`;
 - **Com prazo** ("conferir daqui a 24h") vira arquivo em `tasks/`, na raiz do
-  vault, e é executada depois pelo `/check-tasks`.
+  vault, e é executada depois pelo `/check-tasks`. O agendamento usa o recurso da ferramenta em uso quando
+  confirmado, ou cron/Agendador de Tarefas (`guidelines/IA best practices.md` §1.6).
 
 Falha não bloqueia a conclusão: sugere card de correção e entra na memória
 consolidada. Se a janela de espera pelo deploy fechar sem deploy, o card **não**

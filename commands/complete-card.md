@@ -77,7 +77,7 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
      - `falhou` → **sugerir** o card de correção antes de continuar (propor título, repositório e escopo; criar com `/create-card` somente se o usuário confirmar, gravando `origin: ai`) e **seguir** com a conclusão independentemente da resposta. A falha **não bloqueia** o `4.done` nem a consolidação
      - `pendente com prazo` → arquivo em `tasks/`, e o card segue concluindo
    - **Escrever o resultado em "Conhecimento Adquirido pela IA":** uma entrada curta por desfecho imediato, com o que foi observado, onde e quando. É o que a consolidação lê — verificação não registrada aqui não chega à memória
-   - **Oferecer o agendador (nunca silencioso):** para cada arquivo gravado em `tasks/`, oferecer criar a **automation local do VS Code** que chama o `/check-tasks` na data de vencimento. Criar somente com aprovação explícita. Se `chat.automations.enabled` estiver desligado ou não houver Agents window, **não** criar nada: informar que o disparo ficou a cargo do usuário (chamada manual do `/check-tasks` ou cron/Agendador de Tarefas apontando para ele)
+   - **Oferecer o agendador (nunca silencioso):** para cada arquivo gravado em `tasks/`, oferecer o **agendador da ferramenta em uso** (tabela de `guidelines/IA best practices.md` §1.6) que chama o `/check-tasks` na data de vencimento, e cron/Agendador de Tarefas do sistema como opção que vale para qualquer ferramenta. Criar somente com aprovação explícita. Sem agendador disponível ou não confirmado para a ferramenta, **não** criar nada: informar que o disparo ficou a cargo do usuário (chamada manual do `/check-tasks` ou cron/Agendador de Tarefas apontando para ele)
 
 6. **Completar documentação:**
    - Se algo estiver faltando, perguntar ao usuário ou completar automaticamente
@@ -162,6 +162,6 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
 ## Notas Importantes
 - Não delete informações ao mover o card, preserve todo o histórico
 - A verificação pós-deploy é o passo 5: ela roda **antes** do movimento para `4.done`, porque depois dele o card está concluído e a memória já foi escrita. Nenhum estado novo no board representa "aguardando verificação" — o que não é imediato vira arquivo em `tasks/`
-- Não criar a automation local em silêncio: sem aprovação do usuário, só gravar em `tasks/` e informar que o disparo ficou com ele
+- Não criar o agendamento em silêncio: sem aprovação do usuário, só gravar em `tasks/` e informar que o disparo ficou com ele
 - Para relatórios e investigações, informar que os documentos no vault são alterações locais e não foram commitados
 - Para experimentos, não apagar os artefatos ao concluir; a limpeza é manual
