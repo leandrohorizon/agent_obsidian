@@ -9,6 +9,8 @@ init_agent_state.py, index_projects.py e resolve_card_project.py, incluindo os
 caminhos de erro.
 """
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -100,12 +102,19 @@ class DetectProjectWorktreeTest(TempDirTest):
     def test_dot_git_file_that_git_cannot_read_falls_back_to_folder_name(self):
         broken = self.root / "Pasta-Quebrada"
         write(broken / ".git", "gitdir: /nao/existe\n")
-        self.assertEqual(detect_project.detect_project(broken), "pasta_quebrada")
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            self.assertEqual(detect_project.detect_project(broken), "pasta_quebrada")
+        self.assertIn("é uma git worktree", stderr.getvalue())
+        self.assertIn("usando o nome da própria pasta", stderr.getvalue())
 
-    def test_folder_without_git_uses_its_own_name(self):
+    def test_folder_without_git_uses_its_own_name_without_warning(self):
         plain = self.root / "Sem-Git"
         plain.mkdir()
-        self.assertEqual(detect_project.detect_project(plain), "sem_git")
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            self.assertEqual(detect_project.detect_project(plain), "sem_git")
+        self.assertEqual(stderr.getvalue(), "")
 
     def test_index_skips_worktree_by_the_same_check(self):
         self.assertIs(index_projects.is_worktree, detect_project.is_worktree)
