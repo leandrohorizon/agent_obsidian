@@ -456,6 +456,10 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 
 > Para trabalhar em **todos** os cards de `1.not_started/` de uma vez, use
 > `/orchestrate-cards` — ele roda um subagente por card e abre cada PR em draft.
+> Num épico, ele roda uma onda por vez e pergunta se a onda seguinte espera o
+> merge ou empilha sobre a anterior. Em repositório ainda não publicado
+> (`git config agent-obsidian.publish pending`), empilha sempre e só faz
+> commits locais, sem envio nem PR.
 
 ---
 

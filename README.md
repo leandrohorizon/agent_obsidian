@@ -178,10 +178,12 @@ Pronto! Os comandos criam arquivos de estado automaticamente conforme necessári
 | `/review-pr <pr>`         | Revisa PR com guidelines e memórias, confere se o código entrega o que a descrição promete; comenta no PR (rascunho ou publicado) só se você pedir; sincroniza o card | `/review-pr 123`               |
 | `/load-context [nome]`    | Carrega contexto do card ou do projeto; sincroniza branch só para implementação | `/load-context`                           |
 | `/check-tasks`            | Executa verificações pós-deploy vencidas de `tasks/` | `/check-tasks`                            |
-| `/orchestrate-cards [filtro]` | Orquestra implementações (PR em draft) | `/orchestrate-cards`                              |
+| `/orchestrate-cards [filtro]` | Orquestra implementações (PR em draft); num épico, roda uma onda por vez, esperando o merge ou empilhando | `/orchestrate-cards "meu épico"` |
 | `/condense-memory [nome]` | Consolida memória conforme tipo         | `/condense-memory`                                      |
 
 **Nota:** Comandos com `[nome]` (opcional) usam o card ativo do `.agent_obsidian` se omitido. Sem card ativo, o `/load-context` roda no modo de projeto: carrega guidelines, memória do projeto, estado do Git (só leitura) e os cards deste repositório em `2.in_progress`/`3.in_review`, sem pedir nome de card e sem alterar o `.agent_obsidian`.
+
+**Repositório ainda não publicado:** para trabalhar num repositório que por enquanto só existe no computador, dê a ele como `origin` o endereço que terá no GitHub e marque-o com `git config agent-obsidian.publish pending`. Os cards usam esse endereço no `repo:`. Com a marca, nenhum comando busca, envia ou abre PR: o `/orchestrate-cards` empilha as ondas e deixa os cards em `3.in_review` sem PR, e o `/review-card` e o `/complete-card` esperam a publicação. Como publicar: `guidelines/conduct.md` §Repositório ainda não publicado.
 
 ## Exemplo de Workflow
 
