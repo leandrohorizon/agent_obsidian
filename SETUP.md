@@ -19,7 +19,7 @@ Rode o instalador na raiz do vault, com Git, Python e Node 20+ no PATH:
 .\install.ps1            # Windows
 ```
 
-`--yes` aceita a gravação de `OBSIDIAN_VAULT_PATH` e a checagem de nomes sem perguntar. Numa só
+`--yes` aceita a gravação de `OBSIDIAN_VAULT_PATH` a checagem de nomes e as instruções gerais sem perguntar. Numa só
 execução (`scripts/install.py`), em ordem:
 
 1. atualiza o vault com `git pull --ff-only`, só na branch default e com a árvore limpa (senão pula com aviso);
@@ -28,7 +28,8 @@ execução (`scripts/install.py`), em ordem:
 4. clona `dashboard-agent-obsidian` ao lado do vault se faltar, compila **sempre `origin/main`** numa worktree temporária (sem tocar no clone nem na branch dele) e copia só `main.js`, `manifest.json` e `styles.css` para `.obsidian/plugins/dashboard-agent-obsidian/` (o `data.json` fica intacto);
 5. habilita o plugin em `.obsidian/community-plugins.json`, sem apagar os outros;
 6. indexa os projetos (passo 3 abaixo);
-7. liga, depois de confirmar, a checagem de nomes pessoais nos commits do vault (passo 4 abaixo).
+7. liga, depois de confirmar, a checagem de nomes pessoais nos commits do vault (passo 4 abaixo);
+8. mostra o trecho das instruções gerais e, depois de confirmar, grava nas ferramentas de IA encontradas (passo 5 abaixo).
 
 No fim há um resumo (feito, pulado, falhou) e o aviso para recarregar o Obsidian.
 Cada passo pode ser repetido sem efeito colateral. Os passos manuais a seguir
@@ -128,7 +129,30 @@ local e não vai para o Git:
 
 Sem o índice (clone novo), a checagem avisa e deixa o commit seguir.
 
-### 5. Testar configuração
+### 5. Fazer as regras valerem em qualquer pasta (opcional)
+
+O `AGENTS.md` do vault só é lido em conversa aberta na pasta do vault. Para a IA
+consultar as memórias e criar cards também na pasta de outro projeto, um trecho
+curto entra no arquivo de instruções gerais de cada ferramenta:
+
+| Ferramenta | Arquivo |
+|---|---|
+| Claude Code | `~/.claude/CLAUDE.md` |
+| Copilot (terminal e VS Code) | `~/.copilot/copilot-instructions.md` |
+| Gemini CLI | `~/.gemini/GEMINI.md` |
+| Codex | `~/.codex/AGENTS.md` (ou a pasta de `CODEX_HOME`) |
+
+```bash
+python scripts/global_instructions.py --show      # só mostra o trecho e os arquivos
+python scripts/global_instructions.py --install   # grava ou atualiza
+python scripts/global_instructions.py --remove    # tira o trecho
+```
+
+Só entra nas ferramentas já usadas na máquina, e só o que está entre os marcadores
+`agent-obsidian` é alterado. Outra ferramenta com arquivo de instruções gerais: cole
+nele a saída de `--show`. Mudou a pasta do vault: rode `--install` de novo.
+
+### 6. Testar configuração
 
 Em qualquer projeto, abra a sua ferramenta e rode o comando `board-status`:
 
@@ -141,7 +165,7 @@ Em qualquer projeto, abra a sua ferramenta e rode o comando `board-status`:
 
 Se estiver configurado corretamente, você verá o status do seu board Obsidian.
 
-### 6. Migrar de uma instalação antiga
+### 7. Migrar de uma instalação antiga
 
 Versões anteriores do sync gravavam em `~/.claude/commands/`, em
 `~/.gemini/commands/*.toml` e em `~/.agent_obsidian/skills/`, e o `SETUP.md`

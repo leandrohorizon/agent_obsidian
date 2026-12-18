@@ -4,13 +4,14 @@
 Uso:
   python scripts/install.py [--yes] [--dry-run]
 
-  --yes      não pergunta: aceita a gravação de OBSIDIAN_VAULT_PATH e os hooks
-             da checagem de nomes
+  --yes      não pergunta: aceita a gravação de OBSIDIAN_VAULT_PATH, os hooks
+             da checagem de nomes e o trecho nas instruções gerais
   --dry-run  só mostra o plano, sem gravar nada
 
 Passos: pré-requisitos, atualização do vault, OBSIDIAN_VAULT_PATH, skills,
 plugin do dashboard (sempre de origin/main), habilitação no Obsidian, índice
-de projetos e checagem de nomes pessoais nos commits do vault. Cada passo é idempotente e o resumo final diz o que foi feito,
+de projetos, checagem de nomes pessoais nos commits do vault e instruções gerais
+das ferramentas de IA. Cada passo é idempotente e o resumo final diz o que foi feito,
 pulado e falhou.
 """
 
@@ -24,6 +25,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import global_instructions
 import sync_skills
 
 VAULT_ENV_NAME = "OBSIDIAN_VAULT_PATH"
@@ -115,6 +117,7 @@ def install(context):
         ("Plugin habilitado", enable_plugin),
         ("Índice de projetos", index_projects),
         ("Checagem de nomes", install_name_check),
+        ("Instruções gerais", install_global_instructions),
     )
     for name, step in steps:
         record(context, name, guarded(step, context))
@@ -358,6 +361,25 @@ def install_name_check(context):
     if code != 0:
         return Outcome(FAILED, output[-300:])
     return Outcome(DONE, "hooks pre-commit e commit-msg instalados")
+
+
+def install_global_instructions(context):
+    files = global_instructions.instruction_files(context.home, context.variables)
+    block = global_instructions.build_block(context.vault)
+    outdated = {tool: path for tool, path in files.items() if not global_instructions.is_current(path, block)}
+    if not files:
+        return Outcome(SKIPPED, "nenhuma ferramenta de IA encontrada")
+    if not outdated:
+        return Outcome(SKIPPED, f"trecho já atualizado em {', '.join(files)}")
+    if context.dry_run:
+        return Outcome(PLANNED, f"gravaria o trecho do vault nas instruções gerais de {', '.join(outdated)}")
+    print(f"\n{block}\n")
+    destinations = ", ".join(str(path) for path in outdated.values())
+    if not confirm(context, f"Acrescentar o trecho acima em {destinations}? O resto dos arquivos não muda."):
+        return Outcome(SKIPPED, "gravação recusada")
+    for path in outdated.values():
+        global_instructions.write_block(path, block)
+    return Outcome(DONE, f"trecho gravado para {', '.join(outdated)}")
 
 
 def run_command(command, cwd=None):
