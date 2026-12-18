@@ -3,7 +3,9 @@
 
 O nome e o basename do diretorio, em lowercase, com hifens e espacos trocados
 por underscore — o mesmo nome do arquivo de memoria de projeto
-(`condensed memory/projects/{projeto}.md`).
+(`condensed memory/projects/{projeto}.md`). Numa `git worktree` (`.git` e
+arquivo) o basename e o do clone principal, nao o da pasta da worktree; sem Git
+ou com erro do Git, vale o basename da propria pasta.
 
 Uso:
   python scripts/detect_project.py [--dir CAMINHO]
@@ -12,12 +14,36 @@ Somente leitura: nao cria nem altera arquivo.
 """
 
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 
 
 def detect_project(directory):
-    return normalize_project_name(Path(directory).resolve().name)
+    folder = Path(directory).resolve()
+    return normalize_project_name(main_clone_of(folder).name)
+
+
+def main_clone_of(folder):
+    if not (folder / ".git").is_file():
+        return folder
+    common = git_common_dir(folder)
+    if common is None or common.name != ".git":
+        return folder
+    return common.parent
+
+
+def git_common_dir(folder):
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(folder), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True, text=True, encoding="utf-8", timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0 or not result.stdout.strip():
+        return None
+    return Path(result.stdout.strip())
 
 
 def normalize_project_name(name):
