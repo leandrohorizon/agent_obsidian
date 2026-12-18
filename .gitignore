@@ -6,6 +6,7 @@
 # Documentação e setup
 !.gitignore
 !README.md
+!AGENTS.md
 !CLAUDE.md
 !SETUP.md
 !sync-commands.sh

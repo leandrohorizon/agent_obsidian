@@ -5,7 +5,7 @@ work_type: implementation
 status:
   - Not Started
 feature:
-model:
+complexity:
 created:
 started:
 reviewed:
@@ -39,7 +39,7 @@ dependents:
 
 ### Verificação Pós-Deploy
 
-> Só preencha quando os **dois testes** passarem: o projeto tem deploy **e** a mudança é observável em execução (log, endpoint, banco, agendamento, consumo de recurso). Refactor sem mudança de comportamento, documentação e typo não passam no segundo teste. Quando um dos dois falhar, deixe a seção vazia — o `/complete-card` a ignora e não cria etapa nova.
+> Preencha a tabela só quando os **dois testes** passarem (o projeto tem deploy **e** a mudança é observável em execução); caso contrário, escreva uma linha `**Não se aplica:** {teste que falhou e por quê}`. Seção vazia significa "ainda não avaliado". Os testes e a forma da linha estão em `guidelines/IA best practices.md` §7.
 >
 > A **forma de consultar** não se repete aqui: aponte para a memória que já registra as consultas (ex: `condensed memory/features/deploy-n8n.md`, seções "Validação de memória pós-deploy (três sinais)" e "Retenção de imagens e rollback"). Aqui fica só onde olhar, o esperado, a janela e o que conta como falha.
 >

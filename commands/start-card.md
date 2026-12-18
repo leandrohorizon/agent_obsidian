@@ -64,9 +64,11 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
    - Aplicável somente a `implementation`
    - **A branch do card já existe e já é a atual?** Se `git branch --show-current`
      já é `feature/{slug-do-card}` — caso do `/orchestrate-cards`, que cria a
-     worktree e a branch antes de despachar o subagente — **não perguntar nada e
-     pular os passos 6, 7 e 8**. Não há usuário para responder dentro de um
-     subagente, e a branch já foi criada a partir da base atualizada
+     worktree e a branch antes de despachar o subagente (ou, sem esse recurso,
+     de executar o card na própria sessão — `guidelines/IA best practices.md`
+     §1.6) — **não perguntar nada e pular os passos 6, 7 e 8**. Não há usuário
+     para responder dentro de um subagente, e a branch já foi criada a partir da
+     base atualizada
    - Se a branch atual **não** é a base (`main`/`master`), perguntar:
      ```
      Você está na branch `{branch-atual}`.

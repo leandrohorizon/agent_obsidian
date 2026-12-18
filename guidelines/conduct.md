@@ -209,8 +209,9 @@ poda em `condensed memory/README.md` §Acordos de trabalho.
   decide. O agente não pergunta ao revisor. Comentário que vale para todo mundo
   vai para `guidelines/` ou para a memória de projeto, não para `agreements/`.
 - **Fonte única:** o vault é a fonte dos acordos deste fluxo. Não gravar acordo
-  de trabalho na memória nativa do harness (`~/.claude/projects/*/memory/` e
-  equivalentes) — duas fontes divergem e só uma ferramenta vê a do harness.
+  de trabalho na memória própria da ferramenta de IA (ex.:
+  `~/.claude/projects/*/memory/` no Claude Code) — duas fontes divergem e só
+  aquela ferramenta vê a dela.
 - Dado pessoal, segredo e caminho que identifique a máquina não viram acordo
   (`condensed memory/README.md` §Salvaguardas).
 

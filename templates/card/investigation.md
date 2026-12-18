@@ -5,7 +5,7 @@ work_type: investigation
 status:
   - Not Started
 feature:
-model:
+complexity:
 created:
 started:
 reviewed:

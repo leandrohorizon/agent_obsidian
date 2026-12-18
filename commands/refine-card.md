@@ -8,7 +8,7 @@ Você é um assistente que refina cards nebulosos ou incompletos, sugerindo melh
 Refinar um card do board Obsidian, identificando pontos nebulosos ou incompletos, adicionando dúvidas relevantes na seção de Discussões e sugerindo melhorias e tarefas específicas.
 
 ## Objetivo
-A ideia central deste comando é **não deixar a IA supor o funcionamento do código existente**. Muitas vezes o Claude não avalia como o código realmente funciona, apenas supõe. Este comando força uma análise profunda do contexto antes de validar ou trabalhar no card.
+A ideia central deste comando é **não deixar a IA supor o funcionamento do código existente**. Muitas vezes a IA não avalia como o código realmente funciona, apenas supõe. Este comando força uma análise profunda do contexto antes de validar ou trabalhar no card.
 
 **Execuções múltiplas:** Se o comando for executado novamente no mesmo card, significa que o usuário quer:
 - Análise mais crítica e profunda (ir além da superfície)
@@ -67,11 +67,12 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
       - Se menciona "API", procurar endpoints reais
       - Se menciona "autenticação", verificar sistema de auth existente
       - Se menciona "banco de dados", verificar schema/migrations
-      - Usar `grep`, `find` e `Read` para explorar o código mencionado
+      - Usar `grep`, `find` e leitura direta dos arquivos para explorar o código mencionado
       - Quando a exploração atravessa vários arquivos — fluxo entre camadas, todos
         os usos de um símbolo, comparação de alternativas —, delegar ao subagente
         de exploração com o contrato de `guidelines/IA best practices.md` §1.2:
-        volta conclusão e `arquivo:linha`, não o conteúdo dos arquivos
+        volta conclusão e `arquivo:linha`, não o conteúdo dos arquivos; sem
+        subagente, na própria sessão (§1.6)
 
 4. **Validar/preencher `feature:` no frontmatter:**
    - Para `experiment`, manter `feature:` vazio e não sugerir arquivos de
@@ -88,14 +89,17 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
    - Adicionar a dúvida sobre a feature na seção "Discussões" e perguntar ao
      usuário durante a conversa (passo 7)
    - Após a resposta, preencher `feature:` no frontmatter do card
-   - **`model:` (opcional, só `implementation`):** sugerir `haiku`, `sonnet` ou
-     `opus` para o subagente que executa o card — no `/orchestrate-cards` e, com
-     a confirmação do usuário, no `/work-on-card` —, com uma linha de
-     justificativa na dúvida da Discussão — `haiku` para mudança mecânica e bem
-     especificada (renomear, ajustar texto, seguir um padrão já existente),
-     `sonnet` para implementação com julgamento local, `opus` para desenho que
-     atravessa arquivos ou decisões em aberto. Preencher só depois da resposta;
-     sem resposta, deixar vazio (modelo da sessão)
+   - **`complexity:` (opcional, só `implementation`):** sugerir `low`,
+     `medium` ou `high` — o quanto o trabalho é difícil, que cada ferramenta
+     traduz no modelo do subagente que executa o card (no `/orchestrate-cards`
+     e, com a confirmação do usuário, no `/work-on-card`;
+     `guidelines/IA best practices.md` §1.7) —, com uma linha de justificativa
+     na dúvida da Discussão — `low` para mudança mecânica e bem especificada
+     (renomear, ajustar texto, seguir um padrão já existente), `medium` para
+     implementação com julgamento local, `high` para desenho que atravessa
+     arquivos ou decisões em aberto. Preencher só depois da resposta; sem
+     resposta, deixar vazio (modelo da sessão). Card com o legado `model:` não
+     é reescrito: ele vale como `complexity:` até alguém trocar o campo
 
 5. **Analisar clareza do card:**
 
@@ -124,6 +128,12 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
       - Há decisões técnicas que precisam ser tomadas?
       - Existem trade-offs ou alternativas a considerar?
       - Há pontos ambíguos que precisam ser esclarecidos?
+
+   e) **Verificação Pós-Deploy (somente `implementation`):**
+      - Aplicar os dois testes de `guidelines/IA best practices.md` §7, lendo a memória de projeto/feature já carregada e procurando evidência de deploy no repositório
+      - Passaram os dois → preencher a tabela da seção, apontando para a memória que guarda as consultas; falhou algum → gravar `**Não se aplica:** {teste e motivo}`
+      - Perguntar ao usuário só quando o teste 1 não puder ser decidido pela memória nem pelo repositório
+      - Seção já avaliada (tabela ou linha "Não se aplica") não é reavaliada, salvo se o escopo mudou
 
 6. **Identificar pontos nebulosos e gerar dúvidas:**
 

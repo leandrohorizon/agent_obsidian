@@ -65,7 +65,7 @@ Listar as verificações pós-deploy gravadas em `tasks/` com vencimento até ho
    ```
 
 ## Notas Importantes
-- O comando não pergunta nem registra quem o invocou: chamada manual, automation local do VS Code e cron externo produzem a mesma saída e obedecem às mesmas regras
+- O comando não pergunta nem registra quem o invocou: chamada manual, agendador da ferramenta e cron/Agendador de Tarefas produzem a mesma saída e obedecem às mesmas regras
 - `tasks/` é local e não versionado — é fila de execução, não estado de card. Não escrever nada em `board/`
 - Não consolidar memória: o resultado fica no arquivo da fila e na sugestão de card de correção
 - Nunca apagar arquivo da fila sem pedido explícito do usuário
