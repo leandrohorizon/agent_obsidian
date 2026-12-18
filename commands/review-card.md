@@ -52,7 +52,7 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
      Mas confira que foi **avaliada** (tabela preenchida ou linha `**Não se aplica:**`):
      seção vazia em `implementation` → avisar e avaliá-la pelos dois testes de
      `guidelines/IA best practices.md` §7 antes de abrir o PR
-   - Se houver tarefas pendentes, avisar o usuário
+   - Se houver tarefas pendentes, avisar o usuário (o `/complete-card` não exige todas em `[x]` com o PR mergeado: o que faltar vira card de continuação — mas é melhor fechar antes do PR)
 
 4. **Revisar o trabalho:**
    - Verificar se a seção "### Descrição Técnica do que Foi Feito" está preenchida
