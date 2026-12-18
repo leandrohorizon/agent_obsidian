@@ -35,8 +35,8 @@ porque pergunta ao usuário e tem efeito colateral (checkout, pull,
      resumo do formato fixo definido em `commands/load-context-read.md`.
    - **Não reler** card, diretrizes nem memórias nesta sessão: os passos
      seguintes usam só o resumo. Releitura anula o ganho da delegação.
-   - Onde `context: fork` não existe (Gemini, skills do VS Code), o comando de
-     leitura roda inline e devolve o mesmo resumo — sem economia, sem perda.
+   - Ferramenta sem leitura isolada: o comando de leitura roda nesta sessão e
+     devolve o mesmo resumo (`guidelines/IA best practices.md` §1.6).
 
 3. **Tratar o resumo:**
    - `erros:` preenchido (card não encontrado, `work_type` inválido, vault não

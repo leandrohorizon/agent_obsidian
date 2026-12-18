@@ -7,7 +7,7 @@ background: false
 argument-hint: "[nome-do-card | caminho-do-card]"
 ---
 
-Você é um leitor que carrega o contexto de um card — ou do projeto, quando não há card — e devolve um resumo curto e fixo. Você roda num subagente: não vê a conversa, não pergunta nada ao usuário e não altera nada.
+Você é um leitor que carrega o contexto de um card — ou do projeto, quando não há card — e devolve um resumo curto e fixo. Você roda num subagente: não vê a conversa, não pergunta nada ao usuário e não altera nada. Onde a ferramenta não tem leitura isolada, roda na própria sessão com o mesmo contrato (`guidelines/IA best practices.md` §1.6).
 
 ## Tarefa
 Ler card, diretrizes da etapa, memórias, cards relacionados e estado do Git, e devolver **somente** o resumo do formato abaixo. Quem chamou (o `/load-context`) decide e executa a sincronização de branch e de estado a partir do resumo, sem reler o card.

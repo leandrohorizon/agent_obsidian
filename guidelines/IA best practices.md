@@ -71,8 +71,11 @@ Trocar o modelo da sessão inteira para economizar não funciona: o cache de pro
 sem desconto. O ganho vem de separar papéis — um subagente barato lê e devolve o
 resumo do §1.2, e só o resumo entra na sessão cara.
 
-- `model:` num comando só vem junto com `context: fork`. Sozinho, ele troca o
-  modelo da sessão principal no turno, com o custo acima.
+- Modelo próprio num comando só vem junto com leitura isolada (§1.6; no
+  frontmatter, `model:` com `context: fork`). Sozinho, ele troca o modelo da
+  sessão principal no turno, com o custo acima. Onde a ferramenta não tem
+  leitura isolada, a regra não se aplica: o comando roda na sessão, com o
+  modelo dela.
 - Comando que pergunta ao usuário ou tem efeito colateral (checkout, commit,
   escrita em card ou em `.agent_obsidian`) fica na sessão principal. Quando ele
   também lê muito, a leitura vira um comando próprio com fork — é o
@@ -84,6 +87,28 @@ resumo do §1.2, e só o resumo entra na sessão cara.
   `/orchestrate-cards` usa direto; o `/work-on-card` pergunta se executa num
   subagente com esse modelo ou na própria sessão, com o modelo dela. A sessão
   nunca troca o próprio modelo — o campo só vale onde há subagente.
+
+### 1.6 Capacidades da ferramenta e fallback
+
+Os comandos descrevem a ação; quem executa é a ferramenta de IA em uso, e nem
+toda ferramenta tem os mesmos recursos. Três capacidades mudam o fluxo:
+
+| Capacidade | Usada em | Sem ela |
+|---|---|---|
+| Subagente (sessão separada que executa e devolve um resumo) | exploração (§1.2), `/orchestrate-cards`, `/work-on-card` com `model:` | executar na própria sessão |
+| Subagente com modelo próprio | `model:` do card (§1.5) | executar com o modelo da sessão |
+| Leitura isolada (`context: fork` no frontmatter do comando) | `/load-context-read`, `/board-status` | o comando roda na própria sessão e devolve o mesmo resumo |
+
+**Capacidade ausente = executar na própria sessão**, avisando numa linha
+(`sem subagente nesta ferramenta: executando aqui`). O caminho com a capacidade
+vem sempre primeiro; o fallback só vale onde ela falta. O resultado é o mesmo —
+perde-se a economia de contexto ou o modelo escolhido —, e o resto do contrato
+continua: formato do resumo, não alterar nada num comando de leitura.
+
+Qual ferramenta tem qual capacidade: matriz em
+`docs/agent_obsidian/investigations/universal-agent-skills.md` §2, no vault. O
+que muda de uma ferramenta para outra no formato dos comandos fica no adapter
+(`scripts/sync_skills.py`), não nos `commands/*.md`.
 
 ## 2. Uso eficiente de ferramentas
 

@@ -24,7 +24,7 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
      - Se não existe ou `current_card` é null, pedir ao usuário o nome do card
 
 3. **Ler e validar o card:**
-   - Se veio do `.agent_obsidian`, usar o path direto: Read `current_card.path`
+   - Se veio do `.agent_obsidian`, usar o path direto: ler `current_card.path`
    - Se o argumento é caminho de card (`guidelines/conduct.md` §Movimentação de cards no board), ler esse arquivo direto — sem busca e sem pedir o nome
    - Se foi passado nome, procurar **recursivamente** em
      `$OBSIDIAN_VAULT_PATH/board/3.in_review/` e `2.in_progress/`
@@ -104,7 +104,7 @@ Finalizar um card, movendo-o para "4.done" e garantindo que os entregáveis corr
    - Ler `.agent_obsidian` do diretório atual (se existir)
    - Manter todos os campos existentes (version, vault_path, guidelines_path, condensed_memory_path)
    - Atualizar `current_card` para `null` somente se ele apontar para o card que está sendo concluído
-   - Escrever de volta usando Write tool preservando estrutura completa
+   - Gravar o arquivo de volta preservando a estrutura completa
 
 10. **Voltar para a branch default e apagar a branch do card:**
    - Aplicável somente a `implementation`. Para `report`, `investigation`, `experiment` e `epic`, não executar nenhum comando Git.

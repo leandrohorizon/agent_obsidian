@@ -48,8 +48,9 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
 3.1. **Modelo do card (`model:`):**
    - Campo vazio → seguir no passo 4, nesta sessão, sem perguntar
    - Valor fora de `haiku | sonnet | opus` → avisar numa linha e seguir nesta sessão
-   - Ferramenta de subagente sem escolha de modelo (ex.: Copilot, Gemini) →
-     avisar numa linha que o campo não pode ser aplicado e seguir nesta sessão
+   - Ferramenta sem subagente com modelo próprio
+     (`guidelines/IA best practices.md` §1.6) → avisar numa linha que o campo
+     não pode ser aplicado e seguir nesta sessão
    - Recebido com a instrução "modelo já decidido" (é o subagente disparado
      abaixo) → não perguntar de novo; seguir no passo 4
    - Senão, **perguntar antes de carregar o contexto** — a sessão não troca o
@@ -167,7 +168,7 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - Para cada tarefa pendente:
      - Explicar o que vai fazer
      - Executar a tarefa (ler código, fazer alterações, rodar testes, etc.)
-     - Exploração que atravessa vários arquivos, log volumoso ou comparação de alternativas vai para o subagente de exploração, com o contrato de retorno de `guidelines/IA best practices.md` §1.2 — volta conclusão e `arquivo:linha`, não o conteúdo
+     - Exploração que atravessa vários arquivos, log volumoso ou comparação de alternativas vai para o subagente de exploração, com o contrato de retorno de `guidelines/IA best practices.md` §1.2 — volta conclusão e `arquivo:linha`, não o conteúdo; sem subagente, na própria sessão (§1.6)
      - `report`: não alterar código do projeto; produzir o documento solicitado em `docs/{projeto}/reports/` dentro do vault e registrar o caminho no card
      - `investigation`: tratar o código do projeto como somente leitura; registrar evidências, conclusões, incertezas e referências no card; documento opcional em `docs/{projeto}/investigations/` dentro do vault
      - `experiment`: criar ferramentas pequenas somente na pasta de trabalho atual; não executar Git, alterar outro projeto ou escrever na condensed memory; testes são opcionais e, quando úteis, devem ser locais e seguros; registrar caminho relativo, instruções de uso e resultado observado no card

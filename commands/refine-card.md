@@ -8,7 +8,7 @@ Você é um assistente que refina cards nebulosos ou incompletos, sugerindo melh
 Refinar um card do board Obsidian, identificando pontos nebulosos ou incompletos, adicionando dúvidas relevantes na seção de Discussões e sugerindo melhorias e tarefas específicas.
 
 ## Objetivo
-A ideia central deste comando é **não deixar a IA supor o funcionamento do código existente**. Muitas vezes o Claude não avalia como o código realmente funciona, apenas supõe. Este comando força uma análise profunda do contexto antes de validar ou trabalhar no card.
+A ideia central deste comando é **não deixar a IA supor o funcionamento do código existente**. Muitas vezes a IA não avalia como o código realmente funciona, apenas supõe. Este comando força uma análise profunda do contexto antes de validar ou trabalhar no card.
 
 **Execuções múltiplas:** Se o comando for executado novamente no mesmo card, significa que o usuário quer:
 - Análise mais crítica e profunda (ir além da superfície)
@@ -67,11 +67,12 @@ A ideia central deste comando é **não deixar a IA supor o funcionamento do có
       - Se menciona "API", procurar endpoints reais
       - Se menciona "autenticação", verificar sistema de auth existente
       - Se menciona "banco de dados", verificar schema/migrations
-      - Usar `grep`, `find` e `Read` para explorar o código mencionado
+      - Usar `grep`, `find` e leitura direta dos arquivos para explorar o código mencionado
       - Quando a exploração atravessa vários arquivos — fluxo entre camadas, todos
         os usos de um símbolo, comparação de alternativas —, delegar ao subagente
         de exploração com o contrato de `guidelines/IA best practices.md` §1.2:
-        volta conclusão e `arquivo:linha`, não o conteúdo dos arquivos
+        volta conclusão e `arquivo:linha`, não o conteúdo dos arquivos; sem
+        subagente, na própria sessão (§1.6)
 
 4. **Validar/preencher `feature:` no frontmatter:**
    - Para `experiment`, manter `feature:` vazio e não sugerir arquivos de
