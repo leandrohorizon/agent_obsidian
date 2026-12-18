@@ -1,11 +1,11 @@
 # Agent Obsidian
 
-> Sistema de gerenciamento de tarefas com IA integrando Obsidian + Claude Code para fluxo de trabalho inteligente com retenção de conhecimento.
+> Sistema de gerenciamento de tarefas com IA integrando Obsidian + uma ferramenta de agente de IA para fluxo de trabalho inteligente com retenção de conhecimento.
 
 ## O que é isso?
 
-**Agent Obsidian** transforma seu vault Obsidian em um sistema inteligente de gerenciamento de tarefas onde o Claude Code:
-- 🎯 Gerencia um board Kanban através de slash commands
+**Agent Obsidian** transforma seu vault Obsidian em um sistema inteligente de gerenciamento de tarefas onde a IA:
+- 🎯 Gerencia um board Kanban através de comandos (skills) invocados na ferramenta de sua escolha
 - 🧠 Aprende com tarefas completadas e aplica conhecimento em trabalhos futuros
 - 🤖 Executa tarefas seguindo as diretrizes da etapa, carregadas de `guidelines/` sob demanda
 - 📝 Rastreia trabalho em múltiplos projetos com zero configuração
@@ -23,7 +23,7 @@ cd ~/meu-projeto
 # ✅ Branch git criada: feature/implementar-autenticacao-de-usuario
 # ✅ Estado rastreado em .agent_obsidian
 
-# Trabalhar no card (Claude carrega contexto e executa tarefas)
+# Trabalhar no card (a IA carrega contexto e executa tarefas)
 /work-on-card
 # ✅ Carrega as diretrizes da etapa (conduct + IA best practices + card work types)
 # ✅ Carrega conhecimento acumulado de tarefas anteriores
@@ -75,7 +75,7 @@ Suas tarefas são arquivos markdown fluindo através de estados:
 - **`1.not_started`** — cards refinados, prontos para iniciar
 
 ### 🧠 Consolidação de Conhecimento (dois eixos)
-Implementações concluídas e mergeadas, além de investigações concluídas com confirmação, podem contribuir para uma **condensed memory** que o Claude carrega automaticamente em trabalhos futuros. Relatórios nunca são consolidados. O conhecimento é particionado em **dois eixos** com responsabilidades disjuntas:
+Implementações concluídas e mergeadas, além de investigações concluídas com confirmação, podem contribuir para uma **condensed memory** que a IA carrega automaticamente em trabalhos futuros. Relatórios nunca são consolidados. O conhecimento é particionado em **dois eixos** com responsabilidades disjuntas:
 
 - **Memória de projeto** (`condensed memory/projects/{projeto}.md`) — o que é estável e transversal ao repositório: arquitetura, convenções de código, ferramentas, setup, gotchas do stack. **Sem conhecimento de feature.**
 - **Memória de feature** (`condensed memory/features/{feature}.md`) — regra de negócio, fluxo ponta a ponta, contratos entre serviços, decisões e edge cases daquela feature, **atravessando repositórios**.
@@ -113,7 +113,7 @@ da sessão.
   branch. Regras em `guidelines/conduct.md` §Sessões paralelas.
 
 ### 🤖 IA Que Não Esquece
-Diferente de conversas tradicionais do Claude que perdem contexto, o Agent Obsidian:
+Diferente de conversas tradicionais com IA que perdem contexto, o Agent Obsidian:
 - Salva aprendizados de cada tarefa em formato estruturado
 - Carrega automaticamente conhecimento relevante ao trabalhar em novas tarefas
 - Constrói expertise específica do projeto ao longo do tempo
@@ -129,7 +129,7 @@ Cards começam vagos? Use `/refine-card` para:
 ## Instalação
 
 ### Pré-requisitos
-- [Claude Code](https://claude.ai/claude-code)
+- Uma ferramenta de agente compatível com Agent Skills: [Claude Code](https://docs.claude.com/en/docs/claude-code/skills), [Copilot](https://code.visualstudio.com/docs/copilot/customization/agent-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Codex](https://developers.openai.com/codex/skills)…
 - Git
 - [GitHub CLI](https://cli.github.com/) (opcional, para criação automática de PRs)
 
@@ -158,10 +158,10 @@ Cards começam vagos? Use `/refine-card` para:
 3. **Verificar:**
    ```bash
    cd ~/qualquer-projeto
-   claude
-   # Depois no Claude:
+   # Abra a sua ferramenta de agente neste projeto e rode:
    /board-status
    ```
+   A invocação é `/nome` na maioria das ferramentas; no Codex, `$nome` (ou `/skills`).
 
 Pronto! Os comandos criam arquivos de estado automaticamente conforme necessário.
 
@@ -198,7 +198,7 @@ cd ~/projeto-calculadora
 # Cria: .agent_obsidian (rastreia card atual)
 # Cria: branch feature/operacoes-basicas
 
-# Claude trabalha nas tarefas
+# A IA trabalha nas tarefas
 /work-on-card
 # Carrega: diretrizes da etapa + memórias do projeto e da feature
 # Carrega: condensed memory/projects/calculadora.md (memória de projeto)
@@ -229,7 +229,7 @@ cd ~/projeto-calculadora
 # Iniciar próxima feature
 /start-card "modo científico"
 
-# Agora Claude carrega conhecimento do card anterior!
+# Agora a IA carrega conhecimento do card anterior!
 /work-on-card
 # Carrega condensed memory com aprendizados sobre:
 #   - Como você estrutura operações da calculadora
@@ -468,7 +468,7 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 ## Documentação
 
 - **[SETUP.md](SETUP.md)** - Instalação e configuração detalhada
-- **[CLAUDE.md](CLAUDE.md)** - Mapa do repositório para agentes: onde mora cada regra e como desenvolver aqui
+- **[AGENTS.md](AGENTS.md)** - Mapa do repositório para agentes: onde mora cada regra e como desenvolver aqui
 - **[guidelines/](guidelines/)** - Diretrizes do agente (cada etapa carrega o seu conjunto, definido em `conduct.md`)
 - **[templates/](templates/)** - Templates de implementação, relatório, investigação e experimento
 - **[Dashboard do board](https://github.com/leandrohorizon/dashboard-agent-obsidian)** - Plugin de Obsidian, em repositório próprio
@@ -485,7 +485,7 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 │   ├── 4.done/
 │   └── 5.archived/
 ├── tasks/                      # Verificações pós-deploy com prazo (fila, fora do board)
-├── commands/                   # Definições dos slash commands
+├── commands/                   # Definições dos comandos (Agent Skills)
 ├── condensed memory/           # Bases de conhecimento em três eixos
 │   ├── README.md               # Especificação do formato (versionada)
 │   ├── projects/               # Memória por repositório (.gitkeep)
@@ -508,7 +508,8 @@ artefato instalado, local como qualquer outro plugin do Obsidian.
 ├── sync-commands.ps1           # Wrapper do sync_skills.py (Windows)
 ├── install.sh / install.ps1    # Instalador: vault, skills e plugin do dashboard (scripts/install.py)
 ├── SETUP.md                    # Guia de setup detalhado
-├── CLAUDE.md                   # Documentação da arquitetura
+├── AGENTS.md                   # Mapa do repositório para agentes (fonte)
+├── CLAUDE.md                   # Só `@AGENTS.md` (import do Claude Code)
 └── README.md                   # Este arquivo
 ```
 
@@ -523,9 +524,9 @@ Este é um sistema pessoal de gerenciamento de tarefas, mas sinta-se livre para 
 O Agent Obsidian é construído sobre estes princípios:
 - **Zero Configuration:** Auto-cria o que precisa
 - **Persistent Memory:** Nunca esqueça o que aprendeu
-- **AI Collaboration:** Deixe o Claude lidar com tarefas rotineiras enquanto você foca nas decisões
+- **AI Collaboration:** Deixe a IA lidar com tarefas rotineiras enquanto você foca nas decisões
 - **Knowledge Compounds:** Cada tarefa torna a próxima mais fácil
-- **Simplicity:** Arquivos markdown + slash commands + IA = workflow poderoso
+- **Simplicity:** Arquivos markdown + comandos + IA = workflow poderoso
 
 ## Licença
 
@@ -533,4 +534,4 @@ MIT
 
 ---
 
-**Construído com:** [Obsidian](https://obsidian.md/) + [Claude Code](https://claude.ai/claude-code)
+**Construído com:** [Obsidian](https://obsidian.md/) + qualquer ferramenta de agente compatível com Agent Skills
