@@ -92,19 +92,33 @@ resumo do §1.2, e só o resumo entra na sessão cara.
 ### 1.6 Capacidades da ferramenta e fallback
 
 Os comandos descrevem a ação; quem executa é a ferramenta de IA em uso, e nem
-toda ferramenta tem os mesmos recursos. Três capacidades mudam o fluxo:
+toda ferramenta tem os mesmos recursos. Quatro capacidades mudam o fluxo:
 
 | Capacidade | Usada em | Sem ela |
 |---|---|---|
 | Subagente (sessão separada que executa e devolve um resumo) | exploração (§1.2), `/orchestrate-cards`, `/work-on-card` com `complexity:` | executar na própria sessão |
 | Subagente com modelo próprio | `complexity:` do card (§1.7) | executar com o modelo da sessão |
 | Leitura isolada (`context: fork` no frontmatter do comando) | `/load-context-read`, `/board-status` | o comando roda na própria sessão e devolve o mesmo resumo |
+| Agendar uma chamada futura do `/check-tasks` | `/complete-card` (passo 5), `/check-tasks` | gravar em `tasks/` e deixar o disparo com o usuário (abaixo) |
 
 **Capacidade ausente = executar na própria sessão**, avisando numa linha
 (`sem subagente nesta ferramenta: executando aqui`). O caminho com a capacidade
 vem sempre primeiro; o fallback só vale onde ela falta. O resultado é o mesmo —
 perde-se a economia de contexto ou o modelo escolhido —, e o resto do contrato
 continua: formato do resumo, não alterar nada num comando de leitura.
+
+**Agendador.** O agente não tem timer próprio: o que ele garante é a fila em
+`tasks/`; "agendar" só existe como recurso da ferramenta ou do sistema, sempre
+com aprovação explícita do usuário (nunca em silêncio).
+
+| Opção | Roda onde | Situação |
+|---|---|---|
+| Automation local do VS Code (`chat.automations.enabled` ligado e Agents window) | na máquina, com o VS Code aberto e a máquina acordada | recurso do VS Code registrado na memória do projeto; qual ferramenta de IA o usa: não confirmado |
+| Claude Code, Gemini CLI, Codex CLI | não confirmado | não confirmado: usar o fallback |
+| **Fallback, qualquer ferramenta:** cron (Linux/macOS) ou Agendador de Tarefas (Windows) chamando a ferramenta com o `/check-tasks` | na máquina | sempre disponível; disparo manual do `/check-tasks` também vale |
+
+Sem opção disponível: gravar em `tasks/`, avisar que o disparo ficou com o
+usuário e seguir. Recurso confirmado de outra ferramenta entra na tabela.
 
 Qual ferramenta tem qual capacidade: matriz em
 `docs/agent_obsidian/investigations/universal-agent-skills.md` §2, no vault. O
@@ -246,6 +260,20 @@ devolve 36,4 KB (42%). **Faixas contíguas não são leitura enxuta** — `[1,18
   ser **escrito** e o que ele prova, migração, rollback, documentação cujo conteúdo muda.
 - Tarefa cujo efeito é verificar o que o fluxo já verifica é removida, não mantida.
 - Vale ao criar card, ao refinar card e ao ajustar as tarefas de um card em andamento.
+
+### `### Verificação Pós-Deploy` — avaliada no refinamento
+
+A seção **nunca fica ambígua**: vazia significa "ainda não avaliado". Quem avalia
+é o `/refine-card` (e, se o card nasceu sem refino, o `/review-card` antes do PR).
+**Dois testes**, os dois verdadeiros para a seção valer:
+
+1. **O projeto tem deploy:** evidência no repositório (`.github/workflows/*deploy*.yml`, `docker-compose*.yml`, `Procfile`, hook `post-receive`) ou na memória (`condensed memory/projects/{projeto}.md` e `condensed memory/features/{feature}.md`).
+2. **A mudança é observável em execução:** algo muda em log, resposta de endpoint, estado de banco, agendamento ou consumo de recurso. Refactor sem mudança de comportamento, documentação e typo **não** passam.
+
+- Os dois passam → preencher a tabela do template (`templates/card/implementation.md`), com o ponteiro para a memória que guarda as consultas.
+- Algum falha → uma linha: `**Não se aplica:** {teste 1 ou 2 e por quê}`.
+- Durante o `/work-on-card`, se o trabalho revelar comportamento observável que a seção não cobre, ou tornar um item obsoleto, atualizar a seção e registrar o motivo em Discussões — é documentação do próprio card.
+- Card antigo com a seção vazia: o `/complete-card` avalia os dois testes ali.
 
 ### `### Discussões` é log, e log tem teto
 

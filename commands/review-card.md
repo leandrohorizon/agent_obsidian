@@ -47,8 +47,11 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
      §Card de outro projeto
    - Verificar se todas as tarefas `- [ ]` foram completadas `- [x]` — as tarefas
      concluídas são leitura sob demanda, então lê-las aqui é o caso de uso previsto.
-     A seção `### Verificação Pós-Deploy` não entra nesta checagem: ela é executada
-     pelo `/complete-card` e pode falhar sem que o card deixe de estar concluído
+     A seção `### Verificação Pós-Deploy` não entra nesta checagem de tarefas: ela é executada
+     pelo `/complete-card` e pode falhar sem que o card deixe de estar concluído.
+     Mas confira que foi **avaliada** (tabela preenchida ou linha `**Não se aplica:**`):
+     seção vazia em `implementation` → avisar e avaliá-la pelos dois testes de
+     `guidelines/IA best practices.md` §7 antes de abrir o PR
    - Se houver tarefas pendentes, avisar o usuário
 
 4. **Revisar o trabalho:**

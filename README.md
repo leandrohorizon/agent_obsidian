@@ -304,12 +304,18 @@ execução ganha a seção `### Verificação Pós-Deploy`, **fora** de `### Tar
 declara onde olhar, o que se espera ver, a janela de observação e o critério de
 falha — e aponta para a memória que já registra a consulta, em vez de duplicá-la.
 
+A avaliação acontece no `/refine-card`: passando os dois testes a tabela é preenchida;
+falhando algum, grava-se `**Não se aplica:** {motivo}`. Seção vazia significa "ainda não
+avaliado". O `/work-on-card` atualiza a seção se o trabalho revelar algo novo, e o
+`/review-card` confere antes do PR.
+
 A verificação tem dois tempos:
 
 - **Imediata** (log depois do deploy, uptime, healthcheck, estado no banco) roda
   dentro do `/complete-card`, antes do `4.done`;
 - **Com prazo** ("conferir daqui a 24h") vira arquivo em `tasks/`, na raiz do
-  vault, e é executada depois pelo `/check-tasks`.
+  vault, e é executada depois pelo `/check-tasks`. O agendamento usa o recurso da ferramenta em uso quando
+  confirmado, ou cron/Agendador de Tarefas (`guidelines/IA best practices.md` §1.6).
 
 Falha não bloqueia a conclusão: sugere card de correção e entra na memória
 consolidada. Se a janela de espera pelo deploy fechar sem deploy, o card **não**
