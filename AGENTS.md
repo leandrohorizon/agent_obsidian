@@ -60,7 +60,9 @@ Read only what matches, not the whole folder.
 When the user asks for a change (code, docs, config, in this or another project)
 outside a card, create the card with `/create-card` before editing anything, then
 follow the normal flow. If a card already covers the request, use it instead of
-creating another. Questions and read-only lookups need no card.
+creating another. For something simple (a typo, a one-line tweak), ask whether the
+user wants a card or the change made directly. Questions and read-only lookups
+need no card.
 
 ## Working on this repository
 
