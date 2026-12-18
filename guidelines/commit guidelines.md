@@ -54,7 +54,7 @@ que o commit faz. Abandonar o prefixo romperia com o histórico existente e
 perderia o tipo da mudança, que é o que permite separar `fix` de `feat` no log.
 
 **Rationale:** a exigência de conventional commits existia em três comandos e no
-`CLAUDE.md` sem justificativa registrada; a diretriz nova dialoga com ela em vez
+`AGENTS.md` sem justificativa registrada; a diretriz nova dialoga com ela em vez
 de ignorá-la.
 
 ## Quando a narrativa é construída

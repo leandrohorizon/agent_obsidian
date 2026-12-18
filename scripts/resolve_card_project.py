@@ -72,8 +72,7 @@ def resolve_card_project(vault_path, card_path, cwd, prefer=None):
 
     checkout = current_checkout(cwd, repo)
     if checkout:
-        top, main_clone = checkout
-        return project_result(repo, detect_project(main_clone), top, memory_dir, cwd)
+        return project_result(repo, detect_project(checkout), checkout, memory_dir, cwd)
 
     index_path = Path(vault_path) / INDEX_RELATIVE
     clones = clones_of(repo, index_path)
@@ -94,9 +93,7 @@ def current_checkout(cwd, repo):
     top = git_output(cwd, "rev-parse", "--show-toplevel")
     if not top or normalize_repo_slug(origin_url(Path(top))) != repo:
         return None
-    common = git_output(top, "rev-parse", "--path-format=absolute", "--git-common-dir")
-    main_clone = Path(common).parent if common else Path(top)
-    return Path(os.path.abspath(top)), Path(os.path.abspath(main_clone))
+    return Path(os.path.abspath(top))
 
 
 def git_output(directory, *args):

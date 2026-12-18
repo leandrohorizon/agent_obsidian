@@ -71,8 +71,11 @@ Trocar o modelo da sessão inteira para economizar não funciona: o cache de pro
 sem desconto. O ganho vem de separar papéis — um subagente barato lê e devolve o
 resumo do §1.2, e só o resumo entra na sessão cara.
 
-- `model:` num comando só vem junto com `context: fork`. Sozinho, ele troca o
-  modelo da sessão principal no turno, com o custo acima.
+- Modelo próprio num comando só vem junto com leitura isolada (§1.6; no
+  frontmatter, `model:` com `context: fork`). Sozinho, ele troca o modelo da
+  sessão principal no turno, com o custo acima. Onde a ferramenta não tem
+  leitura isolada, a regra não se aplica: o comando roda na sessão, com o
+  modelo dela.
 - Comando que pergunta ao usuário ou tem efeito colateral (checkout, commit,
   escrita em card ou em `.agent_obsidian`) fica na sessão principal. Quando ele
   também lê muito, a leitura vira um comando próprio com fork — é o
@@ -80,10 +83,71 @@ resumo do §1.2, e só o resumo entra na sessão cara.
 - O resumo do leitor tem formato fixo, com os campos que a sessão principal
   usa para decidir (`work_type`, `branch:`, `path`) copiados literalmente: se a
   sessão precisa reler o card para agir, a delegação não economizou nada.
-- **`model:` no card** escolhe o modelo do subagente que executa o card: o
+- **`complexity:` no card** diz o quanto o trabalho é difícil, e a ferramenta
+  traduz em modelo do subagente que executa o card (§1.7): o
   `/orchestrate-cards` usa direto; o `/work-on-card` pergunta se executa num
   subagente com esse modelo ou na própria sessão, com o modelo dela. A sessão
   nunca troca o próprio modelo — o campo só vale onde há subagente.
+
+### 1.6 Capacidades da ferramenta e fallback
+
+Os comandos descrevem a ação; quem executa é a ferramenta de IA em uso, e nem
+toda ferramenta tem os mesmos recursos. Quatro capacidades mudam o fluxo:
+
+| Capacidade | Usada em | Sem ela |
+|---|---|---|
+| Subagente (sessão separada que executa e devolve um resumo) | exploração (§1.2), `/orchestrate-cards`, `/work-on-card` com `complexity:` | executar na própria sessão |
+| Subagente com modelo próprio | `complexity:` do card (§1.7) | executar com o modelo da sessão |
+| Leitura isolada (`context: fork` no frontmatter do comando) | `/load-context-read`, `/board-status` | o comando roda na própria sessão e devolve o mesmo resumo |
+| Agendar uma chamada futura do `/check-tasks` | `/complete-card` (passo 5), `/check-tasks` | gravar em `tasks/` e deixar o disparo com o usuário (abaixo) |
+
+**Capacidade ausente = executar na própria sessão**, avisando numa linha
+(`sem subagente nesta ferramenta: executando aqui`). O caminho com a capacidade
+vem sempre primeiro; o fallback só vale onde ela falta. O resultado é o mesmo —
+perde-se a economia de contexto ou o modelo escolhido —, e o resto do contrato
+continua: formato do resumo, não alterar nada num comando de leitura.
+
+**Agendador.** O agente não tem timer próprio: o que ele garante é a fila em
+`tasks/`; "agendar" só existe como recurso da ferramenta ou do sistema, sempre
+com aprovação explícita do usuário (nunca em silêncio).
+
+| Opção | Roda onde | Situação |
+|---|---|---|
+| Automation local do VS Code (`chat.automations.enabled` ligado e Agents window) | na máquina, com o VS Code aberto e a máquina acordada | recurso do VS Code registrado na memória do projeto; qual ferramenta de IA o usa: não confirmado |
+| Claude Code, Gemini CLI, Codex CLI | não confirmado | não confirmado: usar o fallback |
+| **Fallback, qualquer ferramenta:** cron (Linux/macOS) ou Agendador de Tarefas (Windows) chamando a ferramenta com o `/check-tasks` | na máquina | sempre disponível; disparo manual do `/check-tasks` também vale |
+
+Sem opção disponível: gravar em `tasks/`, avisar que o disparo ficou com o
+usuário e seguir. Recurso confirmado de outra ferramenta entra na tabela.
+
+Qual ferramenta tem qual capacidade: matriz em
+`docs/agent_obsidian/investigations/universal-agent-skills.md` §2, no vault. O
+que muda de uma ferramenta para outra no formato dos comandos fica no adapter
+(`scripts/sync_skills.py`), não nos `commands/*.md`.
+
+### 1.7 Complexidade do card e modelo
+
+O card diz o quanto o trabalho é difícil, não qual modelo usar. Cada ferramenta
+traduz a complexidade no modelo do subagente que executa o card.
+
+| `complexity:` | Quando | Claude Code | Copilot, Gemini CLI, Codex CLI |
+|---|---|---|---|
+| `low` | mudança mecânica e bem especificada (renomear, ajustar texto, seguir um padrão já existente) | `haiku` | modelo da sessão |
+| `medium` | implementação com julgamento local | `sonnet` | modelo da sessão |
+| `high` | desenho que atravessa arquivos ou decisões em aberto | `opus` | modelo da sessão |
+
+- Ordem: `low` < `medium` < `high`. Num grupo de PR do `/orchestrate-cards`,
+  vale a maior do grupo, porque um subagente executa todos.
+- Campo legado: `model: haiku | sonnet | opus` é lido como `low | medium | high`.
+  Com os dois campos, vale `complexity:`. Os cards antigos não são migrados.
+- Campo vazio → modelo da sessão. Valor fora da lista → avisar numa linha e usar
+  o modelo da sessão.
+- "Modelo da sessão" é o fallback do §1.6: a matriz da investigação não
+  confirma escolha de modelo por subagente nessas ferramentas. Ao confirmar,
+  preencher a coluna.
+- A tradução do Claude Code também está nos comandos que leem o campo
+  (`/work-on-card`, `/orchestrate-cards`): a escolha do modelo não depende de
+  esta diretriz estar carregada na etapa.
 
 ## 2. Uso eficiente de ferramentas
 
@@ -196,6 +260,20 @@ devolve 36,4 KB (42%). **Faixas contíguas não são leitura enxuta** — `[1,18
   ser **escrito** e o que ele prova, migração, rollback, documentação cujo conteúdo muda.
 - Tarefa cujo efeito é verificar o que o fluxo já verifica é removida, não mantida.
 - Vale ao criar card, ao refinar card e ao ajustar as tarefas de um card em andamento.
+
+### `### Verificação Pós-Deploy` — avaliada no refinamento
+
+A seção **nunca fica ambígua**: vazia significa "ainda não avaliado". Quem avalia
+é o `/refine-card` (e, se o card nasceu sem refino, o `/review-card` antes do PR).
+**Dois testes**, os dois verdadeiros para a seção valer:
+
+1. **O projeto tem deploy:** evidência no repositório (`.github/workflows/*deploy*.yml`, `docker-compose*.yml`, `Procfile`, hook `post-receive`) ou na memória (`condensed memory/projects/{projeto}.md` e `condensed memory/features/{feature}.md`).
+2. **A mudança é observável em execução:** algo muda em log, resposta de endpoint, estado de banco, agendamento ou consumo de recurso. Refactor sem mudança de comportamento, documentação e typo **não** passam.
+
+- Os dois passam → preencher a tabela do template (`templates/card/implementation.md`), com o ponteiro para a memória que guarda as consultas.
+- Algum falha → uma linha: `**Não se aplica:** {teste 1 ou 2 e por quê}`.
+- Durante o `/work-on-card`, se o trabalho revelar comportamento observável que a seção não cobre, ou tornar um item obsoleto, atualizar a seção e registrar o motivo em Discussões — é documentação do próprio card.
+- Card antigo com a seção vazia: o `/complete-card` avalia os dois testes ali.
 
 ### `### Discussões` é log, e log tem teto
 
