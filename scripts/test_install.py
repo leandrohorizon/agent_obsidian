@@ -257,6 +257,31 @@ class EnablePluginTest(InstallTestCase):
         self.assertEqual('{"nao": "lista"}', self.file.read_text(encoding="utf-8"))
 
 
+class NameCheckTest(InstallTestCase):
+    def setUp(self):
+        super().setUp()
+        self.vault = self.root / "vault"
+        (self.vault / ".git").mkdir(parents=True)
+
+    def installed(self):
+        return any("--install-hooks" in command for command in self.toolchain.commands)
+
+    def test_installs_hooks_after_confirmation(self):
+        outcome = install.install_name_check(self.make_context(answers=["s"]))
+        self.assertEqual(install.DONE, outcome.status)
+        self.assertTrue(self.installed())
+
+    def test_does_not_install_when_refused(self):
+        outcome = install.install_name_check(self.make_context(answers=["n"]))
+        self.assertEqual(install.SKIPPED, outcome.status)
+        self.assertFalse(self.installed())
+
+    def test_skips_vault_without_git(self):
+        (self.vault / ".git").rmdir()
+        self.assertEqual(install.SKIPPED, install.install_name_check(self.make_context()).status)
+        self.assertFalse(self.installed())
+
+
 class DryRunPlanTest(InstallTestCase):
     def test_plan_lists_every_step_and_writes_nothing(self):
         vault = self.root / "vault"
@@ -267,7 +292,8 @@ class DryRunPlanTest(InstallTestCase):
                                 write_variable=lambda name, value: self.fail("não deveria gravar"))
         output = buffer.getvalue()
         self.assertEqual(0, code)
-        for step in ("OBSIDIAN_VAULT_PATH", "Skills", "Plugin do dashboard", "Plugin habilitado", "Índice de projetos"):
+        for step in ("OBSIDIAN_VAULT_PATH", "Skills", "Plugin do dashboard", "Plugin habilitado", "Índice de projetos",
+                     "Checagem de nomes"):
             self.assertIn(step, output)
         self.assertEqual([str(vault)], [str(path) for path in self.root.iterdir() if path.name == "vault"])
         self.assertFalse((self.root / "home").exists())
