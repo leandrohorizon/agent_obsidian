@@ -5,7 +5,7 @@ O nome e o basename do diretorio, em lowercase, com hifens e espacos trocados
 por underscore — o mesmo nome do arquivo de memoria de projeto
 (`condensed memory/projects/{projeto}.md`). Numa `git worktree` (`.git` e
 arquivo) o basename e o do clone principal, nao o da pasta da worktree; sem Git
-ou com erro do Git, vale o basename da propria pasta.
+ou com erro do Git, vale o basename da propria pasta, com aviso no stderr.
 
 Uso:
   python scripts/detect_project.py [--dir CAMINHO]
@@ -24,8 +24,12 @@ def detect_project(directory):
     return normalize_project_name(main_clone_of(folder).name)
 
 
+def is_worktree(folder):
+    return (Path(folder) / ".git").is_file()
+
+
 def main_clone_of(folder):
-    if not (folder / ".git").is_file():
+    if not is_worktree(folder):
         return folder
     common = git_common_dir(folder)
     if common is None or common.name != ".git":
@@ -39,11 +43,21 @@ def git_common_dir(folder):
             ["git", "-C", str(folder), "rev-parse", "--path-format=absolute", "--git-common-dir"],
             capture_output=True, text=True, encoding="utf-8", timeout=10,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, subprocess.TimeoutExpired) as error:
+        warn_folder_fallback(folder, str(error))
         return None
     if result.returncode != 0 or not result.stdout.strip():
+        warn_folder_fallback(folder, result.stderr.strip() or f"git saiu com {result.returncode}")
         return None
     return Path(result.stdout.strip())
+
+
+def warn_folder_fallback(folder, reason):
+    print(
+        f"⚠️ {folder} é uma git worktree, mas o Git não achou o clone principal ({reason}); "
+        "usando o nome da própria pasta",
+        file=sys.stderr,
+    )
 
 
 def normalize_project_name(name):
