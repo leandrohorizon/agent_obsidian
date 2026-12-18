@@ -52,6 +52,14 @@
 - Testes devem ser independentes e reproduzíveis.
 - Corrigir testes quebrados antes de adicionar novas funcionalidades.
 - **Testar caminhos de erro, não apenas caminho feliz** - testes que só passam não detectam bugs reais.
+  - **Estado guardado em vários passos** (troca de arquivos, migração ou conversão de banco, gravação de chave ou configuração): a falha ou a morte do processo pode vir em qualquer passo, e o que importa é a execução seguinte. Casos escolhidos à mão deixam a maioria das combinações de fora; o teste percorre todas:
+    - Escrever antes as invariantes ("o dado do usuário nunca some", "o app nunca fica travado para sempre"). Cada caso confere as invariantes, não um resultado específico.
+    - Passar as operações (gravar, renomear, apagar) por um ponto injetável e rodar o fluxo falhando na 1ª, na 2ª, … até a última; em cada ponto, simular também a morte do processo. Depois, rodar de novo sem falha e conferir as invariantes.
+    - Repetir a partir de cada estado possível em disco, inclusive restos de execução interrompida.
+    - O ponto injetável só faz a operação real falhar ou parar; o resto continua real (ver "Specs devem validar comportamento real").
+    - O que o teste local não cobre (hardware ou fabricante, queda de energia antes do `fsync`, restauração de backup) vira decisão registrada ou teste em aparelho, nunca lacuna implícita.
+    - Com esse teste passando, a revisão olha só o que ficou fora dele, em vez de procurar caso a caso.
+    - Exemplo: PR #54 do `app.notifier_listener` (criptografia do banco), em que cada rodada de revisão achou um passo novo cuja falha perdia o histórico ou travava o app.
 - **Evitar duplicação em specs** - usar `shared_context`, `shared_examples` e helpers para setup comum.
 - **Specs devem validar comportamento real** - se você introduzir um bug e os testes continuarem passando, os testes estão mockando demais.
 - **Jobs assíncronos devem ter specs** - validar tratamento de erro e notificações.
