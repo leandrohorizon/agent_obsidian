@@ -19,7 +19,7 @@ Rode o instalador na raiz do vault, com Git, Python e Node 20+ no PATH:
 .\install.ps1            # Windows
 ```
 
-`--yes` aceita a gravação de `OBSIDIAN_VAULT_PATH` sem perguntar. Numa só
+`--yes` aceita a gravação de `OBSIDIAN_VAULT_PATH` e a checagem de nomes sem perguntar. Numa só
 execução (`scripts/install.py`), em ordem:
 
 1. atualiza o vault com `git pull --ff-only`, só na branch default e com a árvore limpa (senão pula com aviso);
@@ -27,7 +27,8 @@ execução (`scripts/install.py`), em ordem:
 3. instala as skills (passo 2 abaixo);
 4. clona `dashboard-agent-obsidian` ao lado do vault se faltar, compila **sempre `origin/main`** numa worktree temporária (sem tocar no clone nem na branch dele) e copia só `main.js`, `manifest.json` e `styles.css` para `.obsidian/plugins/dashboard-agent-obsidian/` (o `data.json` fica intacto);
 5. habilita o plugin em `.obsidian/community-plugins.json`, sem apagar os outros;
-6. indexa os projetos (passo 3 abaixo).
+6. indexa os projetos (passo 3 abaixo);
+7. liga, depois de confirmar, a checagem de nomes pessoais nos commits do vault (passo 4 abaixo).
 
 No fim há um resumo (feito, pulado, falhou) e o aviso para recarregar o Obsidian.
 Cada passo pode ser repetido sem efeito colateral. Os passos manuais a seguir
@@ -106,7 +107,28 @@ de um card não está no índice, os comandos reindexam e tentam de novo. Rode �
 quando usar `--root` sem o plugin ou quando o clone ficar fora das raízes. Formato
 e regras em `condensed memory/README.md` §Índice de projetos.
 
-### 4. Testar configuração
+### 4. Barrar nomes pessoais nos commits do vault (opcional)
+
+Para quem altera o agent_obsidian: os arquivos versionados são públicos e não
+citam projetos pessoais. Com a checagem ligada, o Git recusa o commit que traga um
+nome do índice de projetos nas linhas novas, nos caminhos, na branch ou na
+mensagem, qualquer que seja a ferramenta usada:
+
+```bash
+python scripts/check_public_names.py --install-hooks          # só neste clone; não altera hook seu que já exista
+python scripts/check_public_names.py --stdin < descricao.md   # texto de PR, que o Git não confere
+```
+
+Apelidos e exceções ficam em `condensed memory/projects/private-names.json`, que é
+local e não vai para o Git:
+
+```json
+{"aliases": ["nome do app"], "exceptions": ["palavra comum"]}
+```
+
+Sem o índice (clone novo), a checagem avisa e deixa o commit seguir.
+
+### 5. Testar configuração
 
 Em qualquer projeto, abra a sua ferramenta e rode o comando `board-status`:
 
@@ -119,7 +141,7 @@ Em qualquer projeto, abra a sua ferramenta e rode o comando `board-status`:
 
 Se estiver configurado corretamente, você verá o status do seu board Obsidian.
 
-### 5. Migrar de uma instalação antiga
+### 6. Migrar de uma instalação antiga
 
 Versões anteriores do sync gravavam em `~/.claude/commands/`, em
 `~/.gemini/commands/*.toml` e em `~/.agent_obsidian/skills/`, e o `SETUP.md`

@@ -4,12 +4,13 @@
 Uso:
   python scripts/install.py [--yes] [--dry-run]
 
-  --yes      não pergunta: aceita a gravação de OBSIDIAN_VAULT_PATH
+  --yes      não pergunta: aceita a gravação de OBSIDIAN_VAULT_PATH e os hooks
+             da checagem de nomes
   --dry-run  só mostra o plano, sem gravar nada
 
 Passos: pré-requisitos, atualização do vault, OBSIDIAN_VAULT_PATH, skills,
-plugin do dashboard (sempre de origin/main), habilitação no Obsidian e índice
-de projetos. Cada passo é idempotente e o resumo final diz o que foi feito,
+plugin do dashboard (sempre de origin/main), habilitação no Obsidian, índice
+de projetos e checagem de nomes pessoais nos commits do vault. Cada passo é idempotente e o resumo final diz o que foi feito,
 pulado e falhou.
 """
 
@@ -113,6 +114,7 @@ def install(context):
         ("Plugin do dashboard", install_dashboard),
         ("Plugin habilitado", enable_plugin),
         ("Índice de projetos", index_projects),
+        ("Checagem de nomes", install_name_check),
     )
     for name, step in steps:
         record(context, name, guarded(step, context))
@@ -342,6 +344,20 @@ def index_projects(context):
     if code != 0:
         return Outcome(FAILED, f"index_projects.py falhou: {output[-300:]}")
     return Outcome(DONE, output.splitlines()[0] if output else "índice gerado")
+
+
+def install_name_check(context):
+    if not (context.vault / ".git").exists():
+        return Outcome(SKIPPED, "o vault não é um repositório Git")
+    if context.dry_run:
+        return Outcome(PLANNED, "ligaria a checagem de nomes pessoais nos commits do vault")
+    if not confirm(context, "Barrar commits do vault que citem nomes dos seus projetos?"):
+        return Outcome(SKIPPED, "checagem recusada")
+    script = context.vault / "scripts" / "check_public_names.py"
+    code, output = context.run([sys.executable, str(script), "--install-hooks"], cwd=str(context.vault))
+    if code != 0:
+        return Outcome(FAILED, output[-300:])
+    return Outcome(DONE, "hooks pre-commit e commit-msg instalados")
 
 
 def run_command(command, cwd=None):

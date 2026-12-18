@@ -46,7 +46,8 @@ needs a `!` entry.
 (repos, apps, PRs, local paths), including in examples, code comments and tests.
 The same goes for branch names, commit messages and PR titles and descriptions.
 Use generic names such as `my_app` and `github.com/user/my-app`. Real names belong
-only in local content: cards and memory.
+only in local content: cards and memory. `scripts/check_public_names.py` enforces it:
+`--install-hooks` blocks such commits, `--stdin` checks PR text before publishing.
 
 ## Before answering about a project
 
@@ -88,6 +89,8 @@ Only `commands/` is synced; editing guidelines, templates or docs needs no sync.
 python scripts/test_card_scripts.py
 python scripts/test_measure_context.py
 python scripts/test_sync_skills.py
+python scripts/test_install.py
+python scripts/test_check_public_names.py
 python scripts/measure-context.py budget --card "{card}" --lean
 ```
 
