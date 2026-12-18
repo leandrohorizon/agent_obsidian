@@ -37,6 +37,7 @@ dependents:
 > - Dentro da onda, cada `**PR {nome}**` abre um grupo: os cards abaixo dele viram **um PR só**, executados em sequência no mesmo worktree.
 > - Card solto, sem bloco `**PR …**` acima, é um grupo de um card — um PR por card. É o fallback.
 > - Onda 0 é implícita: o próprio épico. Não a escreva.
+> - `**Empilhar:** sim` ou `**Empilhar:** não`, numa linha antes da primeira onda, grava a escolha do usuário: com `sim`, a onda seguinte nasce da branch do card anterior do mesmo repositório, sem esperar o merge; com `não`, espera o merge. Linha ausente: o `/orchestrate-cards` pergunta e grava aqui. Repositório ainda não publicado (`guidelines/conduct.md` §Repositório ainda não publicado) empilha sempre.
 > - Visões parciais dos mesmos cards ("trilhos") ficam **fora** desta região, em heading próprio, para não serem lidas como onda.
 > - Só entra card que existe em `1.not_started`, `2.in_progress`, `3.in_review` ou `4.done`, com `work_type: implementation` e listado em `dependents` deste épico.
 > - **Nenhum card em dois grupos.**

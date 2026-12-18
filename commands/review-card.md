@@ -45,6 +45,10 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
      deste comando roda nesse clone (`git -C "{project_path}"`, `gh` com
      `--repo` ou a partir de `{project_path}`) — `guidelines/conduct.md`
      §Card de outro projeto
+   - `unpublished: true` → **recusar** sem commit, envio, PR nem mover o card:
+     o repositório ainda não foi publicado e a revisão fica para a publicação
+     (`guidelines/conduct.md` §Repositório ainda não publicado). Mostrar ao
+     usuário como publicar
    - Verificar se todas as tarefas `- [ ]` foram completadas `- [x]` — as tarefas
      concluídas são leitura sob demanda, então lê-las aqui é o caso de uso previsto.
      A seção `### Verificação Pós-Deploy` não entra nesta checagem de tarefas: ela é executada
@@ -69,8 +73,9 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
    b) **Ler o histórico como quem acabou de entrar:**
       - Ler `guidelines/commit guidelines.md` — carregamento sob demanda deste
         passo, que escreve e verifica histórico
-      - Executar `git log <base>..HEAD --stat`, com `<base>` na branch default
-        do repositório (`main`/`master`), e ler a sequência de commits
+      - Executar `git log <base>..HEAD --stat`, com `<base>` na branch base do
+        PR (passo 5e, Passo 1: a branch anterior quando empilhada, senão a
+        default), e ler a sequência de commits
       - Aplicar o critério de verificação de `guidelines/commit guidelines.md`
       - Se o histórico reprovar, apontar os commits e **propor** a reorganização;
         executar só com autorização explícita do usuário (`guidelines/conduct.md`)
@@ -88,7 +93,11 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
    e) **Criar Pull Request com descrição inteligente:**
 
       **Passo 1: Detectar branch base**
-      - A base é a branch default do repositório (`main` ou `master`)
+      - Branch empilhada — o `/orchestrate-cards` informou a branch anterior, ou
+        o usuário pediu para empilhar → a base é essa branch (`--base
+        feature/{anterior}`), e o corpo do PR diz sobre qual PR está empilhado
+        e o que fazer depois do merge dele
+      - Senão, a base é a branch default do repositório (`main` ou `master`)
       - Se não estiver clara, tentar em ordem: `origin/main`, `origin/develop`
 
       **Passo 2: Detectar template de PR**

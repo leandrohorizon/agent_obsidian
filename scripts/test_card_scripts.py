@@ -550,5 +550,46 @@ class ResolveCardProjectTest(TempDirTest):
         self.assertEqual(self.resolve(card, prefer=str(other))["name"], "third_arm_wt")
 
 
+class UnpublishedRepoTest(TempDirTest):
+    PLANNED_ORIGIN = "https://github.com/leandrohorizon/lantern.git"
+
+    def setUp(self):
+        super().setUp()
+        self.vault = self.root / "vault"
+        self.clone = git_clone(self.root / "workspace" / "lantern", self.PLANNED_ORIGIN)
+        index_projects.write_index(self.vault / index_projects.INDEX_RELATIVE, [index_projects.index_entry(self.clone)])
+        self.card = self.vault / "board" / "1.not_started" / "SmartTV" / "card.md"
+        write(self.card, "---\nrepo: github.com/leandrohorizon/lantern\nwork_type: implementation\n---\n")
+
+    def mark(self, value):
+        subprocess.run(["git", "-C", str(self.clone), "config", resolve_card_project.PUBLISH_MARKER_KEY, value], check=True)
+
+    def resolve(self, cwd=None):
+        return resolve_card_project.resolve_card_project(self.vault, self.card, cwd or self.root)
+
+    def test_planned_origin_resolves_although_the_remote_does_not_exist(self):
+        self.mark(resolve_card_project.PUBLISH_PENDING)
+        result = self.resolve()
+        self.assertEqual(result["project_path"], str(self.clone))
+        self.assertTrue(result["unpublished"])
+
+    def test_clone_without_marker_is_published(self):
+        self.assertFalse(self.resolve()["unpublished"])
+
+    def test_marker_with_another_value_is_published(self):
+        self.mark("done")
+        self.assertFalse(self.resolve()["unpublished"])
+
+    def test_worktree_of_an_unpublished_clone_keeps_the_marker(self):
+        self.mark(resolve_card_project.PUBLISH_PENDING)
+        git = ["git", "-C", str(self.clone), "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "base"], check=True)
+        worktree = self.root / "workspace" / "lantern-wt-card"
+        subprocess.run([*git, "worktree", "add", "-q", "-b", "feature/card", str(worktree)], check=True)
+        result = self.resolve(cwd=worktree)
+        self.assertEqual(result["project_path"], str(worktree))
+        self.assertTrue(result["unpublished"])
+
+
 if __name__ == "__main__":
     unittest.main()

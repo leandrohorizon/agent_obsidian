@@ -337,6 +337,35 @@ sessão aberta no vault com card de outro repositório. Com `true`, nada muda.
 - Card sem `repo:` não chega aqui: antes, o comando pergunta o repositório
   (§"Carregamento de contexto do card").
 
+## Repositório ainda não publicado
+
+Repositório que por enquanto só existe no computador, criado para ser publicado
+no GitHub depois. Vale quando `resolve_card_project.py` devolve
+`unpublished: true`.
+
+- **Como se marca:** o clone recebe como `origin` o endereço que **terá** no
+  GitHub (`git remote add origin https://github.com/{dono}/{repo}.git`) e a marca
+  `git config agent-obsidian.publish pending`. O `repo:` dos cards usa esse
+  endereço, então índice, resolvedor e dashboard funcionam sem caso especial.
+  Quem marca é o usuário, ao criar o repositório; comando nenhum põe nem tira a
+  marca sozinho.
+- **O modo vem só da marca.** Falha de rede, `fetch` recusado ou remote
+  inexistente não trocam o comando para o modo local: sem a marca, o erro para o
+  comando como sempre.
+- **Com a marca, nada sai do computador:** nenhum comando faz `fetch`, `pull`,
+  envio de branch ou `gh pr`. A base é a branch local; onde o fluxo faria pull,
+  avisa e segue.
+- **Revisão fica para a publicação.** O card termina as tarefas e vai para
+  `3.in_review` sem `pr_url`: card de repositório marcado em revisão e sem
+  `pr_url` **é** o card com publicação pendente — não há campo próprio para isso.
+  O `/review-card` e o `/complete-card` recusam esse card, explicando que falta
+  publicar.
+- **Publicar** é decisão do usuário, nesta ordem: criar o repositório **privado**
+  no GitHub com o endereço do `origin`, enviar a `main` e as branches da pilha,
+  abrir os PRs empilhados na ordem do épico (acordo `stacked-prs`, quando
+  existir), gravar o `pr_url` de cada card e só então
+  `git config --unset agent-obsidian.publish`. A partir daí, o fluxo normal.
+
 ## Sessões paralelas
 
 Várias sessões podem estar abertas na mesma pasta; o `.agent_obsidian` dela tem um

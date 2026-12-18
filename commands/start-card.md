@@ -96,6 +96,9 @@ Iniciar o trabalho em um card, movendo-o para "2.in_progress" e aplicando o flux
    - Se o pull falhar (conflito, sem upstream, sem remote), **parar e reportar**.
      Não criar a branch sobre um estado desatualizado ou em conflito
    - Se não houver remote configurado, avisar e seguir (não há o que puxar)
+   - Repositório ainda não publicado (`unpublished: true` no passo 4): não
+     fazer pull; avisar e seguir com a base local
+     (`guidelines/conduct.md` §Repositório ainda não publicado)
 
 8. **Criar branch git:**
    - Aplicável somente a `implementation`

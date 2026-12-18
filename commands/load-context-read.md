@@ -56,7 +56,7 @@ pasta: board/{estado}/{subpasta}
 work_type: {valor literal}
 branch: {valor literal do frontmatter}
 feature: {valor literal}
-projeto: {project_path} | same_as_cwd: {true|false}
+projeto: {project_path} | same_as_cwd: {true|false} | unpublished: {true|false}
 descricao: {2-3 linhas}
 pendentes:
 - [ ] {tarefa literal}  (até 15; acima disso, "+{n} tarefas")
