@@ -75,9 +75,9 @@ class DetectProjectTest(TempDirTest):
         self.assertEqual(detect_project.normalize_project_name("My-Awesome Project"), "my_awesome_project")
 
     def test_uses_directory_basename(self):
-        project = self.root / "Notification-Listener"
+        project = self.root / "Meu-Projeto"
         project.mkdir()
-        self.assertEqual(detect_project.detect_project(project), "notification_listener")
+        self.assertEqual(detect_project.detect_project(project), "meu_projeto")
 
 
 class DetectProjectWorktreeTest(TempDirTest):
@@ -275,7 +275,7 @@ class ProjectIndexTest(TempDirTest):
         return {entry["name"]: entry for entry in index_projects.build_index(sources)}
 
     def test_root_argument_indexes_every_folder_and_skips_files(self):
-        git_clone(self.workspace / "third_arm", "git@github.com:leandrohorizon/third-hand.git")
+        git_clone(self.workspace / "my_clone", "git@github.com:gituser/my-app.git")
         git_clone(self.workspace / "Sem-Remote")
         (self.workspace / "sem_git").mkdir()
         (self.workspace / ".oculta").mkdir()
@@ -283,8 +283,8 @@ class ProjectIndexTest(TempDirTest):
 
         entries = self.entries_by_name({"roots": [str(self.workspace)]})
 
-        self.assertEqual(set(entries), {"third_arm", "sem_remote", "sem_git"})
-        self.assertEqual(entries["third_arm"]["repo"], "github.com/leandrohorizon/third-hand")
+        self.assertEqual(set(entries), {"my_clone", "sem_remote", "sem_git"})
+        self.assertEqual(entries["my_clone"]["repo"], "github.com/gituser/my-app")
         self.assertEqual(entries["sem_remote"]["repo"], "")
         self.assertEqual(entries["sem_git"]["repo"], "")
         self.assertEqual(entries["sem_git"]["path"], str(self.workspace / "sem_git"))
@@ -305,13 +305,13 @@ class ProjectIndexTest(TempDirTest):
         self.assertEqual(set(self.entries_by_name(sources)), {"fica", "extra_projeto"})
 
     def test_worktree_next_to_the_clone_is_not_indexed(self):
-        git_clone(self.workspace / "coffer", "git@github.com:o/coffer.git")
-        worktree = self.workspace / "coffer-wt-card"
-        write(worktree / ".git", f"gitdir: {self.workspace / 'coffer' / '.git' / 'worktrees' / 'card'}\n")
+        git_clone(self.workspace / "sample", "git@github.com:o/sample.git")
+        worktree = self.workspace / "sample-wt-card"
+        write(worktree / ".git", f"gitdir: {self.workspace / 'sample' / '.git' / 'worktrees' / 'card'}\n")
 
         entries = self.entries_by_name({"roots": [str(self.workspace)]})
 
-        self.assertEqual(set(entries), {"coffer"})
+        self.assertEqual(set(entries), {"sample"})
 
     def test_root_argument_ignores_plugin_settings(self):
         write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({"roots": ["/outra"]}))
@@ -324,12 +324,12 @@ class ProjectIndexTest(TempDirTest):
         self.assertIn("--root", str(context.exception))
 
     def test_ssh_and_https_urls_normalize_to_the_same_slug(self):
-        expected = "github.com/leandrohorizon/third-hand"
+        expected = "github.com/gituser/my-app"
         for url in (
-            "git@github.com:leandrohorizon/third-hand.git",
-            "https://github.com/leandrohorizon/third-hand",
-            "https://token@github.com/LeandroHorizon/third-hand/",
-            "ssh://git@github.com/leandrohorizon/third-hand.git",
+            "git@github.com:gituser/my-app.git",
+            "https://github.com/gituser/my-app",
+            "https://token@github.com/GitUser/my-app/",
+            "ssh://git@github.com/gituser/my-app.git",
         ):
             self.assertEqual(index_projects.normalize_repo_slug(url), expected, url)
         self.assertIsNone(index_projects.normalize_repo_slug(""))
@@ -340,9 +340,9 @@ class ProjectIndexTest(TempDirTest):
         if bash is None:
             self.skipTest("bash não encontrado no PATH")
         urls = [
-            "git@github.com:leandrohorizon/third-hand.git",
-            "https://github.com/leandrohorizon/third-hand",
-            "https://token@github.com/LeandroHorizon/third-hand/",
+            "git@github.com:gituser/my-app.git",
+            "https://github.com/gituser/my-app",
+            "https://token@github.com/GitUser/my-app/",
             "https://github.com/o/r.git/",
             "ssh://git@github.com/o/r.git",
             "git+ssh://git@gitlab.com/grupo/sub/r.git",
@@ -380,31 +380,31 @@ class ProjectIndexTest(TempDirTest):
 
     def test_two_clones_prefer_the_one_with_memory(self):
         clones = [
-            {"name": "coffer", "path": "/w/coffer", "repo": "github.com/o/coffer"},
-            {"name": "coffer_preview", "path": "/w/coffer-preview", "repo": "github.com/o/coffer"},
+            {"name": "sample", "path": "/w/sample", "repo": "github.com/o/sample"},
+            {"name": "sample_preview", "path": "/w/sample-preview", "repo": "github.com/o/sample"},
         ]
-        write(self.memory / "coffer.md", "# memoria")
+        write(self.memory / "sample.md", "# memoria")
         chosen, ambiguous = index_projects.choose_clone(clones, self.memory)
-        self.assertEqual(chosen["name"], "coffer")
+        self.assertEqual(chosen["name"], "sample")
         self.assertEqual(ambiguous, [])
         self.assertEqual(index_projects.ambiguous_repos(clones, self.memory), {})
 
     def test_two_clones_without_single_memory_are_ambiguous_until_prefer(self):
         clones = [
-            {"name": "coffer", "path": str(self.root / "coffer"), "repo": "github.com/o/coffer"},
-            {"name": "coffer_preview", "path": str(self.root / "coffer-preview"), "repo": "github.com/o/coffer"},
+            {"name": "sample", "path": str(self.root / "sample"), "repo": "github.com/o/sample"},
+            {"name": "sample_preview", "path": str(self.root / "sample-preview"), "repo": "github.com/o/sample"},
         ]
         chosen, ambiguous = index_projects.choose_clone(clones, self.memory)
         self.assertIsNone(chosen)
         self.assertEqual(len(ambiguous), 2)
-        self.assertIn("github.com/o/coffer", index_projects.ambiguous_repos(clones, self.memory))
+        self.assertIn("github.com/o/sample", index_projects.ambiguous_repos(clones, self.memory))
 
-        write(self.memory / "coffer.md", "a")
-        write(self.memory / "coffer_preview.md", "b")
+        write(self.memory / "sample.md", "a")
+        write(self.memory / "sample_preview.md", "b")
         self.assertIsNone(index_projects.choose_clone(clones, self.memory)[0])
 
-        chosen, _ = index_projects.choose_clone(clones, self.memory, str(self.root / "coffer-preview"))
-        self.assertEqual(chosen["name"], "coffer_preview")
+        chosen, _ = index_projects.choose_clone(clones, self.memory, str(self.root / "sample-preview"))
+        self.assertEqual(chosen["name"], "sample_preview")
 
     def test_index_is_written_and_read_back(self):
         index_path = self.vault / index_projects.INDEX_RELATIVE
@@ -428,10 +428,10 @@ class ResolveCardProjectTest(TempDirTest):
         super().setUp()
         self.vault = self.root / "vault"
         self.memory = self.vault / "condensed memory" / "projects"
-        self.clone = self.root / "workspace" / "third_arm"
+        self.clone = self.root / "workspace" / "my_clone"
         self.clone.mkdir(parents=True)
         index_projects.write_index(self.vault / index_projects.INDEX_RELATIVE, [
-            {"name": "third_arm", "path": str(self.clone), "repo": "github.com/leandrohorizon/third-hand"},
+            {"name": "my_clone", "path": str(self.clone), "repo": "github.com/gituser/my-app"},
         ])
 
     def card(self, repo_line):
@@ -443,17 +443,17 @@ class ResolveCardProjectTest(TempDirTest):
         return resolve_card_project.resolve_card_project(self.vault, card, cwd or self.root, prefer)
 
     def test_indexed_repo_with_other_name_resolves_to_clone_memory(self):
-        result = self.resolve(self.card("repo: https://github.com/leandrohorizon/third-hand.git"))
-        self.assertEqual(result["repo"], "github.com/leandrohorizon/third-hand")
-        self.assertEqual(result["name"], "third_arm")
-        self.assertEqual(result["memory_path"], str(self.memory / "third_arm.md"))
+        result = self.resolve(self.card("repo: https://github.com/gituser/my-app.git"))
+        self.assertEqual(result["repo"], "github.com/gituser/my-app")
+        self.assertEqual(result["name"], "my_clone")
+        self.assertEqual(result["memory_path"], str(self.memory / "my_clone.md"))
         self.assertEqual(result["project_path"], str(self.clone))
         self.assertFalse(result["same_as_cwd"])
 
     def test_same_as_cwd_inside_the_clone(self):
         inside = self.clone / "src"
         inside.mkdir()
-        result = self.resolve(self.card("repo: git@github.com:leandrohorizon/third-hand.git"), cwd=inside)
+        result = self.resolve(self.card("repo: git@github.com:gituser/my-app.git"), cwd=inside)
         self.assertTrue(result["same_as_cwd"])
 
     def test_repo_outside_index_without_plugin_asks_to_reindex(self):
@@ -464,10 +464,10 @@ class ResolveCardProjectTest(TempDirTest):
 
     def test_fresh_clone_without_state_or_memory_is_found_by_reindexing(self):
         workspace = self.root / "workspace"
-        git_clone(workspace / "Novo-Projeto", "git@github.com:leandrohorizon/novo-projeto.git")
+        git_clone(workspace / "Novo-Projeto", "git@github.com:gituser/novo-projeto.git")
         write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({"roots": [str(workspace)]}))
 
-        result = self.resolve(self.card("repo: https://github.com/leandrohorizon/novo-projeto"))
+        result = self.resolve(self.card("repo: https://github.com/gituser/novo-projeto"))
 
         self.assertEqual(result["name"], "novo_projeto")
         self.assertEqual(result["project_path"], str(workspace / "Novo-Projeto"))
@@ -478,22 +478,22 @@ class ResolveCardProjectTest(TempDirTest):
 
     def test_moved_clone_is_found_by_reindexing(self):
         workspace = self.root / "workspace"
-        moved = workspace / "third-arm-novo"
+        moved = workspace / "my-clone-novo"
         self.clone.rename(moved)
         subprocess.run(["git", "init", "-q", str(moved)], check=True)
         subprocess.run(["git", "-C", str(moved), "remote", "add", "origin",
-                        "git@github.com:leandrohorizon/third-hand.git"], check=True)
+                        "git@github.com:gituser/my-app.git"], check=True)
         write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({"roots": [str(workspace)]}))
 
-        result = self.resolve(self.card("repo: https://github.com/leandrohorizon/third-hand"))
+        result = self.resolve(self.card("repo: https://github.com/gituser/my-app"))
 
         self.assertEqual(result["project_path"], str(moved))
-        self.assertEqual(result["name"], "third_arm_novo")
+        self.assertEqual(result["name"], "my_clone_novo")
 
     def test_deleted_clone_without_plugin_is_not_returned(self):
         self.clone.rmdir()
         with self.assertRaises(resolve_card_project.ProjectResolutionError):
-            self.resolve(self.card("repo: https://github.com/leandrohorizon/third-hand"))
+            self.resolve(self.card("repo: https://github.com/gituser/my-app"))
 
     def test_reindex_without_the_clone_still_fails(self):
         write(self.vault / index_projects.PLUGIN_SETTINGS_RELATIVE, json.dumps({"roots": [str(self.root / "workspace")]}))
@@ -502,13 +502,13 @@ class ResolveCardProjectTest(TempDirTest):
         self.assertIn("foi refeito", str(context.exception))
 
     def test_card_without_repo_stops_and_lists_projects_to_ask(self):
-        cwd = git_clone(self.root / "vault-clone", "https://github.com/leandrohorizon/agent_obsidian.git")
+        cwd = git_clone(self.root / "vault-clone", "https://github.com/gituser/agent_obsidian.git")
         for repo_line in ("repo:", 'repo: ""', "work_type: report"):
             with self.subTest(repo_line=repo_line):
                 with self.assertRaises(resolve_card_project.CardWithoutRepoError) as context:
                     self.resolve(self.card(repo_line), cwd=cwd)
                 self.assertIn("Card sem repo:", str(context.exception))
-                self.assertIn("- third_arm", str(context.exception))
+                self.assertIn("- my_clone", str(context.exception))
                 self.assertEqual(context.exception.exit_code, 3)
 
     def test_card_without_repo_exits_with_code_3(self):
@@ -521,59 +521,59 @@ class ResolveCardProjectTest(TempDirTest):
         self.assertEqual(result.stdout, "")
 
     def real_clone_with_worktree(self):
-        main = git_clone(self.root / "workspace" / "Third-Arm-Real", "git@github.com:leandrohorizon/third-hand.git")
+        main = git_clone(self.root / "workspace" / "My-Clone-Real", "git@github.com:gituser/my-app.git")
         git = ["git", "-C", str(main), "-c", "user.name=t", "-c", "user.email=t@t"]
         subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "base"], check=True)
-        worktree = self.root / "workspace" / "third-arm-wt-card"
+        worktree = self.root / "workspace" / "my-clone-wt-card"
         subprocess.run([*git, "worktree", "add", "-q", "-b", "feature/card", str(worktree)], check=True)
         return main, worktree
 
     def test_session_in_worktree_resolves_to_the_worktree(self):
         main, worktree = self.real_clone_with_worktree()
-        result = self.resolve(self.card("repo: https://github.com/leandrohorizon/third-hand"), cwd=worktree)
+        result = self.resolve(self.card("repo: https://github.com/gituser/my-app"), cwd=worktree)
         self.assertEqual(result["project_path"], str(worktree))
         self.assertTrue(result["same_as_cwd"])
-        self.assertEqual(result["name"], "third_arm_real")
-        self.assertEqual(result["memory_path"], str(self.memory / "third_arm_real.md"))
+        self.assertEqual(result["name"], "my_clone_real")
+        self.assertEqual(result["memory_path"], str(self.memory / "my_clone_real.md"))
 
     def test_subfolder_of_worktree_resolves_to_its_toplevel(self):
         _, worktree = self.real_clone_with_worktree()
         inside = worktree / "src"
         inside.mkdir()
-        result = self.resolve(self.card("repo: git@github.com:leandrohorizon/third-hand.git"), cwd=inside)
+        result = self.resolve(self.card("repo: git@github.com:gituser/my-app.git"), cwd=inside)
         self.assertEqual(result["project_path"], str(worktree))
         self.assertTrue(result["same_as_cwd"])
 
     def test_checkout_of_another_repo_goes_through_the_index(self):
-        other = git_clone(self.root / "vault-clone", "https://github.com/leandrohorizon/agent_obsidian.git")
-        result = self.resolve(self.card("repo: https://github.com/leandrohorizon/third-hand"), cwd=other)
+        other = git_clone(self.root / "vault-clone", "https://github.com/gituser/agent_obsidian.git")
+        result = self.resolve(self.card("repo: https://github.com/gituser/my-app"), cwd=other)
         self.assertEqual(result["project_path"], str(self.clone))
         self.assertFalse(result["same_as_cwd"])
 
     def test_ambiguous_clones_require_prefer(self):
-        other = self.root / "workspace" / "third-arm-wt"
+        other = self.root / "workspace" / "my-clone-wt"
         other.mkdir()
         index_projects.write_index(self.vault / index_projects.INDEX_RELATIVE, [
-            {"name": "third_arm", "path": str(self.clone), "repo": "github.com/leandrohorizon/third-hand"},
-            {"name": "third_arm_wt", "path": str(other), "repo": "github.com/leandrohorizon/third-hand"},
+            {"name": "my_clone", "path": str(self.clone), "repo": "github.com/gituser/my-app"},
+            {"name": "my_clone_wt", "path": str(other), "repo": "github.com/gituser/my-app"},
         ])
-        card = self.card("repo: https://github.com/leandrohorizon/third-hand")
+        card = self.card("repo: https://github.com/gituser/my-app")
         with self.assertRaises(resolve_card_project.ProjectResolutionError) as context:
             self.resolve(card)
         self.assertIn("--prefer", str(context.exception))
-        self.assertEqual(self.resolve(card, prefer=str(other))["name"], "third_arm_wt")
+        self.assertEqual(self.resolve(card, prefer=str(other))["name"], "my_clone_wt")
 
 
 class UnpublishedRepoTest(TempDirTest):
-    PLANNED_ORIGIN = "https://github.com/leandrohorizon/lantern.git"
+    PLANNED_ORIGIN = "https://github.com/gituser/new-app.git"
 
     def setUp(self):
         super().setUp()
         self.vault = self.root / "vault"
-        self.clone = git_clone(self.root / "workspace" / "lantern", self.PLANNED_ORIGIN)
+        self.clone = git_clone(self.root / "workspace" / "new-app", self.PLANNED_ORIGIN)
         index_projects.write_index(self.vault / index_projects.INDEX_RELATIVE, [index_projects.index_entry(self.clone)])
         self.card = self.vault / "board" / "1.not_started" / "SmartTV" / "card.md"
-        write(self.card, "---\nrepo: github.com/leandrohorizon/lantern\nwork_type: implementation\n---\n")
+        write(self.card, "---\nrepo: github.com/gituser/new-app\nwork_type: implementation\n---\n")
 
     def mark(self, value):
         subprocess.run(["git", "-C", str(self.clone), "config", resolve_card_project.PUBLISH_MARKER_KEY, value], check=True)
@@ -598,7 +598,7 @@ class UnpublishedRepoTest(TempDirTest):
         self.mark(resolve_card_project.PUBLISH_PENDING)
         git = ["git", "-C", str(self.clone), "-c", "user.name=t", "-c", "user.email=t@t"]
         subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "base"], check=True)
-        worktree = self.root / "workspace" / "lantern-wt-card"
+        worktree = self.root / "workspace" / "new-app-wt-card"
         subprocess.run([*git, "worktree", "add", "-q", "-b", "feature/card", str(worktree)], check=True)
         result = self.resolve(cwd=worktree)
         self.assertEqual(result["project_path"], str(worktree))
