@@ -78,6 +78,36 @@ class DetectProjectTest(TempDirTest):
         self.assertEqual(detect_project.detect_project(project), "notification_listener")
 
 
+class DetectProjectWorktreeTest(TempDirTest):
+    def setUp(self):
+        super().setUp()
+        self.main = git_clone(self.root / "Clone-Principal")
+        git = ["git", "-C", str(self.main), "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "base"], check=True)
+        self.worktree = self.root / "pasta-da-worktree"
+        subprocess.run([*git, "worktree", "add", "-q", "-b", "feature/card", str(self.worktree)], check=True)
+
+    def test_worktree_uses_the_main_clone_name(self):
+        self.assertEqual(detect_project.detect_project(self.worktree), "clone_principal")
+        self.assertEqual(detect_project.detect_project(self.main), "clone_principal")
+
+    def test_init_agent_state_in_worktree_points_to_main_clone_memory(self):
+        vault = str(self.root / "vault")
+        init_agent_state.ensure_agent_state(self.worktree, vault)
+        state = json.loads((self.worktree / ".agent_obsidian").read_text(encoding="utf-8"))
+        self.assertTrue(state["condensed_memory_path"].endswith(os.path.join("projects", "clone_principal.md")))
+
+    def test_dot_git_file_that_git_cannot_read_falls_back_to_folder_name(self):
+        broken = self.root / "Pasta-Quebrada"
+        write(broken / ".git", "gitdir: /nao/existe\n")
+        self.assertEqual(detect_project.detect_project(broken), "pasta_quebrada")
+
+    def test_folder_without_git_uses_its_own_name(self):
+        plain = self.root / "Sem-Git"
+        plain.mkdir()
+        self.assertEqual(detect_project.detect_project(plain), "sem_git")
+
+
 class ResolveCardTest(TempDirTest):
     def setUp(self):
         super().setUp()

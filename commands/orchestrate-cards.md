@@ -177,9 +177,9 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    🎯 Plano por ondas — épico "{nome}"
 
    Onda {N} (executar agora) — {g} grupos, {p} PRs
-   - PR 1 — {nome}: {card-a} → {card-b}   ({repo}, model: {model | sessão})
-   - PR 2 — {nome}: {card-c}               ({repo}, model: {model | sessão})
-   - PR 3 — {card-d}                       ({repo}, model: {model | sessão})
+   - PR 1 — {nome}: {card-a} → {card-b}   ({repo}, {complexity} → {model | sessão})
+   - PR 2 — {nome}: {card-c}               ({repo}, {complexity} → {model | sessão})
+   - PR 3 — {card-d}                       ({repo}, {complexity} → {model | sessão})
 
    Ondas seguintes
    - Onda {N+1}: {cards}
@@ -194,7 +194,8 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
    - {nenhuma | {grupo-a} × {grupo-b}: {arquivos}}
 
    Cada grupo: worktree própria, cards em sequência, um PR em draft.
-   Grupos de repositórios diferentes rodam em paralelo.
+   Grupos de repositórios diferentes rodam em paralelo
+   (sem subagente: um grupo de cada vez, nesta sessão — passo 9).
    Confirma? (1. Sim  2. Não)
    ```
    - Em modo lote, listar os cards da lista e os ignorados por tipo, como antes
@@ -254,7 +255,7 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
 
      b) /work-on-card "{card}" — modelo já decidido: execute nesta sessão
         - O modelo deste subagente já é o do card: o comando não pergunta
-          sobre `model:`
+          sobre `complexity:`
         - Carrega o contexto da etapa conforme `guidelines/conduct.md`
           §"Carregamento de `guidelines/` — seletivo": `code guidelines.md` antes
           de escrever código, `commit guidelines.md` antes de commitar. **Não**
@@ -303,18 +304,29 @@ Comum aos dois: o épico **não é executado** (ele é a fonte da ordem), um sub
      (`guidelines/IA best practices.md` §1.2).
      ```
 
-   - **Modelo do subagente:** o campo `model:` dos cards do grupo
-     (`haiku | sonnet | opus`, sugerido pelo `/refine-card`). No grupo de PR,
-     vale o **maior** entre os cards (`haiku` < `sonnet` < `opus`), porque um
-     subagente executa todos. Nenhum card com o campo → modelo da sessão (não
-     passar modelo). Valor fora da lista → apontar no plano do passo 7 e usar o
-     modelo da sessão. Fora do lote, o `/work-on-card` pergunta se executa
-     num subagente com esse modelo (passo 3.1 dele)
+   - **Modelo do subagente:** vem do campo `complexity: low | medium | high`
+     dos cards do grupo (sugerido pelo `/refine-card`); card sem ele usa o
+     legado `model: haiku | sonnet | opus` como `low | medium | high`, e com os
+     dois campos vale `complexity:`. No grupo de PR, vale a **maior**
+     (`low` < `medium` < `high`), porque um subagente executa todos. A
+     complexidade vira modelo pela tabela de `guidelines/IA best practices.md`
+     §1.7 — no Claude Code, `low` = `haiku`, `medium` = `sonnet`, `high` =
+     `opus`. Nenhum card com o campo → modelo da sessão (não passar modelo).
+     Valor fora da lista → apontar no plano do passo 7 e usar o modelo da
+     sessão. Fora do lote, o `/work-on-card` pergunta se executa num subagente
+     com esse modelo (passo 3.1 dele)
    - Disparar os subagentes **em paralelo** — um por grupo. Grupos de
      repositórios diferentes não se cruzam, e no mesmo repositório cards que
      disputam arquivo estão no mesmo grupo, em ondas diferentes ou numa colisão
      que o usuário aceitou no passo 7
    - Cada subagente tem contexto isolado — não compartilham memória entre si
+   - **Ferramenta sem subagente** (`guidelines/IA best practices.md` §1.6): o
+     disparo acima é o caminho padrão; sem ele, a própria sessão executa o
+     roteiro do prompt (passos a–e), dentro da worktree de cada grupo, **um
+     grupo de cada vez** — sem paralelismo, sem contexto isolado e com o modelo
+     da sessão (a `complexity:` dos cards não se aplica). Avisar isso no plano do
+     passo 7, antes da confirmação. A worktree, a branch, o PR em draft e a
+     regra do passo 10 não mudam
 
 10. **Falha e bloqueio na onda:**
    - O **primeiro** bloqueio ou falha interrompe o despacho dos grupos restantes

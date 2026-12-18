@@ -24,7 +24,7 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
      - Se não existe ou `current_card` é null, pedir ao usuário o nome do card
 
 3. **Ler e validar o card:**
-   - Se veio do `.agent_obsidian`, usar o path direto: Read `current_card.path`
+   - Se veio do `.agent_obsidian`, usar o path direto: ler `current_card.path`
    - Se o argumento é caminho de card (`guidelines/conduct.md` §Movimentação de cards no board), ler esse arquivo direto — sem busca e sem pedir o nome
    - Se foi passado nome, procurar **recursivamente** em
      `$OBSIDIAN_VAULT_PATH/board/2.in_progress/` e, se não achar, nas demais
@@ -47,9 +47,12 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
      §Card de outro projeto
    - Verificar se todas as tarefas `- [ ]` foram completadas `- [x]` — as tarefas
      concluídas são leitura sob demanda, então lê-las aqui é o caso de uso previsto.
-     A seção `### Verificação Pós-Deploy` não entra nesta checagem: ela é executada
-     pelo `/complete-card` e pode falhar sem que o card deixe de estar concluído
-   - Se houver tarefas pendentes, avisar o usuário
+     A seção `### Verificação Pós-Deploy` não entra nesta checagem de tarefas: ela é executada
+     pelo `/complete-card` e pode falhar sem que o card deixe de estar concluído.
+     Mas confira que foi **avaliada** (tabela preenchida ou linha `**Não se aplica:**`):
+     seção vazia em `implementation` → avisar e avaliá-la pelos dois testes de
+     `guidelines/IA best practices.md` §7 antes de abrir o PR
+   - Se houver tarefas pendentes, avisar o usuário (o `/complete-card` não exige todas em `[x]` com o PR mergeado: o que faltar vira card de continuação — mas é melhor fechar antes do PR)
 
 4. **Revisar o trabalho:**
    - Verificar se a seção "### Descrição Técnica do que Foi Feito" está preenchida
@@ -171,7 +174,8 @@ Preparar um card para revisão, movendo-o de "2.in_progress" para "3.in_review" 
    - Remover `<worktree>/.agent_obsidian`, criado pelo `/start-card` dentro da
      worktree: é untracked e impede a remoção limpa
    - Executar, **do repositório principal** (o caminho vem no prompt do
-     subagente): `git -C {repo-principal} worktree remove {worktree}`
+     subagente ou, sem subagente, do passo 8 do `/orchestrate-cards`):
+     `git -C {repo-principal} worktree remove {worktree}`
      - Recusa por arquivo não commitado → **não forçar** com `--force`: reportar
        o que sobrou e deixar a decisão com o usuário (`guidelines/conduct.md`)
    - A branch `feature/{nome-do-card}` **não** é apagada aqui: o `/complete-card`

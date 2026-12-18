@@ -101,8 +101,9 @@ interrompe o comando com erro explícito, sem efeito colateral.
   apresenta estado Git apenas para `implementation`.
 - `/review-card`: aplica-se apenas a `implementation`; os demais tipos concluem
   diretamente com `/complete-card`. `epic` não tem PR para revisar.
-- `/complete-card`: `implementation` exige PR merged, volta para a branch default
-  e apaga a branch local; `epic` conclui de `2.in_progress` para `4.done` quando
+- `/complete-card`: `implementation` exige PR merged (único bloqueio; com ele o card
+  vai para `4.done` sempre, e pendências ou falhas viram card novo), volta para a
+  branch default e apaga a branch local; `epic` conclui de `2.in_progress` para `4.done` quando
   todos os cards das ondas estão em `4.done`; `report`, `investigation` e
   `experiment` concluem direto. Só limpa `.agent_obsidian.current_card` quando
   ele aponta para o card concluído.
