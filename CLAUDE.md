@@ -15,7 +15,7 @@ read that file instead of restating it here. On divergence, the source wins.
 | Work types (`implementation`, `report`, `investigation`, `experiment`, `epic`) and their allowlists | `guidelines/card work types.md` |
 | Code standards | `guidelines/code guidelines.md` |
 | Commit unit and message form (`{type}: {imperative subject}`) | `guidelines/commit guidelines.md` |
-| Context/tooling practices, lean card read, `model:` only with `context: fork` | `guidelines/IA best practices.md` |
+| Context/tooling practices, lean card read, command `model:` only with `context: fork`, card `complexity:` → model per tool | `guidelines/IA best practices.md` |
 | Memory format, the four axes, routing and border between them, project index (card `repo:` → clone → memory) | `condensed memory/README.md` |
 | Card of another project (Git with `-C`, state only in the session's `.agent_obsidian`) | `guidelines/conduct.md` §Card de outro projeto |
 | Parallel sessions (no-argument commands in the vault ask for the card; same repo, one card at a time) | `guidelines/conduct.md` §Sessões paralelas |

@@ -45,9 +45,14 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - Para `experiment`, não executar nenhum comando Git; a pasta atual é o espaço de trabalho do experimento
    - Para `epic`, não exigir Git, não trocar branch e não fazer pull: o trabalho é manter os cards filhos e a seção `## Ondas` do próprio épico
 
-3.1. **Modelo do card (`model:`):**
+3.1. **Complexidade do card (`complexity:`) → modelo:**
+   - Ler `complexity: low | medium | high`; sem ele, o legado
+     `model: haiku | sonnet | opus` vale como `low | medium | high`. Com os dois
+     campos, vale `complexity:`
+   - Traduzir em `{model}` pela tabela de `guidelines/IA best practices.md`
+     §1.7. No Claude Code: `low` = `haiku`, `medium` = `sonnet`, `high` = `opus`
    - Campo vazio → seguir no passo 4, nesta sessão, sem perguntar
-   - Valor fora de `haiku | sonnet | opus` → avisar numa linha e seguir nesta sessão
+   - Valor fora da lista → avisar numa linha e seguir nesta sessão
    - Ferramenta sem subagente com modelo próprio
      (`guidelines/IA best practices.md` §1.6) → avisar numa linha que o campo
      não pode ser aplicado e seguir nesta sessão
@@ -56,7 +61,7 @@ Trabalhar em um card do board Obsidian, lendo o contexto que cada etapa exige (c
    - Senão, **perguntar antes de carregar o contexto** — a sessão não troca o
      próprio modelo (`guidelines/IA best practices.md` §1.5):
      ```
-     O card pede o modelo `{model}`. Onde executar as tarefas?
+     O card tem complexidade `{complexity}` (modelo `{model}`). Onde executar as tarefas?
 
        1. Num subagente com `{model}` — trabalha sozinho e devolve um resumo;
           dúvida que travar o trabalho volta para esta conversa
