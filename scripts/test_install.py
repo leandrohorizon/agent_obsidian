@@ -282,6 +282,34 @@ class NameCheckTest(InstallTestCase):
         self.assertFalse(self.installed())
 
 
+class GlobalInstructionsStepTest(InstallTestCase):
+    def setUp(self):
+        super().setUp()
+        (self.root / "home" / ".gemini").mkdir(parents=True)
+        self.file = self.root / "home" / ".gemini" / "GEMINI.md"
+        self.file.with_name("settings.json").write_text("{}", encoding="utf-8")
+
+    def run_step(self, **options):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            outcome = install.install_global_instructions(self.make_context(variables={}, **options))
+        return outcome, output.getvalue()
+
+    def test_shows_the_block_and_writes_after_confirmation(self):
+        outcome, output = self.run_step(answers=["s"])
+        self.assertEqual(install.DONE, outcome.status)
+        self.assertIn("create-card", output)
+        self.assertIn("create-card", self.file.read_text(encoding="utf-8"))
+
+    def test_does_not_write_when_refused_or_in_dry_run(self):
+        self.assertEqual(install.SKIPPED, self.run_step(answers=["n"])[0].status)
+        self.assertEqual(install.PLANNED, self.run_step(dry_run=True)[0].status)
+        self.assertFalse(self.file.exists())
+
+    def test_does_not_ask_again_when_current(self):
+        self.run_step(answers=["s"])
+        self.assertEqual(install.SKIPPED, self.run_step()[0].status)
+
+
 class DryRunPlanTest(InstallTestCase):
     def test_plan_lists_every_step_and_writes_nothing(self):
         vault = self.root / "vault"
@@ -293,7 +321,7 @@ class DryRunPlanTest(InstallTestCase):
         output = buffer.getvalue()
         self.assertEqual(0, code)
         for step in ("OBSIDIAN_VAULT_PATH", "Skills", "Plugin do dashboard", "Plugin habilitado", "Índice de projetos",
-                     "Checagem de nomes"):
+                     "Checagem de nomes", "Instruções gerais"):
             self.assertIn(step, output)
         self.assertEqual([str(vault)], [str(path) for path in self.root.iterdir() if path.name == "vault"])
         self.assertFalse((self.root / "home").exists())
