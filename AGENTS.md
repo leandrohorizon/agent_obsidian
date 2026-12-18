@@ -65,6 +65,10 @@ creating another. For something simple (a typo, a one-line tweak), ask whether t
 user wants a card or the change made directly. Questions and read-only lookups
 need no card.
 
+This section and the previous one only load in sessions opened in the vault;
+`scripts/global_instructions.py` carries a short version to every other folder.
+Change both together.
+
 ## Working on this repository
 
 **Any AI tool must be able to use this project.** Do not make a command,
@@ -91,6 +95,7 @@ python scripts/test_measure_context.py
 python scripts/test_sync_skills.py
 python scripts/test_install.py
 python scripts/test_check_public_names.py
+python scripts/test_global_instructions.py
 python scripts/measure-context.py budget --card "{card}" --lean
 ```
 
