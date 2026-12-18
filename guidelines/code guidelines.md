@@ -59,7 +59,7 @@
     - O ponto injetável só faz a operação real falhar ou parar; o resto continua real (ver "Specs devem validar comportamento real").
     - O que o teste local não cobre (hardware ou fabricante, queda de energia antes do `fsync`, restauração de backup) vira decisão registrada ou teste em aparelho, nunca lacuna implícita.
     - Com esse teste passando, a revisão olha só o que ficou fora dele, em vez de procurar caso a caso.
-    - Exemplo: PR #54 do `app.notifier_listener` (criptografia do banco), em que cada rodada de revisão achou um passo novo cuja falha perdia o histórico ou travava o app.
+    - Exemplo: criptografia do banco de um app, em que cada rodada de revisão achou um passo novo cuja falha perdia o histórico ou travava o app.
 - **Evitar duplicação em specs** - usar `shared_context`, `shared_examples` e helpers para setup comum.
 - **Specs devem validar comportamento real** - se você introduzir um bug e os testes continuarem passando, os testes estão mockando demais.
 - **Jobs assíncronos devem ter specs** - validar tratamento de erro e notificações.

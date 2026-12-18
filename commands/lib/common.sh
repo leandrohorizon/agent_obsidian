@@ -261,8 +261,8 @@ list_board_cards() {
 # Return: 0 se a entrada tem forma de URL, 1 se está vazia ou não tem host
 #
 # Exemplo:
-#   normalize_repo_slug "git@github.com:leandrohorizon/third-hand.git"
-#   → github.com/leandrohorizon/third-hand
+#   normalize_repo_slug "git@github.com:gituser/my-app.git"
+#   → github.com/gituser/my-app
 # ============================================================================
 normalize_repo_slug() {
   local url="${1:-}"

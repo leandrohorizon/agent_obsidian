@@ -62,7 +62,7 @@ forma de trabalhar (gatilhos em `guidelines/conduct.md` §Acordos de trabalho).
 
 ## Nomes de arquivo
 
-- Projeto: `basename` da pasta do clone, lowercase, hífen e espaço → underscore (`detect_project.py`). `NotificationListener` → `notification_listener.md`. O `repo:` do card pode ter outro nome; quem liga os dois é o índice (§Índice de projetos)
+- Projeto: `basename` da pasta do clone, lowercase, hífen e espaço → underscore (`detect_project.py`). `MeuProjeto` → `meuprojeto.md`, `Meu-Projeto` → `meu_projeto.md`. O `repo:` do card pode ter outro nome; quem liga os dois é o índice (§Índice de projetos)
 - Feature: slug lowercase com hífens, sem acento. `analise-pix-in` → `analise-pix-in.md`
 - Operacional: a **ferramenta concreta**, em inglês. `git.md`, `github.md`, `shell.md`, `vscode.md`
 - Acordo: o **tema** do acordo, em inglês e kebab-case. `commit-language.md`, `response-language.md`
@@ -82,7 +82,7 @@ memória para quem lista `projects/*.md`.
 
 ```json
 [
-  {"name": "third_arm", "path": "C:/.../workspace/third_arm", "repo": "github.com/leandrohorizon/third-hand"},
+  {"name": "my_clone", "path": "C:/.../workspace/my_clone", "repo": "github.com/gituser/my-app"},
   {"name": "sem_git", "path": "C:/.../workspace/sem_git", "repo": ""}
 ]
 ```
