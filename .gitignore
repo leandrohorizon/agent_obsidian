@@ -4,15 +4,15 @@
 *
 
 # Documentação e setup
-!.gitignore
-!README.md
-!AGENTS.md
-!CLAUDE.md
-!SETUP.md
-!sync-commands.sh
-!sync-commands.ps1
-!install.sh
-!install.ps1
+!/.gitignore
+!/README.md
+!/AGENTS.md
+!/CLAUDE.md
+!/SETUP.md
+!/sync-commands.sh
+!/sync-commands.ps1
+!/install.sh
+!/install.ps1
 
 # Diretrizes do agente (carregadas por etapa, conforme guidelines/conduct.md)
 !guidelines/
