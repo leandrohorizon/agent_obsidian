@@ -44,6 +44,7 @@ needs a `!` entry.
 
 **Versioned files are public: never name personal or private projects in them**
 (repos, apps, PRs, local paths), including in examples, code comments and tests.
+The same goes for branch names, commit messages and PR titles and descriptions.
 Use generic names such as `my_app` and `github.com/user/my-app`. Real names belong
 only in local content: cards and memory.
 
@@ -62,6 +63,12 @@ follow the normal flow. If a card already covers the request, use it instead of
 creating another. Questions and read-only lookups need no card.
 
 ## Working on this repository
+
+**Any AI tool must be able to use this project.** Do not make a command,
+guideline or script depend on one vendor: describe the capability, not the
+product, and give a fallback when a tool lacks it (`guidelines/IA best practices.md`
+§1.6). Tool-specific details belong only in the per-tool tables and sync targets.
+Automation goes in scripts or Git, not in one tool's hooks or private memory.
 
 **Commands → Agent Skills.** Edit `commands/*.md`, then run
 `./sync-commands.sh` (or `.\sync-commands.ps1` on Windows), thin wrappers of
