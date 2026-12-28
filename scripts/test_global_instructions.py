@@ -9,6 +9,7 @@ Rodam em HOME temporario, sem tocar nos arquivos reais das ferramentas.
 
 import contextlib
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -19,6 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import global_instructions as instructions  # noqa: E402
 
+VAULT = Path(__file__).resolve().parent.parent
+FLOW_SKILLS = {"create-card", "refine-card", "start-card", "work-on-card", "review-card", "review-pr", "complete-card"}
 USER_CONTENT = "# Minhas regras\n\nSempre em português.\n"
 
 
@@ -105,6 +108,30 @@ class GlobalInstructionsTest(unittest.TestCase):
         output = self.run_script("--install", CODEX_HOME=str(codex))[1]
         self.assertTrue((codex / "AGENTS.md").exists())
         self.assertIn("AGENTS.override.md", output)
+
+
+class FlowSkillsRuleTest(unittest.TestCase):
+    def test_every_copy_of_the_rule_names_all_flow_skills_and_only_existing_ones(self):
+        existing = {path.stem for path in (VAULT / "commands").glob("*.md")}
+        copies = {
+            "global": instructions.build_block(VAULT),
+            "AGENTS.md": section("AGENTS.md", "## Every card stage runs its skill"),
+            "conduct.md": section("guidelines/conduct.md", "## Skills do fluxo"),
+        }
+        for name, text in copies.items():
+            with self.subTest(copy=name):
+                cited = set(re.findall(r"`/?([a-z]+(?:-[a-z]+)+)`", text))
+                self.assertEqual(set(), FLOW_SKILLS - cited)
+                self.assertEqual(set(), cited - existing)
+
+    def test_fallback_points_to_the_command_file_in_the_vault(self):
+        self.assertIn("C:/vault/commands/{nome}.md", instructions.build_block("C:/vault"))
+
+
+def section(file, heading):
+    text = (VAULT / file).read_text(encoding="utf-8")
+    found = re.search(rf"^{re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    return found.group(1) if found else ""
 
 
 if __name__ == "__main__":

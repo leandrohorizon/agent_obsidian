@@ -17,6 +17,19 @@ O acordo vence a guideline por escolha do usuário: é local a esta máquina, e 
 estilo de commit acordado aqui pode divergir de `commit guidelines.md`. Acordo que
 contradiga este arquivo não é aplicado nem gravado: apontar o conflito.
 
+## Skills do fluxo
+
+- **Toda etapa de um card é feita pela skill dela:** `create-card`, `refine-card`,
+  `start-card`, `work-on-card`, `review-card`, `review-pr` e `complete-card`. Chegar
+  ao mesmo resultado com comandos avulsos não vale: a skill pode ter mudado, e passo
+  feito de memória é passo esquecido.
+- Uma skill por etapa e de novo a cada card, inclusive em sessão longa ou com o
+  histórico resumido. Ao fim da etapa, dizer qual skill foi usada.
+- Skill que não carrega: avisar e seguir `commands/{nome}.md`.
+- O merge não tem skill: acontece entre o `review-card` e o `complete-card`, só com
+  pedido do usuário.
+- Só o usuário dispensa a skill, e a dispensa vale para aquela vez.
+
 ## Segredos e credenciais
 
 - Nunca ler `.env`, `.env.*`, `credentials.yml.enc`, `master.key`, `*.pem`, `*.key`
