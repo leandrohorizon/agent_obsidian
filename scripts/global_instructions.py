@@ -35,9 +35,22 @@ O vault `{vault}` guarda os cards e a memória dos projetos desta máquina.
   `{vault}/condensed memory/` e leia só os arquivos que casam. O nome pode ser
   diferente do nome do repositório. Não diga que não conhece um nome sem buscar.
 - **Pedido de alteração fora de um card vira card** (comando `create-card`) antes de
-  editar qualquer arquivo; depois, siga o fluxo normal. Se já existe card para o
-  assunto, use-o. Em algo simples (um typo, uma linha), pergunte se o usuário quer
-  card ou a mudança direto. Pergunta e consulta não precisam de card.
+  editar qualquer arquivo. Se já existe card para o assunto, use-o. Em algo simples
+  (um typo, uma linha), pergunte se o usuário quer card ou a mudança direto.
+  Pergunta e consulta não precisam de card.
+- **Mantenha o card sempre atualizado**, na mesma resposta em que algo muda e sem o
+  usuário pedir, também em conversa livre, fora das skills. Atualize todas as seções
+  que a mudança toca (descrição, tarefas, discussões, o que foi feito, aprendizado) e
+  corrija o que deixou de ser verdade.
+- **Toda etapa de um card é feita pela skill dela, obrigatoriamente**, mesmo que o
+  pedido não cite a skill: criar → `create-card`; refinar → `refine-card`; iniciar →
+  `start-card`; trabalhar ou continuar → `work-on-card`; abrir PR → `review-card`;
+  revisar PR → `review-pr`; concluir depois do merge → `complete-card`.
+  - Pedido com várias etapas: uma skill por etapa, na ordem.
+  - Carregue a skill de novo a cada card, mesmo em sessão longa ou com o histórico
+    resumido. Não refaça os passos dela à mão.
+  - Se ela não carregar, avise e siga `{vault}/commands/{{nome}}.md`.
+  - Ao fim da etapa, diga qual skill usou.
 {end}"""
 
 
