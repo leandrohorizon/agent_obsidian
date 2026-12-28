@@ -64,6 +64,15 @@ card already covers the request, use it instead of creating another. For somethi
 simple (a typo, a one-line tweak), ask whether the user wants a card or the change
 made directly. Questions and read-only lookups need no card.
 
+## Always keep the card up to date
+
+Skills already write to the card; free conversation between them does not. Whenever
+the user asks, decides or finds out something, or you do something, update the card in
+the same reply, without being asked. Update every section the change touches, not just
+a note at the end: description, tasks, discussions, what was done (also outside the
+repository) and what was learned. Fix text that is no longer true.
+Details in `guidelines/conduct.md` §Card sempre atualizado.
+
 ## Every card stage runs its skill
 
 Mandatory, even when the request does not name the skill:
@@ -83,9 +92,10 @@ every card, even in a long session or after the history was summarized; never re
 steps by hand. If it cannot be loaded, say so and follow `commands/{name}.md`. At the
 end of each stage, say which skill was used.
 
-This section and the previous two only load in sessions opened in the vault;
+This section and the previous three only load in sessions opened in the vault;
 `scripts/global_instructions.py` carries a short version to every other folder.
-Change them together, along with `guidelines/conduct.md` §Skills do fluxo.
+Change them together, along with `guidelines/conduct.md` §Skills do fluxo and
+§Card sempre atualizado.
 
 ## Working on this repository
 

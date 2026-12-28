@@ -128,6 +128,23 @@ class FlowSkillsRuleTest(unittest.TestCase):
         self.assertIn("C:/vault/commands/{nome}.md", instructions.build_block("C:/vault"))
 
 
+class CardUpToDateRuleTest(unittest.TestCase):
+    def test_every_copy_tells_to_update_the_whole_card_in_the_same_reply(self):
+        copies = {
+            "global": (" ".join(instructions.build_block(VAULT).split()), "na mesma resposta", "todas as seções"),
+            "AGENTS.md": (unwrapped("AGENTS.md", "## Always keep the card up to date"), "in the same reply", "every section"),
+            "conduct.md": (unwrapped("guidelines/conduct.md", "## Card sempre atualizado"), "na mesma resposta", "Todas as seções"),
+        }
+        for name, (text, *requirements) in copies.items():
+            for requirement in requirements:
+                with self.subTest(copy=name, requirement=requirement):
+                    self.assertIn(requirement, text)
+
+
+def unwrapped(file, heading):
+    return " ".join(section(file, heading).split())
+
+
 def section(file, heading):
     text = (VAULT / file).read_text(encoding="utf-8")
     found = re.search(rf"^{re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)

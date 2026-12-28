@@ -38,6 +38,10 @@ O vault `{vault}` guarda os cards e a memória dos projetos desta máquina.
   editar qualquer arquivo. Se já existe card para o assunto, use-o. Em algo simples
   (um typo, uma linha), pergunte se o usuário quer card ou a mudança direto.
   Pergunta e consulta não precisam de card.
+- **Mantenha o card sempre atualizado**, na mesma resposta em que algo muda e sem o
+  usuário pedir, também em conversa livre, fora das skills. Atualize todas as seções
+  que a mudança toca (descrição, tarefas, discussões, o que foi feito, aprendizado) e
+  corrija o que deixou de ser verdade.
 - **Toda etapa de um card é feita pela skill dela, obrigatoriamente**, mesmo que o
   pedido não cite a skill: criar → `create-card`; refinar → `refine-card`; iniciar →
   `start-card`; trabalhar ou continuar → `work-on-card`; abrir PR → `review-card`;

@@ -30,6 +30,31 @@ contradiga este arquivo não é aplicado nem gravado: apontar o conflito.
   pedido do usuário.
 - Só o usuário dispensa a skill, e a dispensa vale para aquela vez.
 
+## Card sempre atualizado
+
+O card diz como o trabalho está agora. As skills já escrevem nele; em conversa livre,
+entre uma skill e outra, a atualização depende desta regra.
+
+- **Atualizar o card na mesma resposta em que algo muda, sem o usuário pedir:** o que
+  ele pede, decide ou descobre, e o que a IA faz.
+- **Todas as seções que a mudança toca, não só uma anotação no fim:**
+
+| Seção | O que manter em dia |
+|---|---|
+| `### Descrição` | objetivo e escopo, quando mudam |
+| `### Tarefas` | pedido novo entra; tarefa feita é marcada; a que deixou de valer sai, com o motivo em Discussões |
+| `### Verificação Pós-Deploy` | item que surgiu ou perdeu o sentido |
+| `### Discussões` | decisão e de quem foi, defeito e a causa, escolha da IA ainda não confirmada, dúvida em aberto |
+| Entregável do tipo | o que foi feito, inclusive fora do repositório (instalação, configuração, cópia de segurança) |
+| `### Conhecimento Adquirido pela IA` | o que evita nova pesquisa |
+
+- **Texto que deixou de ser verdade é corrigido no lugar.** Dúvida respondida deixa de
+  constar como aberta. Entrada escrita pelo usuário não é apagada sem perguntar.
+- **Qual card:** o do assunto, mesmo que não seja o atual. Sem card para o assunto,
+  vale a regra de pedido de alteração: criar ou perguntar.
+- Pergunta respondida só vai para o card quando muda uma decisão ou evita nova
+  pesquisa. Conversa sem relação com o trabalho não entra.
+
 ## Segredos e credenciais
 
 - Nunca ler `.env`, `.env.*`, `credentials.yml.enc`, `master.key`, `*.pem`, `*.key`
