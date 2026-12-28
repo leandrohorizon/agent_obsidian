@@ -14,7 +14,8 @@ set -euo pipefail
 # cria o estado padrão (version 2.0) se o arquivo falta ou o JSON é inválido,
 # migra condensed_memory_path de versões anteriores, reescreve guidelines_path
 # quando diverge da pasta canônica e remove as chaves obsoletas
-# (code_guidelines_path, conduct_path).
+# (code_guidelines_path, conduct_path). Versão mais nova que a suportada: erro,
+# sem alterar o arquivo.
 #
 # Requer: $OBSIDIAN_VAULT_PATH definido e Python 3
 # Return: 0 se sucesso, 1 se erro

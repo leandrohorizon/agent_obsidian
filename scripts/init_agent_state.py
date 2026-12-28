@@ -6,7 +6,8 @@ Fonte unica do estado do projeto: `validate_agent_state()` em
 
 - Arquivo ausente ou JSON invalido: cria o estado padrao (version 2.0,
   `current_card: null`).
-- `version` diferente de 2.0: migra `condensed_memory_path` para
+- `version` maior que 2.0: para com erro, sem alterar o arquivo.
+- Outra `version` diferente de 2.0: migra `condensed_memory_path` para
   `condensed memory/projects/{projeto}.md`.
 - `guidelines_path` diferente da pasta canonica: reescreve (auto-reparo).
 - Remove as chaves obsoletas `code_guidelines_path` e `conduct_path`.
@@ -21,6 +22,7 @@ Uso:
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -33,6 +35,14 @@ MISSING_VAULT_MESSAGE = """❌ OBSIDIAN_VAULT_PATH não está definido
 Configure: export OBSIDIAN_VAULT_PATH="/caminho/para/vault\""""
 
 
+class NewerStateVersionError(Exception):
+    def __init__(self, state_path, version):
+        super().__init__(
+            f"{state_path} é da versão {version}, mais nova que a suportada ({STATE_VERSION}). "
+            "O arquivo não foi alterado; atualize o Agent Obsidian (git pull no vault)."
+        )
+
+
 def ensure_agent_state(directory, vault_path):
     state_path = Path(directory) / STATE_FILE
     expected = expected_paths(Path(directory), vault_path)
@@ -41,6 +51,8 @@ def ensure_agent_state(directory, vault_path):
     if not isinstance(state, dict):
         write_state(state_path, default_state(vault_path, expected))
         return [".agent_obsidian criado"]
+    if is_newer_than_supported(state.get("version")):
+        raise NewerStateVersionError(state_path, state["version"])
 
     changes = repair_state(state, expected)
     if changes:
@@ -65,6 +77,18 @@ def default_state(vault_path, expected):
         "condensed_memory_path": expected["condensed_memory_path"],
         "current_card": None,
     }
+
+
+def is_newer_than_supported(version):
+    return version_numbers(version) > version_numbers(STATE_VERSION)
+
+
+def version_numbers(version):
+    match = re.match(r"\d+(\.\d+)*", str(version).strip())
+    numbers = [int(part) for part in match.group().split(".")] if match else []
+    while numbers and numbers[-1] == 0:
+        numbers.pop()
+    return numbers
 
 
 def repair_state(state, expected):
@@ -107,7 +131,13 @@ def main():
         print(MISSING_VAULT_MESSAGE, file=sys.stderr)
         return 1
 
-    for change in ensure_agent_state(args.dir, vault_path):
+    try:
+        changes = ensure_agent_state(args.dir, vault_path)
+    except NewerStateVersionError as error:
+        print(f"❌ {error}", file=sys.stderr)
+        return 1
+
+    for change in changes:
         print(f"✅ {change}", file=sys.stderr)
     return 0
 

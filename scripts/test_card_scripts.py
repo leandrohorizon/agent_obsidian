@@ -247,6 +247,35 @@ class InitAgentStateTest(TempDirTest):
         self.assertNotIn("conduct_path", state)
         self.assertIn("my_project.md", state["condensed_memory_path"])
 
+    def test_newer_version_is_blocked_and_left_untouched(self):
+        for version in ("2.0.1", "2.1", 2.5, "2.10", "3.0"):
+            with self.subTest(version=version):
+                write(self.state_path, json.dumps({"version": version, "campo_novo": "x"}))
+                before = self.state_path.read_bytes()
+                with self.assertRaises(init_agent_state.NewerStateVersionError):
+                    init_agent_state.ensure_agent_state(self.project, self.vault)
+                self.assertEqual(self.state_path.read_bytes(), before)
+
+    def test_older_or_unreadable_version_is_migrated(self):
+        for version in ("1.0", "1.9", "2", "2.0.0", "", "abc", None):
+            with self.subTest(version=version):
+                write(self.state_path, json.dumps({"version": version}))
+                init_agent_state.ensure_agent_state(self.project, self.vault)
+                self.assertEqual(self.state()["version"], "2.0")
+
+    def test_command_line_fails_with_message_on_newer_version(self):
+        write(self.state_path, json.dumps({"version": "2.5"}))
+        result = subprocess.run(
+            [sys.executable, init_agent_state.__file__, "--dir", str(self.project)],
+            capture_output=True,
+            encoding="utf-8",
+            env={**os.environ, "OBSIDIAN_VAULT_PATH": self.vault},
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("2.5", result.stderr)
+        self.assertIn("mais nova", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_guidelines_path_with_other_separator_is_not_rewritten(self):
         init_agent_state.ensure_agent_state(self.project, self.vault)
         state = self.state()
